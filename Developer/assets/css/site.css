@@ -225,3 +225,38 @@ body[data-theme="dark"] #about .card-body a[href^="mailto:"] {
   color: #fff !important;
   background-image: linear-gradient(transparent 62%, rgba(147, 197, 253, 0.45) 62%);
 }
+
+/* ---------- Hero typography ---------- */
+/* Fonts are loaded in index.html: Space Grotesk (name, question), JetBrains Mono (titles) */
+
+#home h1 {
+  font-family: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  font-size: clamp(2.4rem, 6vw, 4.6rem);
+  font-weight: 700 !important;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+#home .title-styles {
+  font-family: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-size: clamp(1.1rem, 3vw, 1.9rem);
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  color: #4b5563;
+}
+
+#home h3 {
+  font-family: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  font-size: clamp(1.05rem, 2vw, 1.35rem);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: #6b7280;
+}
+
+body[data-theme="dark"] #home .title-styles {
+  color: #d1d5db;
+}
+
+body[data-theme="dark"] #home h3 {
+  color: #9ca3af;
+}
