@@ -1,17 +1,19 @@
 <!doctype html>
+<!--
+  Served at both / and /Developer/. Keep /index.html and /Developer/index.html identical.
+  All asset paths are absolute so the page works with or without a trailing slash.
+-->
 <html lang="en">
 <head>
-    <title>Oğuzhan Alfred Bilgin | Portfolio</title>
     <meta charset="utf-8"/>
-    <!-- ./assets/... must resolve under /Developer/ even when the URL has no trailing slash -->
-    <base href="/Developer/"/>
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes"/>
+    <title>Oğuzhan Alfred Bilgin | Portfolio</title>
     <meta name="theme-color" content="#000000"/>
     <meta name="description" content="Oğuzhan Alfred Bilgin - Full-Stack Developer & Computer Engineer. 4+ years experience in Java, Spring Boot, React, AWS, Microservices. Dublin-based software developer specializing in backend development, cloud architecture, and modern web applications."/>
     <meta name="keywords" content="Oğuzhan Alfred Bilgin, Oğuzhan Bilgin, Full-Stack Developer, Java Developer, Spring Boot Developer, React Developer, AWS Developer, Backend Developer, Frontend Developer, Computer Engineer, Software Engineer, Microservices, Cloud Computing, Dublin Developer, Ireland Developer, Java Spring Boot, React JS, AWS Cloud, REST API, Database Design, Software Architecture, Web Development, Mobile Development, DevOps, Docker, Kubernetes, PostgreSQL, MySQL, MongoDB, Redis, Elasticsearch, Apache Kafka, RabbitMQ, Jenkins, Git, Agile Development, Scrum, TDD, Clean Code, SOLID Principles, Design Patterns, System Design, Performance Optimization, Scalable Applications, Enterprise Software"/>
     <meta name="author" content="Oğuzhan Alfred Bilgin"/>
-    
-    <!-- Open Graph Meta Tags for Social Media -->
+
+    <!-- Open Graph -->
     <meta property="og:title" content="Oğuzhan Alfred Bilgin | Full-Stack Developer & Computer Engineer"/>
     <meta property="og:description" content="Dublin-based Full-Stack Developer with 4+ years experience in Java, Spring Boot, React, AWS. Specializing in backend development, cloud architecture, and modern web applications."/>
     <meta property="og:type" content="website"/>
@@ -19,170 +21,46 @@
     <meta property="og:image" content="https://oguzhanbilgin.com/Developer/assets/images/profilepicture.png"/>
     <meta property="og:site_name" content="Oğuzhan Alfred Bilgin Portfolio"/>
     <meta property="og:locale" content="en_US"/>
-    
-    <!-- Twitter Card Meta Tags -->
+
+    <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image"/>
     <meta name="twitter:title" content="Oğuzhan Alfred Bilgin | Full-Stack Developer"/>
     <meta name="twitter:description" content="Dublin-based Full-Stack Developer specializing in Java, Spring Boot, React, AWS. 4+ years experience in software development and cloud architecture."/>
     <meta name="twitter:image" content="https://oguzhanbilgin.com/Developer/assets/images/profilepicture.png"/>
     <meta name="twitter:creator" content="@oguzhanbilgin"/>
-    
-    <!-- Mobile App Meta Tags -->
+
+    <!-- Mobile / PWA -->
     <meta name="mobile-web-app-capable" content="yes"/>
     <meta name="apple-mobile-web-app-capable" content="yes"/>
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
     <meta name="apple-mobile-web-app-title" content="Oğuzhan Bilgin"/>
-    
-    <!-- Favicon and Icons -->
     <link rel="icon" href="/Developer/assets/images/favicon.ico"/>
     <link rel="apple-touch-icon" href="/Developer/assets/images/profilepicture.png"/>
-    
-    <!-- Manifest for PWA -->
     <link rel="manifest" href="/Developer/manifest.json"/>
-    
-    <!-- External Stylesheets -->
-    <link rel="stylesheet" href="/Developer/assets/css/devicon.woff-only.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" crossorigin="anonymous"/>
-    
-    <!-- Main Stylesheet -->
-    <link href="./assets/css/main.5f76c29b.css" rel="stylesheet">
-    <link href="./assets/css/language-toggle.css?v=2" rel="stylesheet">
-    <link href="./assets/css/hero-landing.css?v=2" rel="stylesheet">
-    
-    <!-- Background Image Styles -->
-    <style>
-        body {
-            background-image: url('./assets/images/background_image.png');
-            background-size: cover;
-            background-position: center center;
-            background-repeat: no-repeat;
-            background-attachment: fixed;
-        }
-        
-        /* Mobile background image */
-        @media (max-width: 768px) {
-            body {
-                background-image: url('./assets/images/background_image_mobile.png');
-            }
-        }
-        
-        /* Ensure root element has solid background */
-        #root {
-            background-color: rgba(255, 255, 255);
-        }
-        
-        body[data-theme="dark"] #root {
-            background-color: rgba(0, 0, 0, 0.95);
-        }
 
-        /* Improved spacing for experience badges */
-        .experience-badge {
-            margin-right: 0.75rem !important;
-            margin-bottom: 0.5rem !important;
-        }
-    </style>
-    
-    <!-- Preload critical images for mobile -->
-    <link rel="preload" as="image" href="./assets/images/background_image_mobile.png" media="(max-width: 768px)">
-    
-    <!-- Prefetch images for better performance -->
-    <link rel="prefetch" as="image" href="./assets/images/background_image.png">
-    <link rel="prefetch" as="image" href="./assets/images/profilepicture.png">
+    <!-- Preload images needed for the first screen -->
+    <link rel="preload" as="image" href="/Developer/assets/images/profilepicture.png"/>
+    <link rel="preload" as="image" href="/Developer/assets/images/background_image_mobile.png" media="(max-width: 768px)"/>
+    <link rel="preload" as="image" href="/Developer/assets/images/background_image.png" media="(min-width: 769px)"/>
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="/Developer/assets/css/devicon.woff-only.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" crossorigin="anonymous"/>
+    <link rel="stylesheet" href="/Developer/assets/css/main.5f76c29b.css"/>
+    <link rel="stylesheet" href="/Developer/assets/css/site.css?v=1"/>
+
+    <!-- Scripts -->
+    <script defer src="/Developer/assets/js/main.2c90698c.js?v=6"></script>
+    <script defer src="https://code.iconify.design/1/1.0.7/iconify.min.js"></script>
+    <script defer src="/Developer/assets/js/site.js?v=1"></script>
 </head>
 <body data-theme="light">
     <noscript>
         <div style="text-align: center; padding: 20px; font-family: Arial, sans-serif;">
             <h2>JavaScript Required</h2>
             <p>You need to enable JavaScript to run this app.</p>
-            <p>This portfolio requires JavaScript for the best experience.</p>
         </div>
     </noscript>
-    <!-- Hidden images to force iOS Safari to preload -->
-    <div style="position: absolute; width: 0; height: 0; overflow: hidden; opacity: 0;">
-        <img src="./assets/images/profilepicture.png" alt="" />
-        <img src="./assets/images/background_image_mobile.png" alt="" class="mobile-bg-preload" />
-    </div>
     <div id="root"></div>
-    
-    <!-- Scripts -->
-    <script defer="defer" src="./assets/js/main.2c90698c.js?v=6"></script>
-    <script defer src="https://code.iconify.design/1/1.0.7/iconify.min.js"></script>
-    
-    <!-- Mobile Touch Events Support -->
-    <script>
-        // Preload critical images immediately (especially important for iOS)
-        (function() {
-            const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-            const imagesToPreload = [
-                './assets/images/profilepicture.png'
-            ];
-            
-            // Add mobile background if on mobile device
-            if (isMobile || window.innerWidth <= 768) {
-                imagesToPreload.push('./assets/images/background_image_mobile.png');
-            }
-            
-            // Force preload images with error handling and retry for iOS
-            imagesToPreload.forEach(function(src) {
-                const img = new Image();
-                img.onload = function() {
-                    // Image loaded successfully
-                };
-                img.onerror = function() {
-                    // Retry loading the image (iOS sometimes needs this)
-                    setTimeout(function() {
-                        const retryImg = new Image();
-                        retryImg.src = src;
-                    }, 100);
-                };
-                img.src = src;
-                
-                // Also try to load via link element for better iOS support
-                const link = document.createElement('link');
-                link.rel = 'preload';
-                link.as = 'image';
-                link.href = src;
-                document.head.appendChild(link);
-            });
-            
-            // Preload background image for CSS background-image
-            if (isMobile || window.innerWidth <= 768) {
-                const bgImg = new Image();
-                bgImg.onload = function() {
-                    // Force body to re-render background
-                    document.body.style.backgroundImage = 'url("./assets/images/background_image_mobile.png")';
-                };
-                bgImg.src = './assets/images/background_image_mobile.png';
-            }
-        })();
-        
-        // Prevent zoom on double tap for iOS
-        let lastTouchEnd = 0;
-        document.addEventListener('touchend', function (event) {
-            const now = (new Date()).getTime();
-            if (now - lastTouchEnd <= 300) {
-                event.preventDefault();
-            }
-            lastTouchEnd = now;
-        }, false);
-        
-        // Add mobile class to body for CSS targeting
-        if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)) {
-            document.body.classList.add('mobile-device');
-        }
-        
-        
-            // Welcome message for curious developers! 🎉
-            setTimeout(() => {
-                console.log('%c🎉 Hey there, curious developer!', 'color: #ff6b6b; font-size: 16px; font-weight: bold;');
-                console.log('%c👋 Thanks for checking out my portfolio!', 'color: #4ecdc4; font-size: 14px;');
-                console.log('%c🎨 Welcome to Oğuzhan\'s Portfolio!', 'color: #2c3e50; font-size: 18px; font-weight: bold;');
-                console.log('%c🌟 Built with React, TypeScript, and lots of ☕', 'color: #34495e; font-size: 14px;');
-                console.log('%c🎯 Check out the mobile optimizations and PWA features!', 'color: #7f8c8d; font-size: 12px;');
-                console.log('%c💡 Fun fact: This portfolio is built with React and deployed on GitHub Pages!', 'color: #45b7d1; font-size: 12px;');
-                console.log('%c🚀 Want to see the code? Check out: https://github.com/Obilginozi/Portfolio', 'color: #96ceb4; font-size: 12px;');
-                console.log('%c📧 Got questions? Drop me a line: oguzhanbilgin@outlook.com', 'color: #feca57; font-size: 12px;');
-            }, 0);
-    </script>
 </body>
 </html>

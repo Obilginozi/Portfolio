@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-        xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9 ">
-    <!-- Ana Sayfa -->
+        xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9 http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
+    <!-- Home -->
     <url>
         <loc>https://oguzhanbilgin.com/</loc>
         <lastmod>2025-02-15</lastmod>
@@ -11,7 +11,7 @@
 
     <!-- Developer Portfolio -->
     <url>
-        <loc>https://oguzhanbilgin.com/Developer</loc>
+        <loc>https://oguzhanbilgin.com/Developer/</loc>
         <lastmod>2025-02-15</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.8</priority>
@@ -19,7 +19,7 @@
 
     <!-- Atletik Bezelye Music Portfolio -->
     <url>
-        <loc>https://oguzhanbilgin.com/AtletikBezelye</loc>
+        <loc>https://oguzhanbilgin.com/AtletikBezelye/</loc>
         <lastmod>2025-02-15</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.7</priority>
@@ -27,7 +27,7 @@
 
     <!-- Ivy Montgomery Music Portfolio -->
     <url>
-        <loc>https://oguzhanbilgin.com/IvyMontgomery</loc>
+        <loc>https://oguzhanbilgin.com/IvyMontgomery/</loc>
         <lastmod>2025-02-15</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.7</priority>
