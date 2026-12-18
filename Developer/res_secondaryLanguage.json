@@ -13,7 +13,7 @@
     "contact": "oguzhanbilgin@outlook.com",
     "description": "Java ve Spring Boot ile yüksek performanslı, dağıtık backend sistemleri geliştiren, 6 yıllık deneyime sahip bir yazılım mühendisiyim. Şu anda Dublin'de INIT'te, 30'dan fazla ülkede toplu taşıma ağlarının araç takibini, gecikme tahminini ve anlık operasyon güncellemelerini yöneten gerçek zamanlı platform üzerinde çalışıyorum.\n\nBir özelliği baştan sona sahiplenmeyi seviyorum: mimarisini şekillendirmek, temiz ve iyi test edilmiş kod yazmak, ekiple birlikte gözden geçirmek ve CI/CD ile güvenle canlıya almak. Bu yolda Türk Telekom'un 1 milyonu aşkın aktif kullanıcıya hizmet veren portalı için ödeme ve kayıt mikroservisleri, lojistik firmalarını Ulaştırma ve Altyapı Bakanlığı'na bağlayan bir raporlama platformu geliştirdim.\n\nYapay zekâ destekli geliştirmenin büyük bir hayranıyım. Claude Code ve Cursor'ı her gün kullanıyorum, Makine Öğrenmesi ve Derin Öğrenme sertifikalarım var ve LLM destekli karar sistemlerini sağlam backend mimarileriyle buluşturmak beni heyecanlandırıyor. Birlikte bir şeyler üretmek istersen bana yazman yeterli.",
     "description0": "Klavyeden uzaktayken: davul, yol bisikleti, satranç ve Rubik küp",
-    "description1": "17.01.1997",
+    "description1": "",
     "description2": "Dublin, İrlanda",
     "description3": "Bursa, Türkiye",
     "section_name": {
@@ -28,7 +28,7 @@
     {
       "title": "Dieter Clock",
       "startDate": "2025",
-      "description": "Güçlü zamanlayıcılarla buluşan zarif minimalizm. Dieter Rams'ın 'Daha Az Ama Daha İyi' prensibinden ilham alan iOS/macOS uygulaması. Analog saat, Live Activities ile Pomodoro zamanlayıcı, geri sayım zamanlayıcı, kronometre, alışkanlık oluşturma sistemi ve iPhone, iPad, Mac ve Apple Watch arasında gerçek zamanlı senkronizasyon özelliklerine sahip. Reklam yok, karmaşa yok—sadece güzel, amaçlı tasarım.",
+      "description": "Güçlü zamanlayıcılarla buluşan zarif minimalizm. Dieter Rams'ın 'Daha Az Ama Daha İyi' prensibinden ilham alan; iOS, macOS ve Android'de yayında olan bir üretkenlik uygulaması. Analog saat, Live Activities ile Pomodoro zamanlayıcı, geri sayım zamanlayıcı, kronometre, alışkanlık oluşturma sistemi ve iPhone, iPad, Mac ve Apple Watch arasında gerçek zamanlı senkronizasyon özelliklerine sahip. Reklam yok, karmaşa yok—sadece güzel, amaçlı tasarım.",
       "images": [
         "/Developer/assets/images/dieter_clock_project.png"
       ],
@@ -41,6 +41,10 @@
         {
           "class": "devicon-apple-original",
           "name": "iOS"
+        },
+        {
+          "class": "devicon-android-plain",
+          "name": "Android"
         }
       ]
     },

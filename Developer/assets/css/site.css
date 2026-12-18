@@ -196,3 +196,32 @@ body[data-theme="dark"] .hero-scroll-hint {
     text-align: left;
   }
 }
+
+/* ---------- About: contact line ---------- */
+
+/* "Contact:" label (last .wave in the card) — same size as the body text */
+#about .card-body > span.wave:last-of-type {
+  font-size: 100%;
+  font-weight: 600;
+}
+
+/* Email: body font and size, with a soft highlighter accent */
+#about .card-body a[href^="mailto:"] {
+  color: #1f2937 !important;
+  font-size: 100% !important;
+  font-weight: 600;
+  text-decoration: none;
+  padding: 0 2px;
+  background-image: linear-gradient(transparent 62%, rgba(59, 130, 246, 0.25) 62%);
+  transition: background-color 0.2s ease;
+}
+
+#about .card-body a[href^="mailto:"]:hover,
+#about .card-body a[href^="mailto:"]:focus-visible {
+  background-color: rgba(59, 130, 246, 0.12);
+}
+
+body[data-theme="dark"] #about .card-body a[href^="mailto:"] {
+  color: #fff !important;
+  background-image: linear-gradient(transparent 62%, rgba(147, 197, 253, 0.45) 62%);
+}

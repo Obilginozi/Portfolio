@@ -13,7 +13,7 @@
     "contact": "oguzhanbilgin@outlook.com",
     "description": "I'm a Software Engineer with 6 years of experience building high-performance, distributed backend systems with Java and Spring Boot. Today I'm in Dublin at INIT, working on the real-time platform behind public transport tracking, delay prediction and live operational updates for transit networks in more than 30 countries.\n\nI love owning a feature end to end: shaping the architecture, writing clean and well-tested code, reviewing it with the team and shipping it safely through CI/CD into production. Along the way I've built payment and registration microservices for Türk Telekom's portal with over a million active users, and a reporting platform connecting logistics companies to Türkiye's Ministry of Transport.\n\nI'm a big fan of AI-assisted development. I use Claude Code and Cursor every day, I hold certifications in Machine Learning and Deep Learning, and I'm excited about bringing LLM-powered decisioning into solid backend systems. If you'd like to build something together, just drop me a line.",
     "description0": "Off the keyboard: drums, road cycling, chess and Rubik's cubes",
-    "description1": "17.01.1997",
+    "description1": "",
     "description2": "Dublin, Ireland",
     "description3": "Bursa, Türkiye",
     "section_name": {
@@ -28,7 +28,7 @@
     {
       "title": "Dieter Clock",
       "startDate": "2025",
-      "description": "Beautiful minimalism meets powerful timers. iOS/macOS app inspired by Dieter Rams' 'Less but Better' principle. Features analog clock, Pomodoro timer with Live Activities, countdown timer, stopwatch, habit building system, and real-time sync across iPhone, iPad, Mac, and Apple Watch. No ads, no clutter—just beautiful, purposeful design.",
+      "description": "Beautiful minimalism meets powerful timers. A productivity app inspired by Dieter Rams' 'Less but Better' principle, available on iOS, macOS and Android. Features analog clock, Pomodoro timer with Live Activities, countdown timer, stopwatch, habit building system, and real-time sync across iPhone, iPad, Mac and Apple Watch. No ads, no clutter—just beautiful, purposeful design.",
       "images": [
         "/Developer/assets/images/dieter_clock_project.png"
       ],
@@ -41,6 +41,10 @@
         {
           "class": "devicon-apple-original",
           "name": "iOS"
+        },
+        {
+          "class": "devicon-android-plain",
+          "name": "Android"
         }
       ]
     },
