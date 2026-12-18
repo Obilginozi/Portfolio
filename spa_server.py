@@ -1,52 +1,46 @@
 #!/usr/bin/env python3
+"""Local static server that mirrors the site's production URL behaviour.
+
+Usage: python3 spa_server.py [port]   (default port: 8005)
+"""
 import http.server
 import socketserver
-import os
-import mimetypes
+import sys
 
-class SPAHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
+PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8005
+
+# Old or alternate URLs -> canonical URL (301), same as .htaccess.
+REDIRECTS = {
+    "/Developer": "/Developer/",
+    "/DieterClock_PrivacyPolicy": "/DieterClock/Privacy_Policy/",
+    "/DieterClock_PrivacyPolicy.html": "/DieterClock/Privacy_Policy/",
+    "/DieterClock/Privacy_Policy.html": "/DieterClock/Privacy_Policy/",
+}
+
+
+class Handler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
-        # Get the requested path without query parameters
-        path = self.path.split('?')[0]
-        original_path = path
-        
-        # Route pages to their actual directories
-        if path == '/AtletikBezelye':
-            # Serve AtletikBezelye/index.html
-            self.path = '/AtletikBezelye/index.html'
-        elif path == '/IvyMontgomery':
-            # Serve IvyMontgomery/index.html
-            self.path = '/IvyMontgomery/index.html'
-        # /Developer without trailing slash → canonical /Developer/ (matches asset base + Apache rule)
-        if original_path == '/Developer':
+        target = REDIRECTS.get(self.path.split("?", 1)[0])
+        if target:
             self.send_response(301)
-            self.send_header('Location', '/Developer/')
-            self.send_header('Content-Length', '0')
+            self.send_header("Location", target)
+            self.send_header("Content-Length", "0")
             self.end_headers()
             return
+        # Directories without a trailing slash (e.g. /IvyMontgomery) are
+        # redirected to their index.html by SimpleHTTPRequestHandler itself.
+        super().do_GET()
 
-        # Legacy / alternate privacy URLs → canonical directory
-        _privacy_canon = '/DieterClock/Privacy_Policy/'
-        if original_path in (
-            '/DieterClock_PrivacyPolicy',
-            '/DieterClock_PrivacyPolicy.html',
-            '/DieterClock/Privacy_Policy.html',
-        ):
-            self.send_response(301)
-            self.send_header('Location', _privacy_canon)
-            self.send_header('Content-Length', '0')
-            self.end_headers()
-            return
 
-        # For all other requests, serve normally
-        return http.server.SimpleHTTPRequestHandler.do_GET(self)
+class Server(socketserver.ThreadingTCPServer):
+    allow_reuse_address = True
+    daemon_threads = True
 
-PORT = 8005
-Handler = SPAHTTPRequestHandler
 
-print(f"🚀 SPA Server running at http://localhost:{PORT}")
-print(f"📱 Mobile: http://192.168.0.209:{PORT}")
-print("Press Ctrl+C to stop")
-
-with socketserver.TCPServer(("", PORT), Handler) as httpd:
-    httpd.serve_forever()
+if __name__ == "__main__":
+    with Server(("", PORT), Handler) as httpd:
+        print(f"Serving on http://localhost:{PORT}  (Ctrl+C to stop)")
+        try:
+            httpd.serve_forever()
+        except KeyboardInterrupt:
+            pass

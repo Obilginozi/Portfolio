@@ -24,30 +24,36 @@ This portfolio website is built with React and deployed on GitHub Pages. It feat
 
 ## 📁 Project Structure
 
+The site is plain static files served as-is by GitHub Pages; there is no build step in this repository.
+
 ```
 Portfolio/
-├── src/                      # Source files
-│   └── styles/              # SCSS style files with theme support
-│       ├── themes/          # Light and dark theme styles
-│       ├── dark-slider.scss
-│       └── light-slider.scss
-├── Developer/               # Developer profile directory
-│   ├── assets/             # CSS, JS, and images
+├── index.html                # Home page (same file as Developer/index.html)
+├── Developer/                # Developer portfolio (React app, pre-built)
+│   ├── index.html            # Keep identical to /index.html
+│   ├── assets/
+│   │   ├── css/
+│   │   │   ├── main.<hash>.css           # Compiled React bundle styles (do not edit)
+│   │   │   ├── devicon.woff-only.min.css # Skill icons font (also used by other pages)
+│   │   │   └── site.css                  # Hand-written styles: background, language toggle, hero
+│   │   ├── js/
+│   │   │   ├── main.<hash>.js            # Compiled React bundle
+│   │   │   └── site.js                   # Hand-written extras (console greeting)
+│   │   └── images/
 │   ├── portfolio_shared_data.json
-│   ├── res_primaryLanguage.json   # English resume JSON (edit here)
-│   └── res_secondaryLanguage.json
-├── IvyMontgomery/          # Ivy Montgomery profile directory
-├── AtletikBezelye/         # Atletik Bezelye profile directory
-├── DieterClock/            # Dieter Clock app notes & privacy policy HTML
-├── index.html              # Main HTML file (entry point, redirects to /Developer/)
-├── spa_server.py           # Python SPA server for local development
-├── robots.txt              # SEO robots file
-├── sitemap.xml             # SEO sitemap
-├── CNAME                   # Custom domain configuration
-├── .nojekyll               # Disable Jekyll on GitHub Pages (static site as committed)
-├── .htaccess               # Apache redirect rules
-├── SECURITY.md             # Security policy
-└── README.md               # This file
+│   ├── res_primaryLanguage.json   # English resume (edit here)
+│   ├── res_secondaryLanguage.json # Turkish resume
+│   └── manifest.json
+├── IvyMontgomery/            # Ivy Montgomery music page (self-contained HTML)
+├── AtletikBezelye/           # Atletik Bezelye music page (self-contained HTML)
+├── DieterClock/              # Dieter Clock privacy policy
+│   ├── Privacy_Policy/index.html  # Canonical page
+│   └── Privacy_Policy.html        # Redirect stub for old links
+├── src/styles/               # Reference SCSS from the original React source (not used at runtime)
+├── spa_server.py             # Local dev server (mirrors production redirects)
+├── .htaccess                 # Redirects for Apache hosting (ignored by GitHub Pages)
+├── CNAME, robots.txt, sitemap.xml, .nojekyll, favicon.ico
+└── README.md
 ```
 
 ### Developer page data (JSON)
@@ -96,7 +102,7 @@ To run this portfolio locally:
 git clone https://github.com/Obilginozi/Portfolio.git
 cd Portfolio
 
-# Option 1: Using the custom SPA server (Recommended)
+# Option 1: Using the custom SPA server (Recommended, optional port argument)
 python3 spa_server.py
 
 # Option 2: Using Python's built-in server
@@ -109,7 +115,7 @@ npx serve .
 php -S localhost:8005
 ```
 
-The SPA server includes special routing for profile pages:
+The SPA server mirrors the production redirects (e.g. `/Developer` → `/Developer/`, old privacy policy URLs):
 - Access at `http://localhost:8005`
 - Mobile testing: `http://YOUR_IP:8005`
 
