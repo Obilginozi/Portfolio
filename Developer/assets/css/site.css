@@ -227,13 +227,14 @@ body[data-theme="dark"] #about .card-body a[href^="mailto:"] {
 }
 
 /* ---------- Hero typography ---------- */
-/* Fonts are loaded in index.html: Space Grotesk (name, question), JetBrains Mono (titles) */
+/* Fonts are loaded in index.html: Fraunces (name), Space Grotesk (question), JetBrains Mono (titles) */
 
 #home h1 {
-  font-family: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
-  font-size: clamp(2.4rem, 6vw, 4.6rem);
-  font-weight: 700 !important;
-  letter-spacing: -0.03em;
+  font-family: "Fraunces", Georgia, "Times New Roman", serif;
+  font-optical-sizing: auto;
+  font-size: clamp(2.5rem, 6.2vw, 4.8rem);
+  font-weight: 500 !important;
+  letter-spacing: -0.02em;
   line-height: 1.05;
 }
 
