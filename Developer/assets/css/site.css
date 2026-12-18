@@ -182,3 +182,17 @@ body[data-theme="dark"] .hero-scroll-hint {
     opacity: 0.5;
   }
 }
+
+/* ---------- Project modal ---------- */
+
+/* Keep paragraph breaks and bullet lines from the resume JSON */
+.modal-description {
+  white-space: pre-line;
+}
+
+/* Justified text leaves big gaps on narrow screens */
+@media (max-width: 768px) {
+  .modal-description {
+    text-align: left;
+  }
+}
