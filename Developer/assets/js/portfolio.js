@@ -77,79 +77,36 @@
     });
   }
 
-  // ---------- Typewriter ----------
-  // Each call to type() bumps the element's run id, so a new language
-  // cancels the previous animation cleanly.
+  // ---------- Rotating title ----------
+  // Shows one title at a time with a soft blur/slide transition.
+  // Calling it again (e.g. after a language change) restarts the rotation.
 
-  var runs = new WeakMap();
+  var titleTimer = null;
 
-  function wait(ms) {
-    return new Promise(function (resolve) {
-      setTimeout(resolve, ms);
-    });
-  }
-
-  function charDelay() {
-    return 60 + 60 * (Math.random() - 0.5);
-  }
-
-  function typeTo(el, target, id) {
-    var current = Array.from(el.textContent);
-    var next = Array.from(target);
-    var common = 0;
-    while (common < current.length && current[common] === next[common]) common++;
-
-    var steps = [];
-    for (var i = current.length - 1; i >= common; i--) steps.push(current.slice(0, i).join(""));
-    for (var j = common + 1; j <= next.length; j++) steps.push(next.slice(0, j).join(""));
-
-    return steps.reduce(function (chain, text) {
-      return chain.then(function () {
-        if (runs.get(el) !== id) throw new Error("cancelled");
-        el.textContent = text;
-        return wait(charDelay());
-      });
-    }, Promise.resolve());
-  }
-
-  function typeOnce(el, text) {
-    var id = {};
-    runs.set(el, id);
-    if (reduceMotion) {
-      el.textContent = text;
-      return;
-    }
-    el.classList.add("is-typing");
-    el.textContent = "";
-    typeTo(el, text, id)
-      .then(function () {
-        return wait(2500);
-      })
-      .then(function () {
-        if (runs.get(el) === id) el.classList.remove("is-typing");
-      })
-      .catch(function () {});
-  }
-
-  function typeLoop(el, items) {
-    var id = {};
-    runs.set(el, id);
-    if (reduceMotion) {
-      el.textContent = items[0] || "";
-      return;
-    }
+  function rotateTitles(el, items) {
+    window.clearInterval(titleTimer);
     var index = 0;
-    (function next() {
-      typeTo(el, items[index % items.length], id)
-        .then(function () {
-          return wait(1500);
-        })
-        .then(function () {
-          index++;
-          next();
-        })
-        .catch(function () {});
-    })();
+    el.textContent = items[0] || "";
+    if (items.length < 2) return;
+
+    titleTimer = window.setInterval(function () {
+      index = (index + 1) % items.length;
+      var next = items[index];
+      if (reduceMotion || !el.animate) {
+        el.textContent = next;
+        return;
+      }
+      el.animate(
+        [{ opacity: 1, filter: "blur(0)", transform: "none" }, { opacity: 0, filter: "blur(10px)", transform: "translateY(-0.25em)" }],
+        { duration: 320, easing: "ease-in", fill: "forwards" }
+      ).finished.then(function () {
+        el.textContent = next;
+        el.animate(
+          [{ opacity: 0, filter: "blur(10px)", transform: "translateY(0.25em)" }, { opacity: 1, filter: "blur(0)", transform: "none" }],
+          { duration: 480, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
+        );
+      });
+    }, 2800);
   }
 
   // ---------- Theme ----------
@@ -264,8 +221,8 @@
     renderCards("certificates", data.certificates);
     renderExperience(data.experience);
 
-    typeLoop($("[data-type=titles]"), data.hero.titles.map(function (t) { return t.toLocaleUpperCase(lang); }));
-    typeOnce($("[data-type=question]"), data.hero.question);
+    rotateTitles($("[data-bind=title]"), data.hero.titles);
+    $("[data-bind=question]").textContent = data.hero.question;
   }
 
   function switchLanguage(code) {
@@ -411,7 +368,6 @@
     });
 
     setupDialog();
-    typeOnce($("[data-type=name]"), $("[data-type=name]").textContent);
 
     var saved = store(STORE.lang);
     Promise.all([getJSON("profile"), loadLanguage(LANGS.indexOf(saved) !== -1 ? saved : "en")])

@@ -22,10 +22,10 @@
   <link rel="apple-touch-icon" href="/Developer/assets/images/profilepicture.png">
   <link rel="manifest" href="/Developer/manifest.json">
 
-  <link rel="preload" href="/assets/fonts/fraunces-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/fonts.css">
   <link rel="stylesheet" href="/assets/css/devicon.css">
-  <link rel="stylesheet" href="/Developer/assets/css/portfolio.css?v=3">
+  <link rel="stylesheet" href="/Developer/assets/css/portfolio.css?v=4">
 
   <!-- Apply the saved theme before first paint to avoid a flash -->
   <script>
@@ -34,7 +34,7 @@
     } catch (e) {}
   </script>
   <script defer src="/Developer/assets/js/icons.js"></script>
-  <script defer src="/Developer/assets/js/portfolio.js?v=2"></script>
+  <script defer src="/Developer/assets/js/portfolio.js?v=3"></script>
 </head>
 <body>
   <a class="skip-link" href="#about">Skip to content</a>
@@ -42,13 +42,14 @@
   <header id="home" class="hero">
     <div class="hero__inner">
       <span class="hero__icon" aria-hidden="true"></span>
-      <h1 class="hero__name"><span data-type="name">Oğuzhan Alfred Bilgin</span></h1>
-      <p class="hero__titles" aria-live="off"><span data-type="titles"></span></p>
-      <p class="hero__question" data-type="question"></p>
-      <button class="theme-switch" type="button" role="switch" aria-checked="false" aria-label="Dark mode">
-        <span class="theme-switch__knob"></span>
-        <img class="theme-switch__icon" src="/Developer/assets/images/icons/keyboard.svg" alt="" width="40" height="40">
-      </button>
+      <h1 class="hero__name">Oğuzhan Alfred Bilgin</h1>
+      <p class="hero__titles"><span class="hero__title" data-bind="title"></span></p>
+      <div class="hero__mode">
+        <p class="hero__question" id="hero-question" data-bind="question"></p>
+        <button class="theme-switch" type="button" role="switch" aria-checked="false" aria-labelledby="hero-question">
+          <span class="theme-switch__knob"></span>
+        </button>
+      </div>
     </div>
     <a class="hero__scroll" href="#about" aria-label="Scroll to About"><span></span></a>
   </header>
