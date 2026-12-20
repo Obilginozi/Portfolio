@@ -36,12 +36,14 @@ body {
 .keyboard {
   position: relative;
   flex-shrink: 0;
-  width: min(92vw, 1300px);
+  width: min(94vw, 1500px);
+  /* Fixed to the image's ratio so the label can never drift off the space bar */
+  aspect-ratio: 1716 / 648;
   container-type: inline-size;
 }
 
 /* Tablets: a little larger, the outermost keys may touch the edges */
-@media (min-width: 641px) and (max-width: 1024px) {
+@media (min-width: 641px) and (max-width: 1024px) and (pointer: coarse) {
   .keyboard {
     width: 118vw;
   }
@@ -57,7 +59,8 @@ body {
 .keyboard__image {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: fill;
   user-select: none;
   -webkit-user-drag: none;
 }
