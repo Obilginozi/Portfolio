@@ -36,6 +36,16 @@
       ],
       "description": "Beautiful minimalism meets powerful timers. A productivity app inspired by Dieter Rams' 'Less but Better' principle, available on iOS, macOS and Android. Features analog clock, Pomodoro timer with Live Activities, countdown timer, stopwatch, habit building system, and real-time sync across iPhone, iPad, Mac and Apple Watch. No ads, no clutter—just beautiful, purposeful design.",
       "url": "https://apps.apple.com/ie/app/dieter-clock/id6754521171",
+      "links": [
+        {
+          "label": "App Store",
+          "url": "https://apps.apple.com/ie/app/dieter-clock/id6754521171"
+        },
+        {
+          "label": "Privacy Policy",
+          "url": "/DieterClock/Privacy_Policy/"
+        }
+      ],
       "technologies": [
         {
           "name": "Swift",

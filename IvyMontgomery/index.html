@@ -22,11 +22,13 @@
   <link rel="apple-touch-icon" href="/IvyMontgomery/assets/images/ivy_montgomery_tab.png">
   <link rel="manifest" href="/IvyMontgomery/manifest.json">
 
+  <link rel="preload" as="image" href="/IvyMontgomery/assets/images/ivy_montgomery_banner.png">
   <link rel="stylesheet" href="/assets/css/fonts.css">
-  <link rel="stylesheet" href="/assets/css/music.css">
+  <link rel="stylesheet" href="/assets/css/music.css?v=2">
 </head>
 <body data-artist="ivymontgomery">
-  <header class="hero" style="--banner: url('/IvyMontgomery/assets/images/ivy_montgomery_banner.png')">
+  <header class="hero">
+    <img class="hero__bg" src="/IvyMontgomery/assets/images/ivy_montgomery_banner.png" alt="" fetchpriority="high" decoding="async">
     <div class="hero__content">
       <h1 class="hero__name">Ivy Montgomery</h1>
       <nav class="hero__actions" aria-label="Page sections">
@@ -333,7 +335,7 @@ You&#x27;re my warmth, my guiding light</p>
   </main>
 
   <footer class="footer">
-    <p>© 2025 Ivy Montgomery. All rights reserved.</p>
+    <p>© 2026 Ivy Montgomery. All rights reserved.</p>
   </footer>
 </body>
 </html>

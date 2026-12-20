@@ -22,11 +22,13 @@
   <link rel="apple-touch-icon" href="/AtletikBezelye/assets/images/atletik_bezelye_tab.png">
   <link rel="manifest" href="/AtletikBezelye/manifest.json">
 
+  <link rel="preload" as="image" href="/AtletikBezelye/assets/images/atletik_bezelye_banner.jpeg">
   <link rel="stylesheet" href="/assets/css/fonts.css">
-  <link rel="stylesheet" href="/assets/css/music.css">
+  <link rel="stylesheet" href="/assets/css/music.css?v=2">
 </head>
 <body data-artist="atletikbezelye">
-  <header class="hero" style="--banner: url('/AtletikBezelye/assets/images/atletik_bezelye_banner.jpeg')">
+  <header class="hero">
+    <img class="hero__bg" src="/AtletikBezelye/assets/images/atletik_bezelye_banner.jpeg" alt="" fetchpriority="high" decoding="async">
     <div class="hero__content">
       <h1 class="hero__name">Atletik Bezelye</h1>
       <nav class="hero__actions" aria-label="Sayfa bölümleri">
@@ -325,7 +327,7 @@ Solukk kaldım</p>
   </main>
 
   <footer class="footer">
-    <p>© 2025 Atletik Bezelye. Tüm hakları saklıdır.</p>
+    <p>© 2026 Atletik Bezelye. Tüm hakları saklıdır.</p>
   </footer>
 </body>
 </html>

@@ -1088,6 +1088,44 @@ html.has-dialog {
   }
 }
 
+.details__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 24px;
+}
+
+.details__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.details__link svg {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+  opacity: 0.7;
+}
+
+.details__link:hover {
+  color: var(--bg-white);
+  background: var(--text);
+}
+
+[data-theme="light"] .details__link:hover {
+  color: #fff;
+}
+
 .details__tech {
   display: flex;
   flex-wrap: wrap;
@@ -1111,6 +1149,7 @@ html.has-dialog {
 }
 
 .details__text:empty,
+.details__links:empty,
 .details__tech:empty {
   display: none;
 }

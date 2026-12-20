@@ -36,6 +36,16 @@
       ],
       "description": "Güçlü zamanlayıcılarla buluşan zarif minimalizm. Dieter Rams'ın 'Daha Az Ama Daha İyi' prensibinden ilham alan; iOS, macOS ve Android'de yayında olan bir üretkenlik uygulaması. Analog saat, Live Activities ile Pomodoro zamanlayıcı, geri sayım zamanlayıcı, kronometre, alışkanlık oluşturma sistemi ve iPhone, iPad, Mac ve Apple Watch arasında gerçek zamanlı senkronizasyon özelliklerine sahip. Reklam yok, karmaşa yok—sadece güzel, amaçlı tasarım.",
       "url": "https://apps.apple.com/ie/app/dieter-clock/id6754521171",
+      "links": [
+        {
+          "label": "App Store",
+          "url": "https://apps.apple.com/ie/app/dieter-clock/id6754521171"
+        },
+        {
+          "label": "Gizlilik Politikası",
+          "url": "/DieterClock/Privacy_Policy/"
+        }
+      ],
       "technologies": [
         {
           "name": "Swift",

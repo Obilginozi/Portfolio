@@ -52,7 +52,7 @@ for lang in ("en", "tr"):
                     problems.append(f"{lang}.json: {kind} item without '{key}': {item.get('title')}")
 
 # 2. Local references (absolute "/..." paths, and relative url(...) in CSS)
-ref = re.compile(r'(?:src|href|content)="(/[^"#?]*)|"(?:image|photo|svg|src)":\s*"(/[^"]+)"|"(/Developer/assets/[^"]+)"|url\("?(\.\./[^")]+|/[^")]+)"?\)')
+ref = re.compile(r'(?:src|href|content)="(/[^"#?]*)|"(?:image|photo|svg|src|url)":\s*"(/[^"]+)"|"(/Developer/assets/[^"]+)"|url\("?(\.\./[^")]+|/[^")]+)"?\)')
 for path in files(".html", ".css", ".json", ".js"):
     text = open(path, encoding="utf-8", errors="ignore").read()
     for match in ref.finditer(text):

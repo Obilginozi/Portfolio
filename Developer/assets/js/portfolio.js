@@ -334,6 +334,12 @@
     $(".details__date", dialog).textContent = item.date;
     $(".details__text", dialog).textContent = item.description || "";
 
+    var links = $(".details__links", dialog);
+    links.replaceChildren.apply(links, (item.links || []).map(function (link) {
+      var external = /^https?:/.test(link.url);
+      return h("a", { class: "details__link", href: link.url, target: external ? "_blank" : null, rel: external ? "noopener noreferrer" : null }, [link.label, external ? svgIcon("external") : null]);
+    }));
+
     var tech = $(".details__tech", dialog);
     tech.replaceChildren.apply(tech, (item.technologies || []).map(function (t) {
       return h("li", null, [h("i", { class: t.icon, "aria-hidden": "true" }), t.name]);
