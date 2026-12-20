@@ -16,6 +16,8 @@ It is a plain static site: HTML, CSS and a little vanilla JavaScript. There is n
 
 `DieterClock/Privacy_Policy.html` and `404.html` redirect old or mistyped addresses (for example `/developer`) to these pages.
 
+`service-worker.js` (at the root and in `Developer/`, `IvyMontgomery/`, `AtletikBezelye/`) is a kill switch: older versions of the site installed a service worker that kept serving cached pages. These files remove it from visitors' browsers. Keep them.
+
 ## Project structure
 
 ```
