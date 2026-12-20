@@ -1,0 +1,69 @@
+/*
+ * Devicon 2.17.0 (MIT) — only the icons this site uses.
+ * The font is a subset: scripts/build_devicon.py regenerates this file and the font
+ * after a new devicon class is added to Developer/data/*.json.
+ */
+@font-face {
+  font-family: "devicon";
+  src: url("../fonts/devicon.woff2") format("woff2");
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+
+[class^="devicon-"], [class*=" devicon-"] {
+  font-family: "devicon" !important;
+  speak: never;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.devicon-android-plain::before { content: ""; }
+.devicon-apple-original::before { content: ""; }
+.devicon-arduino-plain::before { content: ""; }
+.devicon-bitbucket-original::before { content: ""; }
+.devicon-bootstrap-plain::before { content: ""; }
+.devicon-centos-plain::before { content: ""; }
+.devicon-cplusplus-plain::before { content: ""; }
+.devicon-css3-plain::before { content: ""; }
+.devicon-docker-plain::before { content: ""; }
+.devicon-filezilla-plain::before { content: ""; }
+.devicon-firebase-plain::before { content: ""; }
+.devicon-flutter-plain::before { content: ""; }
+.devicon-git-plain::before { content: ""; }
+.devicon-github-original::before { content: ""; }
+.devicon-githubactions-plain::before { content: ""; }
+.devicon-googlecloud-plain::before { content: ""; }
+.devicon-grafana-plain::before { content: ""; }
+.devicon-hibernate-plain::before { content: ""; }
+.devicon-html5-plain::before { content: ""; }
+.devicon-intellij-plain::before { content: ""; }
+.devicon-java-plain::before { content: ""; }
+.devicon-javascript-plain::before { content: ""; }
+.devicon-jira-plain::before { content: ""; }
+.devicon-jquery-plain::before { content: ""; }
+.devicon-junit-plain::before { content: ""; }
+.devicon-materialui-plain::before { content: ""; }
+.devicon-mysql-plain::before { content: ""; }
+.devicon-npm-original-wordmark::before { content: ""; }
+.devicon-oracle-original::before { content: ""; }
+.devicon-postgresql-plain::before { content: ""; }
+.devicon-prometheus-original::before { content: ""; }
+.devicon-putty-plain::before { content: ""; }
+.devicon-python-plain::before { content: ""; }
+.devicon-react-original::before { content: ""; }
+.devicon-slack-plain::before { content: ""; }
+.devicon-spring-plain::before { content: ""; }
+.devicon-swift-plain::before { content: ""; }
+.devicon-thymeleaf-plain::before { content: ""; }
+.devicon-tortoisegit-plain::before { content: ""; }
+.devicon-trello-plain::before { content: ""; }
+.devicon-typescript-plain::before { content: ""; }
+.devicon-unity-plain::before { content: ""; }
+.devicon-vscode-plain::before { content: ""; }
+.devicon-xcode-plain::before { content: ""; }

@@ -1,0 +1,79 @@
+/* Landing page at / — a playful "captcha" over a keyboard illustration. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: #fff;
+  background: #4b4b4b url("../images/intro-keyboard.png") center / cover no-repeat;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (max-width: 768px) {
+  body {
+    background-image: url("../images/intro-keyboard-mobile.png");
+  }
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 24px max(24px, env(safe-area-inset-left, 0px));
+  text-align: center;
+  font-size: clamp(1.35rem, 3vw, 2rem);
+  background: rgba(0, 0, 0, 0.62);
+}
+
+.intro__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6em;
+  max-width: 100%;
+  padding: 0.9em 1.4em;
+  border-radius: 18px;
+  background: rgba(20, 20, 20, 0.55);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.intro__hint {
+  margin: 0;
+}
+
+.intro__link {
+  padding: 0.15em 0.2em;
+  color: #fff;
+  text-decoration: underline;
+  text-decoration-color: #3b82f6;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.18em;
+  transition: color 0.2s ease;
+}
+
+.intro__link:hover,
+.intro__link:focus-visible {
+  color: #bfdbfe;
+}
+
+.intro__link:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 4px;
+  border-radius: 4px;
+}

@@ -1,0 +1,180 @@
+{
+  "name": "Oğuzhan Alfred Bilgin",
+  "photo": "/Developer/assets/images/profilepicture.webp",
+  "social": [
+    {
+      "label": "GitHub",
+      "url": "https://github.com/Obilginozi",
+      "icon": "github"
+    },
+    {
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/in/obilginozi/",
+      "icon": "linkedin"
+    },
+    {
+      "label": "Buy me a coffee",
+      "url": "https://buymeacoffee.com/obilginozi",
+      "icon": "coffee"
+    },
+    {
+      "label": "bio.link",
+      "url": "https://obilginozi.bio.link/",
+      "icon": "barcode"
+    }
+  ],
+  "skills": [
+    {
+      "name": "Claude",
+      "svg": "/Developer/assets/images/skills/claude.svg"
+    },
+    {
+      "name": "Cursor",
+      "image": "/Developer/assets/images/skills/cursor-ai.png"
+    },
+    {
+      "name": "Firebase",
+      "icon": "devicon-firebase-plain"
+    },
+    {
+      "name": "AWS",
+      "svg": "/Developer/assets/images/skills/aws.svg"
+    },
+    {
+      "name": "Google Cloud",
+      "icon": "devicon-googlecloud-plain"
+    },
+    {
+      "name": "Docker",
+      "icon": "devicon-docker-plain"
+    },
+    {
+      "name": "Java",
+      "icon": "devicon-java-plain"
+    },
+    {
+      "name": "SpringBoot",
+      "icon": "devicon-spring-plain"
+    },
+    {
+      "name": "PostgreSql",
+      "icon": "devicon-postgresql-plain"
+    },
+    {
+      "name": "MySql",
+      "icon": "devicon-mysql-plain"
+    },
+    {
+      "name": "Oracle DB",
+      "icon": "devicon-oracle-original"
+    },
+    {
+      "name": "C++",
+      "icon": "devicon-cplusplus-plain"
+    },
+    {
+      "name": "HTML 5",
+      "icon": "devicon-html5-plain"
+    },
+    {
+      "name": "CSS 3",
+      "icon": "devicon-css3-plain"
+    },
+    {
+      "name": "TypeScript",
+      "icon": "devicon-typescript-plain"
+    },
+    {
+      "name": "VS Code",
+      "icon": "devicon-vscode-plain"
+    },
+    {
+      "name": "React",
+      "icon": "devicon-react-original"
+    },
+    {
+      "name": "Bootstrap",
+      "icon": "devicon-bootstrap-plain"
+    },
+    {
+      "name": "Flutter",
+      "icon": "devicon-flutter-plain"
+    },
+    {
+      "name": "Jquery",
+      "icon": "devicon-jquery-plain"
+    },
+    {
+      "name": "JavaScript",
+      "icon": "devicon-javascript-plain"
+    },
+    {
+      "name": "Swift",
+      "icon": "devicon-swift-plain"
+    },
+    {
+      "name": "Xcode",
+      "icon": "devicon-xcode-plain"
+    },
+    {
+      "name": "Arduino",
+      "icon": "devicon-arduino-plain"
+    },
+    {
+      "name": "BitBucket",
+      "icon": "devicon-bitbucket-original"
+    },
+    {
+      "name": "Centos",
+      "icon": "devicon-centos-plain"
+    },
+    {
+      "name": "File Zilla",
+      "icon": "devicon-filezilla-plain"
+    },
+    {
+      "name": "Git",
+      "icon": "devicon-git-plain"
+    },
+    {
+      "name": "GitHub",
+      "icon": "devicon-github-original"
+    },
+    {
+      "name": "Intellij",
+      "icon": "devicon-intellij-plain"
+    },
+    {
+      "name": "Jira",
+      "icon": "devicon-jira-plain"
+    },
+    {
+      "name": "Material UI",
+      "icon": "devicon-materialui-plain"
+    },
+    {
+      "name": "Npm",
+      "icon": "devicon-npm-original-wordmark"
+    },
+    {
+      "name": "Putty",
+      "icon": "devicon-putty-plain"
+    },
+    {
+      "name": "Slack",
+      "icon": "devicon-slack-plain"
+    },
+    {
+      "name": "Tortoisegit",
+      "icon": "devicon-tortoisegit-plain"
+    },
+    {
+      "name": "Trello",
+      "icon": "devicon-trello-plain"
+    },
+    {
+      "name": "Unity",
+      "icon": "devicon-unity-plain"
+    }
+  ]
+}

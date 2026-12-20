@@ -1,40 +1,22 @@
 {
+  "name": "Atletik Bezelye – Rock Grubu",
   "short_name": "Atletik Bezelye",
-  "name": "Atletik Bezelye - Rock Band",
-  "description": "Bursa merkezli rock grubu - Güçlü tenor vokal ve enerjik sound",
+  "description": "Bursa merkezli rock grubu – güçlü tenor vokal ve enerjik sound",
+  "lang": "tr",
+  "start_url": "/AtletikBezelye/",
+  "scope": "/AtletikBezelye/",
+  "display": "standalone",
+  "theme_color": "#10b981",
+  "background_color": "#f0fdf4",
+  "categories": [
+    "music"
+  ],
   "icons": [
     {
-      "src": "assets/images/atletik_bezelye_tab.png",
-      "sizes": "64x64 32x32 24x24 16x16",
-      "type": "image/png"
-    },
-    {
-      "src": "assets/images/atletik_bezelye_tab.png",
-      "sizes": "192x192",
+      "src": "/AtletikBezelye/assets/images/atletik_bezelye_tab.png",
+      "sizes": "225x225",
       "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "assets/images/atletik_bezelye_tab.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
-  ],
-  "start_url": ".",
-  "display": "standalone",
-  "theme_color": "#ff8c00",
-  "background_color": "#000000",
-  "orientation": "portrait-primary",
-  "scope": "/",
-  "lang": "tr",
-  "categories": ["music", "rock", "band"],
-  "screenshots": [
-    {
-      "src": "assets/images/atletik_bezelye_tab.png",
-      "sizes": "1280x720",
-      "type": "image/png",
-      "form_factor": "wide"
+      "purpose": "any"
     }
   ]
 }

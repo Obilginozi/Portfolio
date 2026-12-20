@@ -1,40 +1,24 @@
 {
+  "name": "Oğuzhan Alfred Bilgin – Portfolio",
   "short_name": "Oğuzhan Bilgin",
-  "name": "Oğuzhan Alfred Bilgin - Portfolio",
-  "description": "Full-Stack Developer Portfolio - Java, Spring Boot, React, AWS",
+  "description": "Software Engineer portfolio – Java, Spring Boot, PostgreSQL, AWS",
+  "lang": "en",
+  "start_url": "/Developer/",
+  "scope": "/Developer/",
+  "display": "standalone",
+  "theme_color": "#ffffff",
+  "background_color": "#ffffff",
   "icons": [
     {
-      "src": "/Developer/assets/images/favicon.ico",
-      "sizes": "64x64 32x32 24x24 16x16",
+      "src": "/favicon.ico",
+      "sizes": "256x256",
       "type": "image/x-icon"
     },
     {
       "src": "/Developer/assets/images/profilepicture.png",
-      "sizes": "192x192",
+      "sizes": "800x800",
       "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "/Developer/assets/images/profilepicture.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
-  ],
-  "start_url": ".",
-  "display": "standalone",
-  "theme_color": "#000000",
-  "background_color": "#ffffff",
-  "orientation": "portrait-primary",
-  "scope": "/",
-  "lang": "en",
-  "categories": ["portfolio", "developer", "technology"],
-  "screenshots": [
-    {
-      "src": "/Developer/assets/images/profilepicture.png",
-      "sizes": "1280x720",
-      "type": "image/png",
-      "form_factor": "wide"
+      "purpose": "any"
     }
   ]
 }

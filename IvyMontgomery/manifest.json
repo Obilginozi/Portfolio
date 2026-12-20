@@ -1,40 +1,22 @@
 {
+  "name": "Ivy Montgomery – Music",
   "short_name": "Ivy Montgomery",
-  "name": "Ivy Montgomery - Irish Vocalist",
-  "description": "Dublin-based Irish vocalist with hauntingly melancholic acoustic sound",
+  "description": "Dublin-based Irish vocalist – hauntingly melancholic acoustic music",
+  "lang": "en",
+  "start_url": "/IvyMontgomery/",
+  "scope": "/IvyMontgomery/",
+  "display": "standalone",
+  "theme_color": "#f97316",
+  "background_color": "#fff7ed",
+  "categories": [
+    "music"
+  ],
   "icons": [
     {
-      "src": "assets/images/ivy_montgomery_tab.png",
-      "sizes": "64x64 32x32 24x24 16x16",
-      "type": "image/png"
-    },
-    {
-      "src": "assets/images/ivy_montgomery_tab.png",
-      "sizes": "192x192",
+      "src": "/IvyMontgomery/assets/images/ivy_montgomery_tab.png",
+      "sizes": "268x304",
       "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "assets/images/ivy_montgomery_tab.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
-  ],
-  "start_url": ".",
-  "display": "standalone",
-  "theme_color": "#ff9966",
-  "background_color": "#000000",
-  "orientation": "portrait-primary",
-  "scope": "/",
-  "lang": "en",
-  "categories": ["music", "vocalist", "acoustic"],
-  "screenshots": [
-    {
-      "src": "assets/images/ivy_montgomery_tab.png",
-      "sizes": "1280x720",
-      "type": "image/png",
-      "form_factor": "wide"
+      "purpose": "any"
     }
   ]
 }
