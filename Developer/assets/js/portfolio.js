@@ -348,6 +348,31 @@
     });
   }
 
+  // ---------- Hello, curious developer ----------
+
+  function consoleGreeting() {
+    var jokes = [
+      ["Why do Java developers wear glasses?", "Because they don't C#."],
+      ["A SQL query walks into a bar, sees two tables and asks…", "“Can I JOIN you?”"],
+      ["How many programmers does it take to change a light bulb?", "None. That's a hardware problem."],
+      ["Why did the developer go broke?", "Because he used up all his cache."],
+      ["There are 10 kinds of people in the world:", "those who understand binary and those who don't."],
+      ["I would tell you a UDP joke…", "but you might not get it."],
+      ["Knock knock. Race condition.", "Who's there?"],
+      ["!false", "It's funny because it's true."]
+    ];
+    var joke = jokes[Math.floor(Math.random() * jokes.length)];
+    var title = "font: 700 20px -apple-system, BlinkMacSystemFont, Inter, sans-serif; color: #1d1d1f;";
+    var text = "font: 14px -apple-system, BlinkMacSystemFont, Inter, sans-serif; color: #6e6e73;";
+    var punch = "font: 600 14px -apple-system, BlinkMacSystemFont, Inter, sans-serif; color: #0071e3;";
+    var mono = "font: 12px ui-monospace, Menlo, monospace; color: #86868b;";
+
+    console.log("%c👋 Hey there, curious developer!", title);
+    console.log("%c" + joke[0] + "\n%c" + joke[1], text, punch);
+    console.log("%cNo framework was harmed in the making of this site — plain HTML, CSS and JavaScript.", text);
+    console.log("%cSource: https://github.com/Obilginozi/Portfolio\nSay hi:  oguzhanbilgin@outlook.com", mono);
+  }
+
   // ---------- Start ----------
 
   function showError(error) {
@@ -368,6 +393,7 @@
     });
 
     setupDialog();
+    consoleGreeting();
 
     var saved = store(STORE.lang);
     Promise.all([getJSON("profile"), loadLanguage(LANGS.indexOf(saved) !== -1 ? saved : "en")])
