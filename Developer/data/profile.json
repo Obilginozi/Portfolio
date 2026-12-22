@@ -57,6 +57,14 @@
       "icon": "devicon-spring-plain"
     },
     {
+      "name": "Maven",
+      "icon": "devicon-maven-plain"
+    },
+    {
+      "name": "Gradle",
+      "icon": "devicon-gradle-plain"
+    },
+    {
       "name": "PostgreSql",
       "icon": "devicon-postgresql-plain"
     },
@@ -67,6 +75,10 @@
     {
       "name": "Oracle DB",
       "icon": "devicon-oracle-original"
+    },
+    {
+      "name": "RabbitMQ",
+      "icon": "devicon-rabbitmq-plain"
     },
     {
       "name": "C++",
@@ -117,6 +129,18 @@
       "icon": "devicon-xcode-plain"
     },
     {
+      "name": "Kotlin",
+      "icon": "devicon-kotlin-plain"
+    },
+    {
+      "name": "Android",
+      "icon": "devicon-android-plain"
+    },
+    {
+      "name": "Jetpack Compose",
+      "icon": "devicon-jetpackcompose-plain"
+    },
+    {
       "name": "Arduino",
       "icon": "devicon-arduino-plain"
     },
@@ -139,6 +163,14 @@
     {
       "name": "GitHub",
       "icon": "devicon-github-original"
+    },
+    {
+      "name": "Postman",
+      "icon": "devicon-postman-plain"
+    },
+    {
+      "name": "Swagger / OpenAPI",
+      "icon": "devicon-swagger-plain"
     },
     {
       "name": "Intellij",
