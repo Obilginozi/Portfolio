@@ -24,7 +24,7 @@
 
   <link rel="stylesheet" href="/assets/css/fonts.css">
   <link rel="stylesheet" href="/assets/css/devicon.css">
-  <link rel="stylesheet" href="/Developer/assets/css/portfolio.css?v=6">
+  <link rel="stylesheet" href="/Developer/assets/css/portfolio.css?v=7">
 
   <!-- Apply the saved theme before first paint to avoid a flash -->
   <script>
@@ -33,7 +33,7 @@
     } catch (e) {}
   </script>
   <script defer src="/Developer/assets/js/icons.js?v=2"></script>
-  <script defer src="/Developer/assets/js/portfolio.js?v=6"></script>
+  <script defer src="/Developer/assets/js/portfolio.js?v=7"></script>
 </head>
 <body>
   <a class="skip-link" href="#about">Skip to content</a>
@@ -54,8 +54,11 @@
   </header>
 
   <main>
-    <section id="about" class="section section--grey">
-      <h2 class="section-title" data-i18n="sections.about">About me</h2>
+    <section id="about" class="section section--grey section--about">
+      <header class="section-head">
+        <p class="section-head__eyebrow" data-i18n="sections.about">About me</p>
+        <h2 class="section-head__title" data-i18n="headlines.about">A little about me.</h2>
+      </header>
       <div class="about">
         <figure class="polaroid">
           <img class="polaroid__photo" data-bind="photo" alt="Oğuzhan Alfred Bilgin" width="350" height="350">
@@ -81,13 +84,19 @@
       </div>
     </section>
 
-    <section id="project" class="section">
-      <h2 class="section-title" data-i18n="sections.projects">Projects</h2>
+    <section id="project" class="section section--apple">
+      <header class="section-head">
+        <p class="section-head__eyebrow" data-i18n="sections.projects">Projects</p>
+        <h2 class="section-head__title" data-i18n="headlines.projects">Things I&#39;ve shipped.</h2>
+      </header>
       <div class="cards" data-bind="projects"></div>
     </section>
 
-    <section id="certificate" class="section section--grey">
-      <h2 class="section-title" data-i18n="sections.certificates">Certificates</h2>
+    <section id="certificate" class="section section--apple section--apple-alt">
+      <header class="section-head">
+        <p class="section-head__eyebrow" data-i18n="sections.certificates">Certificates</p>
+        <h2 class="section-head__title" data-i18n="headlines.certificates">Always learning.</h2>
+      </header>
       <div class="cards" data-bind="certificates"></div>
     </section>
 

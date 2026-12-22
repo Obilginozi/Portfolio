@@ -163,7 +163,7 @@
       }, [])),
       h("div", { class: "about__contact" }, [
         h("span", { class: "about__contact-label", text: about.contactLabel }),
-        h("a", { class: "about__contact-link", href: "mailto:" + about.email }, [svgIcon("envelope"), h("span", { text: about.email })])
+        h("a", { class: "about__contact-link", href: "mailto:" + about.email }, [h("span", { text: about.email })])
       ])
     );
   }
@@ -174,9 +174,13 @@
       grid,
       items.map(function (item) {
         return h("button", { class: "card", type: "button", onclick: function () { openDetails(item); } }, [
-          h("img", { class: "card__image", src: item.images[0], alt: "", loading: "lazy", decoding: "async" }),
-          h("span", { class: "card__date", text: item.date }),
-          h("span", { class: "card__title", text: item.title })
+          h("span", { class: "card__media" }, [
+            h("img", { class: "card__image", src: item.images[0], alt: "", loading: "lazy", decoding: "async" })
+          ]),
+          h("span", { class: "card__info" }, [
+            h("span", { class: "card__date", text: item.date }),
+            h("span", { class: "card__title", text: item.title })
+          ])
         ]);
       })
     );

@@ -17,6 +17,9 @@
     "experience": "Experience"
   },
   "headlines": {
+    "about": "A little about me.",
+    "projects": "Things I've shipped.",
+    "certificates": "Always learning.",
     "skills": "The tools I build with.",
     "experience": "Where I've built things."
   },
