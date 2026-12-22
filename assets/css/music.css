@@ -658,7 +658,7 @@ a {
 }
 
 .motion [data-artist="atletikbezelye"] .verse {
-  height: 340vh;
+  height: 560vh;
 }
 
 .motion [data-artist="atletikbezelye"] .verse__stage {
@@ -671,7 +671,7 @@ a {
 }
 
 .motion [data-artist="atletikbezelye"] .verse[data-now="1"] .verse__stage { background: var(--pea); }
-.motion [data-artist="atletikbezelye"] .verse[data-now="2"] .verse__stage { background: var(--orange); }
+.motion [data-artist="atletikbezelye"] .verse[data-now="2"] .verse__stage { background: var(--plum); }
 
 .motion [data-artist="atletikbezelye"] .verse__line {
   position: absolute;
@@ -685,6 +685,23 @@ a {
 
 .motion [data-artist="atletikbezelye"] .verse__line.is-now {
   visibility: visible;
+}
+
+/* yan: drawn by assets/js/fire.js, which burns the letters to ash */
+.fire {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.has-fire [data-burn] .letter {
+  opacity: 0;
+}
+
+.motion [data-artist="atletikbezelye"] .verse[data-now="2"] .verse__source {
+  visibility: hidden;
 }
 
 /* savrul: flung about, bükül: bent, yan: flickering upwards */

@@ -24,7 +24,7 @@ It is a plain static site: HTML, CSS and a little vanilla JavaScript. There is n
 ├── index.html, 404.html, favicon.ico, CNAME, robots.txt, sitemap.xml
 ├── assets/                    shared by all pages
 │   ├── css/                   fonts.css, devicon.css, intro.css, music.css, privacy.css
-│   ├── js/                    music.js (scroll scenes of the artist pages)
+│   ├── js/                    music.js (scroll scenes of the artist pages), fire.js (burning lyric line)
 │   ├── fonts/                 self-hosted variable fonts + devicon subset (OFL / MIT)
 │   └── images/                landing page images, music icon sprite
 ├── Developer/

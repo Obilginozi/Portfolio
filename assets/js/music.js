@@ -2,7 +2,9 @@
  * Scroll scenes for the artist pages. No libraries.
  *
  * Every [data-scene] gets --p, its scroll progress from 0 to 1. The CSS does
- * the rest. A scene with [data-line] children also marks the current line.
+ * the rest. A scene with [data-line] children also marks the current line and
+ * announces it with a "scene:line" event; data-weight="3" gives a line three
+ * times the scroll distance of the others.
  * Without JavaScript, or with "reduce motion", the pages are plain and static.
  */
 (function () {
@@ -39,7 +41,13 @@
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   var scenes = Array.prototype.map.call(document.querySelectorAll("[data-scene]"), function (el) {
-    return { el: el, lines: el.querySelectorAll("[data-line]"), p: -1 };
+    var total = 0;
+    var lines = Array.prototype.map.call(el.querySelectorAll("[data-line]"), function (line) {
+      var weight = Number(line.dataset.weight) || 1;
+      total += weight;
+      return { el: line, weight: weight, start: total - weight };
+    });
+    return { el: el, lines: lines, total: total, p: -1 };
   });
   var queued = false;
 
@@ -49,21 +57,25 @@
     var rects = scenes.map(function (s) { return s.el.getBoundingClientRect(); });
     scenes.forEach(function (s, i) {
       var p = -rects[i].top / Math.max(1, rects[i].height - vh);
-      p = Math.round(Math.min(1, Math.max(0, p)) * 1000) / 1000;
+      p = Math.round(Math.min(1, Math.max(0, p)) * 10000) / 10000;
       if (p === s.p) return;
       s.p = p;
       s.el.style.setProperty("--p", p);
-      var count = s.lines.length;
-      if (!count) return;
-      var now = Math.min(count - 1, Math.floor(p * count));
+      if (!s.lines.length) return;
+      var at = p * s.total;
+      var now = 0;
+      s.lines.forEach(function (line, k) { if (at >= line.start) now = k; });
       s.el.dataset.now = now;
       s.lines.forEach(function (line, k) {
-        // Each line settles in the first half of its turn, then holds.
-        var q = Math.min(1, Math.max(0, (p * count - k) * 2));
-        line.classList.toggle("is-now", k === now);
-        line.classList.toggle("is-past", k < now);
-        line.style.setProperty("--q", q.toFixed(3));
+        // Each line settles quickly, then holds until the next one.
+        var q = Math.min(1, Math.max(0, (at - line.start) * 2));
+        line.el.classList.toggle("is-now", k === now);
+        line.el.classList.toggle("is-past", k < now);
+        line.el.style.setProperty("--q", q.toFixed(3));
       });
+      s.el.dispatchEvent(new CustomEvent("scene:line", {
+        detail: { line: s.lines[now].el, progress: Math.min(1, (at - s.lines[now].start) / s.lines[now].weight) }
+      }));
     });
   }
 
