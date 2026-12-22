@@ -1,7 +1,7 @@
 {
-  "name": "Atletik Bezelye – Rock Grubu",
+  "name": "Atletik Bezelye",
   "short_name": "Atletik Bezelye",
-  "description": "Bursa merkezli rock grubu – güçlü tenor vokal ve enerjik sound",
+  "description": "Hakediş albümü, single’lar ve tüm şarkı sözleri.",
   "lang": "tr",
   "start_url": "/AtletikBezelye/",
   "scope": "/AtletikBezelye/",
@@ -13,8 +13,8 @@
   ],
   "icons": [
     {
-      "src": "/AtletikBezelye/assets/images/atletik_bezelye_tab.png",
-      "sizes": "225x225",
+      "src": "/AtletikBezelye/assets/images/atletik_bezelye_icon.png",
+      "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     }

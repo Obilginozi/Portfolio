@@ -1,7 +1,7 @@
 {
-  "name": "Ivy Montgomery – Music",
+  "name": "Ivy Montgomery",
   "short_name": "Ivy Montgomery",
-  "description": "Dublin-based Irish vocalist – hauntingly melancholic acoustic music",
+  "description": "The album Gloomery, the single Back to you, and the lyrics to every song.",
   "lang": "en",
   "start_url": "/IvyMontgomery/",
   "scope": "/IvyMontgomery/",
@@ -13,8 +13,8 @@
   ],
   "icons": [
     {
-      "src": "/IvyMontgomery/assets/images/ivy_montgomery_tab.png",
-      "sizes": "268x304",
+      "src": "/IvyMontgomery/assets/images/ivy_montgomery_icon.png",
+      "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     }
