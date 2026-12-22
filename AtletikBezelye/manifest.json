@@ -6,8 +6,8 @@
   "start_url": "/AtletikBezelye/",
   "scope": "/AtletikBezelye/",
   "display": "standalone",
-  "theme_color": "#10b981",
-  "background_color": "#f0fdf4",
+  "theme_color": "#dba62f",
+  "background_color": "#dba62f",
   "categories": [
     "music"
   ],

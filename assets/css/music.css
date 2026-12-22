@@ -1,46 +1,9 @@
 /*
- * Shared styles for the artist pages (/IvyMontgomery/, /AtletikBezelye/).
- * Each page sets <body data-artist="…">; the colour theme comes from the
- * variables below, everything else is shared.
+ * Artist pages (/IvyMontgomery/, /AtletikBezelye/).
+ * Shared structure first, then one theme per artist, chosen by
+ * <body data-artist="…">. Scroll progress (--p) comes from assets/js/music.js;
+ * everything under .motion needs it, the rest works without.
  */
-
-/* ---------- Themes ---------- */
-
-[data-artist="ivymontgomery"] {
-  --primary: #f97316;
-  --primary-rgb: 249, 115, 22;
-  --tint-rgb: 255, 153, 64;
-  --tint2-rgb: 255, 140, 0;
-  --bg-light: #fff7ed;
-  --bg-anim: #fff7ed, #ffedd5, #fed7aa, #fdba74;
-  --gradient: linear-gradient(135deg, #f97316 0%, #fb923c 100%);
-  --gradient-dark: linear-gradient(135deg, #c2410c 0%, #ea580c 100%);
-  --btn: linear-gradient(135deg, #ff9940 0%, #ff8c00 50%, #e67e22 100%);
-  --btn-hover: linear-gradient(135deg, #ff8c00 0%, #e67e22 50%, #d35400 100%);
-}
-
-[data-artist="atletikbezelye"] {
-  --primary: #10b981;
-  --primary-rgb: 16, 185, 129;
-  --tint-rgb: 16, 185, 129;
-  --tint2-rgb: 6, 150, 103;
-  --bg-light: #f0fdf4;
-  --bg-anim: #f0fdf4, #ecfdf5, #d1fae5, #a7f3d0;
-  --gradient: linear-gradient(135deg, #10b981 0%, #34d399 100%);
-  --gradient-dark: linear-gradient(135deg, #065f46 0%, #047857 100%);
-  --btn: linear-gradient(135deg, #10b981 0%, #059669 50%, #047857 100%);
-  --btn-hover: linear-gradient(135deg, #059669 0%, #047857 50%, #065f46 100%);
-}
-
-:root {
-  --text: #1e293b;
-  --text-light: #64748b;
-  --bg-dark: #0f172a;
-  --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-  --shadow-lg: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-  --serif: "Playfair Display", Georgia, "Times New Roman", serif;
-  --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-}
 
 /* ---------- Base ---------- */
 
@@ -54,8 +17,878 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-behavior: smooth;
-  scroll-padding-top: 24px;
 }
+
+body {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+:root {
+  --serif: "Playfair Display", Georgia, "Times New Roman", serif;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --gutter: clamp(20px, 5vw, 80px);
+}
+
+h1,
+h2,
+h3,
+p,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.icon {
+  width: 1.1em;
+  height: 1.1em;
+  flex-shrink: 0;
+  fill: currentColor;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.word,
+.letter {
+  display: inline-block;
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  position: relative;
+}
+
+.hero__stage {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 460px;
+  overflow: hidden;
+}
+
+.motion .hero {
+  height: 220vh;
+}
+
+.motion .hero__stage {
+  position: sticky;
+  top: 0;
+}
+
+.hero__nav {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 1.25rem var(--gutter);
+}
+
+.hero__nav a {
+  padding: 0.6rem 1.1rem;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 99px;
+}
+
+/* ---------- Releases: player, track list and lyrics in one place ---------- */
+
+.release__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 2.5rem clamp(2rem, 7vw, 7rem);
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.release__head {
+  grid-column: 1 / -1;
+}
+
+.release__meta {
+  margin-top: 0.75rem;
+}
+
+.player {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.player input {
+  position: absolute;
+  opacity: 0;
+}
+
+.player label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0.25rem 1rem 0;
+  padding: 0.6rem 1.1rem;
+  font-weight: 600;
+  border-radius: 99px;
+  cursor: pointer;
+}
+
+.player iframe {
+  display: none;
+  width: 100%;
+  height: 450px;
+  border: 0;
+  border-radius: 14px;
+}
+
+.player input:nth-of-type(1):checked ~ iframe:nth-of-type(1),
+.player input:nth-of-type(2):checked ~ iframe:nth-of-type(2) {
+  display: block;
+}
+
+.player input:focus-visible + label {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.release--single .player iframe:nth-of-type(1) {
+  height: 152px;
+}
+
+.tracks {
+  list-style: none;
+  counter-reset: track;
+}
+
+.song summary {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.85rem 0;
+  cursor: pointer;
+  list-style: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.song summary::-webkit-details-marker {
+  display: none;
+}
+
+.release--album .song summary::before {
+  counter-increment: track;
+  content: counter(track);
+  width: 1.6rem;
+  font: 500 1rem / 1 var(--sans);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+
+/* plus that turns into a minus */
+.song summary::after {
+  content: "";
+  align-self: center;
+  width: 16px;
+  height: 16px;
+  margin-left: auto;
+  flex-shrink: 0;
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
+  transition: background-size 0.25s ease, transform 0.25s ease;
+}
+
+.song[open] summary::after {
+  background-size: 100% 2px, 2px 0;
+  transform: rotate(180deg);
+}
+
+.song__lyrics {
+  padding: 0.75rem 0 2.5rem;
+  white-space: pre-line;
+}
+
+.release--album .song__lyrics {
+  padding-left: 2.6rem;
+}
+
+/* ---------- About ---------- */
+
+.about__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.about__links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 1.25rem;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 99px;
+}
+
+.footer {
+  padding: 28px var(--gutter) calc(28px + env(safe-area-inset-bottom, 0px));
+  font-size: 0.95rem;
+}
+
+@media (max-width: 860px) {
+  .release__inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .player {
+    position: static;
+  }
+
+  .player iframe {
+    height: 380px;
+  }
+}
+
+/* =====================================================================
+   Ivy Montgomery
+   The page takes the backdrop colour of her portrait, so the cut-out
+   portrait stands in the page itself and her name can pass behind her.
+   ===================================================================== */
+
+[data-artist="ivymontgomery"] {
+  --slate: #6f7878;
+  --slate-light: #828b8a;
+  --night: #161c1f;
+  --blush: #f4e4da;
+  --mist: #b9c2c0;
+  --copper: #d98a5b;
+  --bg: var(--night);
+  --text: var(--blush);
+  --focus: var(--copper);
+}
+
+[data-artist="ivymontgomery"] .hero__stage {
+  background: var(--slate);
+}
+
+[data-artist="ivymontgomery"] .hero__nav a {
+  color: #fff;
+}
+
+[data-artist="ivymontgomery"] .hero__nav a:hover {
+  background: rgba(22, 28, 31, 0.35);
+}
+
+.echo {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1svh 0 4svh;
+  font-family: var(--serif);
+  font-size: 23svh;
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  color: var(--slate-light);
+  user-select: none;
+}
+
+.echo span {
+  display: block;
+  margin-left: -12vw;
+}
+
+.echo span:nth-child(even) {
+  margin-left: -58vw;
+}
+
+.motion .echo span {
+  transform: translateX(calc(var(--p, 0) * -34vw));
+  will-change: transform;
+}
+
+.motion .echo span:nth-child(even) {
+  transform: translateX(calc(var(--p, 0) * 34vw));
+}
+
+.hero__portrait {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: auto;
+  height: min(94svh, 150vw);
+  transform: translateX(-46%);
+  transform-origin: 50% 100%;
+}
+
+.motion .hero__portrait {
+  transform: translateX(-46%) scale(calc(1 + var(--p, 0) * 0.14));
+}
+
+[data-artist="ivymontgomery"] .hero__name {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 3svh;
+  font-family: var(--serif);
+  font-size: min(13.2vw, 27svh);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Night falls over the portrait at the end of the hero */
+[data-artist="ivymontgomery"] .hero__stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--night);
+  opacity: 0;
+}
+
+.motion [data-artist="ivymontgomery"] .hero__stage::after {
+  opacity: clamp(0, calc((var(--p, 0) - 0.45) * 1.9), 1);
+}
+
+/* Lines that come out of the dark one at a time */
+[data-artist="ivymontgomery"] .verse__stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.35em;
+  padding: 16vh var(--gutter);
+  font-family: var(--serif);
+  font-size: clamp(1.5rem, min(6.4vw, 11svh), 6.25rem);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+.motion [data-artist="ivymontgomery"] .verse {
+  height: 320vh;
+}
+
+.motion [data-artist="ivymontgomery"] .verse__stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  padding-block: 0;
+}
+
+.motion [data-artist="ivymontgomery"] .verse__line {
+  opacity: calc(0.1 + var(--q, 0) * 0.9);
+  filter: blur(calc((1 - var(--q, 0)) * 7px));
+}
+
+.motion [data-artist="ivymontgomery"] .verse__line.is-past {
+  opacity: 0.42;
+  transition: opacity 0.6s ease;
+}
+
+.motion [data-artist="ivymontgomery"] .verse[data-now="3"] .is-past {
+  opacity: 0.75;
+}
+
+.verse__source {
+  margin-top: 1.5rem;
+  font: 500 1.0625rem / 1.5 var(--sans);
+  letter-spacing: 0;
+  color: var(--mist);
+}
+
+[data-artist="ivymontgomery"] .release {
+  padding: clamp(64px, 10vw, 140px) 0;
+}
+
+[data-artist="ivymontgomery"] .release__title {
+  font-family: var(--serif);
+  font-size: clamp(3rem, 9vw, 8rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+[data-artist="ivymontgomery"] .release__meta {
+  color: var(--mist);
+}
+
+[data-artist="ivymontgomery"] .player label {
+  color: var(--mist);
+}
+
+[data-artist="ivymontgomery"] .player input:checked + label {
+  color: var(--night);
+  background: var(--blush);
+}
+
+[data-artist="ivymontgomery"] .song summary {
+  font-family: var(--serif);
+  font-size: clamp(1.35rem, 2.3vw, 1.85rem);
+  line-height: 1.3;
+  transition: color 0.2s ease;
+}
+
+[data-artist="ivymontgomery"] .song summary:hover,
+[data-artist="ivymontgomery"] .song[open] summary {
+  color: var(--copper);
+}
+
+[data-artist="ivymontgomery"] .song__lyrics {
+  font-size: 1.125rem;
+  line-height: 1.75;
+  color: #dcd5cf;
+}
+
+/* Light from the left edge of the page; her hair disappears into the dark */
+[data-artist="ivymontgomery"] .about {
+  display: grid;
+  grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
+  align-items: center;
+  gap: clamp(1rem, 3vw, 3rem);
+  padding-right: var(--gutter);
+}
+
+[data-artist="ivymontgomery"] .about__photo {
+  display: block;
+  width: 100%;
+  height: min(56vw, 860px);
+  object-fit: cover;
+  object-position: 0 50%;
+  --fade-x: linear-gradient(to right, #000 38%, transparent 96%);
+  --fade-y: linear-gradient(to bottom, transparent, #000 30%, #000 62%, transparent 98%);
+  -webkit-mask-image: var(--fade-x), var(--fade-y);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--fade-x), var(--fade-y);
+  mask-composite: intersect;
+}
+
+[data-artist="ivymontgomery"] .about__bio {
+  max-width: 34em;
+  font-family: var(--serif);
+  font-size: clamp(1.2rem, 1.7vw, 1.5rem);
+  line-height: 1.6;
+}
+
+[data-artist="ivymontgomery"] .about__links a {
+  color: var(--blush);
+  background: #2b3437;
+}
+
+[data-artist="ivymontgomery"] .about__links a:hover {
+  color: var(--night);
+  background: var(--blush);
+}
+
+[data-artist="ivymontgomery"] .footer {
+  color: var(--mist);
+}
+
+@media (max-width: 860px) {
+  [data-artist="ivymontgomery"] .hero__name {
+    bottom: 7vw;
+  }
+
+  [data-artist="ivymontgomery"] .about {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0 0 64px;
+  }
+
+  [data-artist="ivymontgomery"] .about__photo {
+    height: 112vw;
+  }
+
+  [data-artist="ivymontgomery"] .about__text {
+    padding: 0 var(--gutter);
+  }
+
+  .motion [data-artist="ivymontgomery"] .verse__stage {
+    font-size: 2.15rem;
+  }
+}
+
+/* =====================================================================
+   Atletik Bezelye
+   Everything is lifted from the band's own artwork: its colours, the thick
+   dark outline, the cut-paper lettering and the scalloped clouds.
+   ===================================================================== */
+
+[data-artist="atletikbezelye"] {
+  --line: #17301f;
+  --pea: #64a12d;
+  --mustard: #dba62f;
+  --orange: #dc6a2c;
+  --teal: #28626f;
+  --plum: #57466c;
+  --cream: #f6e7c1;
+  --cloud-orange: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='90'%3E%3Cpath d='M-4 94V70a54 54 0 0 1 104 0a54 54 0 0 1 104 0V94z' fill='%23dc6a2c' stroke='%2317301f' stroke-width='7'/%3E%3C/svg%3E");
+  --cloud-plum: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='90'%3E%3Cpath d='M-4 94V70a54 54 0 0 1 104 0a54 54 0 0 1 104 0V94z' fill='%2357466c' stroke='%2317301f' stroke-width='7'/%3E%3C/svg%3E");
+  --cloud-teal: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='90'%3E%3Cpath d='M-4 94V70a54 54 0 0 1 104 0a54 54 0 0 1 104 0V94z' fill='%2328626f' stroke='%2317301f' stroke-width='7'/%3E%3C/svg%3E");
+  --cloud-mustard: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='90'%3E%3Cpath d='M-4 94V70a54 54 0 0 1 104 0a54 54 0 0 1 104 0V94z' fill='%23dba62f' stroke='%2317301f' stroke-width='7'/%3E%3C/svg%3E");
+  --cloud-h: clamp(46px, 6vw, 90px);
+  --bg: var(--mustard);
+  --text: var(--cream);
+  --focus: var(--cream);
+}
+
+/* Cut-paper lettering: cream letters, fat outline, none of them straight */
+.lettering {
+  font-family: var(--sans);
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: 0.015em;
+  text-transform: uppercase;
+  color: var(--cream);
+  -webkit-text-stroke: 0.17em var(--line);
+  paint-order: stroke fill;
+  stroke-linejoin: round;
+}
+
+.lettering .word {
+  white-space: nowrap;
+}
+
+.lettering .letter {
+  transform: rotate(calc(var(--j) * 4deg)) translateY(calc(var(--j) * 0.045em)) scaleY(1.16);
+}
+
+[data-artist="atletikbezelye"] .hero__stage {
+  background: var(--mustard);
+}
+
+.hero__art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 62%;
+}
+
+.motion .hero__art {
+  transform: scale(calc(1 + var(--p, 0) * 0.16));
+}
+
+[data-artist="atletikbezelye"] .hero__nav a {
+  color: var(--cream);
+  background: var(--line);
+}
+
+[data-artist="atletikbezelye"] .hero__nav a:hover {
+  color: var(--line);
+  background: var(--cream);
+}
+
+[data-artist="atletikbezelye"] .hero__name {
+  display: none;
+}
+
+/* Clouds: one scalloped strip on top of a solid block */
+.cloud {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: calc(100% + var(--cloud-h));
+  background: var(--cloud) var(--shift, 0) 0 / auto var(--cloud-h) repeat-x,
+    linear-gradient(var(--fill), var(--fill)) 0 calc(var(--cloud-h) - 1px) / 100% 100% no-repeat;
+  /* resting: only the top of the cloud shows; risen: it covers the stage */
+  --t: clamp(0, calc((var(--p, 0) - var(--from)) / 0.72), 1);
+  transform: translateY(calc(100% - var(--cloud-h) - var(--rest, 0px)));
+  will-change: transform;
+}
+
+.motion .cloud {
+  transform: translateY(calc((100% - var(--cloud-h) - var(--rest, 0px)) * (1 - var(--t)) - var(--cloud-h) * var(--t)));
+}
+
+.cloud--1 { --cloud: var(--cloud-orange); --fill: var(--orange); --from: 0; --rest: calc(var(--cloud-h) * 1.5); }
+.cloud--2 { --cloud: var(--cloud-plum); --fill: var(--plum); --from: 0.07; --rest: calc(var(--cloud-h) * 0.95); --shift: calc(var(--cloud-h) * 0.7); }
+.cloud--3 { --cloud: var(--cloud-teal); --fill: var(--teal); --from: 0.15; --rest: calc(var(--cloud-h) * 0.4); --shift: calc(var(--cloud-h) * 1.5); }
+.cloud--4 { --cloud: var(--cloud-mustard); --fill: var(--mustard); --from: 0.24; }
+
+/* The chorus of Nabız, one shout at a time */
+[data-artist="atletikbezelye"] .verse {
+  position: relative;
+  background: var(--mustard);
+}
+
+[data-artist="atletikbezelye"] .verse__stage {
+  position: relative;
+  padding: 80px var(--gutter);
+  overflow: hidden;
+}
+
+[data-artist="atletikbezelye"] .verse__line {
+  font-size: min(14.5vw, 26svh);
+  line-height: 1.14;
+}
+
+.motion [data-artist="atletikbezelye"] .verse {
+  height: 340vh;
+}
+
+.motion [data-artist="atletikbezelye"] .verse__stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  padding: 0;
+  transition: background-color 0.35s ease;
+}
+
+.motion [data-artist="atletikbezelye"] .verse[data-now="1"] .verse__stage { background: var(--pea); }
+.motion [data-artist="atletikbezelye"] .verse[data-now="2"] .verse__stage { background: var(--orange); }
+
+.motion [data-artist="atletikbezelye"] .verse__line {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  padding: 0 var(--gutter);
+  text-align: center;
+  visibility: hidden;
+}
+
+.motion [data-artist="atletikbezelye"] .verse__line.is-now {
+  visibility: visible;
+}
+
+/* savrul: flung about, bükül: bent, yan: flickering upwards */
+.motion [data-artist="atletikbezelye"] .verse__line .letter {
+  --k: calc(1 - var(--q, 0));
+  transform: rotate(calc(var(--j) * (4deg + var(--k) * 70deg))) translate(calc(var(--j) * var(--k) * 0.5em), calc(var(--j) * (0.045em + var(--k) * 0.9em))) scaleY(1.16);
+}
+
+.motion [data-artist="atletikbezelye"] .verse__line:nth-child(2) .letter {
+  transform: skewX(calc(var(--k) * -42deg + var(--j) * 3deg)) scaleY(calc(1.16 - var(--k) * 0.6));
+}
+
+.motion [data-artist="atletikbezelye"] .verse__line:nth-child(3) .letter {
+  transform: rotate(calc(var(--j) * 4deg)) translateY(calc(var(--k) * (var(--j) + 1) * 0.55em)) scaleY(calc(1.16 + var(--k) * (var(--j) + 1) * 0.45));
+}
+
+[data-artist="atletikbezelye"] .verse__source {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 3svh;
+  z-index: 1;
+  margin: 0;
+  font-weight: 600;
+  text-align: center;
+  color: var(--line);
+}
+
+/* Each release sits on its own cloud */
+[data-artist="atletikbezelye"] .release,
+[data-artist="atletikbezelye"] .about {
+  position: relative;
+  z-index: 1;
+  padding: clamp(32px, 5vw, 72px) 0 calc(clamp(72px, 10vw, 140px) + var(--cloud-h));
+  background: var(--fill);
+}
+
+[data-artist="atletikbezelye"] .release::before,
+[data-artist="atletikbezelye"] .about::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% - 1px);
+  height: var(--cloud-h);
+  background: var(--cloud) 0 0 / auto 100% repeat-x;
+}
+
+.on-teal { --fill: var(--teal); --cloud: var(--cloud-teal); }
+.on-plum { --fill: var(--plum); --cloud: var(--cloud-plum); }
+.on-orange { --fill: var(--orange); --cloud: var(--cloud-orange); }
+.on-mustard { --fill: var(--mustard); --cloud: var(--cloud-mustard); --text: var(--line); --focus: var(--line); }
+
+.on-orange,
+.on-mustard {
+  color: var(--line);
+}
+
+[data-artist="atletikbezelye"] .release__title {
+  font-size: clamp(2.5rem, 8vw, 7rem);
+}
+
+[data-artist="atletikbezelye"] .release__meta {
+  margin-top: 1rem;
+  font-weight: 600;
+}
+
+[data-artist="atletikbezelye"] .player label {
+  border: 3px solid var(--line);
+  color: var(--cream);
+  background: var(--line);
+}
+
+[data-artist="atletikbezelye"] .player input:checked + label {
+  color: var(--line);
+  background: var(--cream);
+}
+
+[data-artist="atletikbezelye"] .player iframe {
+  box-sizing: content-box;
+  width: calc(100% - 8px);
+  border: 4px solid var(--line);
+  border-radius: 20px;
+  background: var(--line);
+}
+
+[data-artist="atletikbezelye"] .song summary {
+  font-size: clamp(1.25rem, 2.2vw, 1.7rem);
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+[data-artist="atletikbezelye"] .song summary .song__name {
+  transition: transform 0.25s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+
+[data-artist="atletikbezelye"] .song summary:hover .song__name {
+  transform: rotate(-1.5deg) translateX(6px);
+}
+
+[data-artist="atletikbezelye"] .song__lyrics {
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.7;
+}
+
+[data-artist="atletikbezelye"] .about {
+  padding-bottom: clamp(56px, 8vw, 110px);
+}
+
+.about__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(2rem, 6vw, 6rem);
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+[data-artist="atletikbezelye"] .about__photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 5px solid var(--line);
+  border-radius: 26px;
+  transform: rotate(-2deg);
+}
+
+[data-artist="atletikbezelye"] .about__bio {
+  font-size: 1.1875rem;
+  font-weight: 500;
+  line-height: 1.65;
+}
+
+[data-artist="atletikbezelye"] .about__links a {
+  color: var(--cream);
+  background: var(--line);
+}
+
+[data-artist="atletikbezelye"] .about__links a:hover {
+  color: var(--line);
+  background: var(--cream);
+}
+
+[data-artist="atletikbezelye"] .footer {
+  color: var(--cream);
+  background: var(--line);
+}
+
+/* Portrait screens: the pea parade walks past above the band's name */
+@media (max-aspect-ratio: 1/1) {
+  .hero__art {
+    inset: 0 auto auto 0;
+    width: auto;
+    max-width: none;
+    height: 108svh;
+    clip-path: inset(0 0 48.5% 0);
+  }
+
+  .motion .hero__art {
+    transform: translateX(calc(var(--p, 0) * -70vw - 6vw));
+  }
+
+  [data-artist="atletikbezelye"] .hero__stage::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    left: 0;
+    right: 0;
+    top: calc(55svh - var(--cloud-h));
+    bottom: 0;
+    clip-path: inset(2px 0 0);
+    background: var(--cloud-mustard) 0 0 / auto var(--cloud-h) repeat-x,
+      linear-gradient(var(--mustard), var(--mustard)) 0 calc(var(--cloud-h) - 1px) / 100% 100% no-repeat;
+  }
+
+  [data-artist="atletikbezelye"] .hero__name {
+    display: block;
+    position: absolute;
+    z-index: 1;
+    left: 0;
+    right: 0;
+    top: 60svh;
+    font-size: min(17vw, 13svh);
+    text-align: center;
+  }
+
+  .cloud {
+    z-index: 2;
+  }
+
+  [data-artist="atletikbezelye"] .verse__line {
+    font-size: 18.5vw;
+  }
+}
+
+@media (max-width: 860px) {
+  .about__inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- Reduced motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -67,698 +900,5 @@ html {
   *::after {
     animation: none !important;
     transition: none !important;
-  }
-}
-
-body {
-  margin: 0;
-  font-family: var(--sans);
-  line-height: 1.6;
-  color: var(--text);
-  background: var(--bg-light);
-  -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
-}
-
-/* Soft animated gradient behind the page */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(45deg, var(--bg-anim));
-  background-size: 400% 400%;
-  animation: gradient-shift 15s ease infinite;
-}
-
-@keyframes gradient-shift {
-  50% {
-    background-position: 100% 50%;
-  }
-}
-
-:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 3px;
-}
-
-.icon {
-  width: 1em;
-  height: 1em;
-  flex-shrink: 0;
-  fill: currentColor;
-}
-
-.container {
-  width: 100%;
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 0 max(20px, env(safe-area-inset-left, 0px));
-}
-
-.container--narrow {
-  max-width: 1200px;
-}
-
-/* ---------- Hero ---------- */
-
-.hero {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 85vh;
-  min-height: 85svh;
-  padding: 48px 16px 112px;
-  overflow: hidden;
-  isolation: isolate;
-  text-align: center;
-  color: #fff;
-  background: #2a2a2a;
-}
-
-/* Banner as a real image: works the same in every browser */
-.hero__bg {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-}
-
-/* Colour tint + soft darkening so white text stays readable */
-.hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    linear-gradient(to top, rgba(0, 0, 0, 0.28) 0%, rgba(0, 0, 0, 0.2) 70%, rgba(0, 0, 0, 0.1) 100%),
-    linear-gradient(rgba(var(--tint-rgb), 0.2), rgba(var(--tint2-rgb), 0.2));
-}
-
-.hero__content {
-  position: relative;
-  max-width: 800px;
-}
-
-.hero__name {
-  margin: 0 0 1.5rem;
-  font-family: var(--serif);
-  font-size: clamp(2.5rem, 8vw, 5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  color: #fff;
-  text-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
-  animation: fade-up 1s ease-out both;
-}
-
-.hero__actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 1.25rem;
-  animation: fade-up 1s ease-out 0.4s both;
-}
-
-.hero__scroll {
-  position: absolute;
-  left: 50%;
-  bottom: max(1.5rem, env(safe-area-inset-bottom, 0px));
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 8px;
-  font-size: 0.9rem;
-  color: #fff;
-  text-decoration: none;
-  transform: translateX(-50%);
-}
-
-.hero__scroll span {
-  opacity: 0.85;
-}
-
-.hero__scroll .icon {
-  font-size: 1.4rem;
-  animation: bounce 2s infinite;
-}
-
-@keyframes bounce {
-  0%,
-  20%,
-  50%,
-  80%,
-  100% {
-    transform: translateY(0);
-  }
-  40% {
-    transform: translateY(-10px);
-  }
-  60% {
-    transform: translateY(-5px);
-  }
-}
-
-@keyframes fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-}
-
-/* ---------- Buttons ---------- */
-
-.btn {
-  position: relative;
-  isolation: isolate;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  padding: 1.1rem 2.3rem;
-  overflow: hidden;
-  border: 3px solid transparent;
-  border-radius: 60px;
-  font-size: 1.05rem;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-  text-decoration: none;
-  color: #fff;
-  -webkit-tap-highlight-color: transparent;
-  -webkit-user-select: none;
-  user-select: none;
-  transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.35s ease, background-color 0.35s ease, border-color 0.35s ease;
-}
-
-/* Light sweep on hover (behind the label, clipped to the rounded shape) */
-.btn::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
-  transform: translateX(-100%);
-  transition: transform 0.6s ease;
-}
-
-/* Hover gradient for the primary button, faded in (gradients can't transition) */
-.btn--primary::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  border-radius: inherit;
-  background: var(--btn-hover);
-  opacity: 0;
-  transition: opacity 0.35s ease;
-}
-
-/* Pressed state, also gives feedback on touch screens */
-.btn:active {
-  transform: scale(0.97);
-  transition-duration: 0.1s;
-}
-
-.btn--primary {
-  border-color: rgba(255, 255, 255, 0.2);
-  background: var(--btn);
-  box-shadow: 0 10px 30px rgba(var(--primary-rgb), 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);
-}
-
-.btn--ghost {
-  border-color: rgba(255, 255, 255, 0.35);
-  background-color: rgba(255, 255, 255, 0.14);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.2);
-}
-
-@media (hover: hover) {
-  .btn:hover::before {
-    transform: translateX(100%);
-  }
-
-  .btn--primary:hover::after {
-    opacity: 1;
-  }
-
-  .btn--primary:hover {
-    transform: translateY(-5px) scale(1.05);
-  }
-
-  .btn--ghost:hover {
-    border-color: rgba(255, 255, 255, 0.6);
-    background-color: rgba(255, 255, 255, 0.24);
-    transform: translateY(-5px) scale(1.05);
-  }
-
-  .btn:hover:active {
-    transform: translateY(-2px) scale(1.02);
-  }
-}
-
-/* ---------- Sections ---------- */
-
-.section {
-  padding: clamp(40px, 7vw, 72px) 0;
-}
-
-.section--white {
-  background: #fff;
-}
-
-.section--tint {
-  background: var(--bg-light);
-}
-
-.section-title {
-  position: relative;
-  margin: 0 0 clamp(2.5rem, 5vw, 4rem);
-  font-family: var(--serif);
-  font-size: clamp(2rem, 5vw, 3.5rem);
-  font-weight: 700;
-  line-height: 1.2;
-  text-align: center;
-  color: var(--primary);
-}
-
-.section-title::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: -12px;
-  width: 80px;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--gradient);
-  transform: translateX(-50%);
-}
-
-.section-title--light {
-  color: #fff;
-}
-
-.section-title--light::after {
-  background: rgba(255, 255, 255, 0.7);
-}
-
-.subsection-title {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.8rem;
-  margin: 0 0 2rem;
-  font-family: var(--serif);
-  font-size: clamp(1.6rem, 4vw, 2.5rem);
-  font-weight: 600;
-  color: var(--primary);
-}
-
-.subsection-title .icon {
-  font-size: 0.8em;
-}
-
-/* ---------- Cards ---------- */
-
-.grid {
-  display: grid;
-  gap: clamp(1.5rem, 3vw, 2.5rem);
-}
-
-.grid--players {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
-  margin-bottom: clamp(3rem, 6vw, 5rem);
-}
-
-.grid--players:last-child {
-  margin-bottom: 0;
-}
-
-.grid--releases {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr));
-  align-items: start;
-}
-
-.card {
-  position: relative;
-  overflow: hidden;
-  padding: clamp(1.25rem, 3vw, 2rem);
-  border: 1px solid rgba(var(--primary-rgb), 0.1);
-  border-radius: 22px;
-  background: #fff;
-  box-shadow: var(--shadow-md);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: var(--gradient);
-}
-
-@media (hover: hover) {
-  .card--release:hover {
-    transform: translateY(-6px);
-    box-shadow: var(--shadow-lg);
-  }
-
-  .card--player:hover {
-    box-shadow: var(--shadow-lg);
-  }
-}
-
-.card__title {
-  margin: 0.5rem 0 1.25rem;
-  font-size: 1.25rem;
-  font-weight: 600;
-  text-align: center;
-  color: var(--primary);
-}
-
-.player {
-  overflow: hidden;
-  border-radius: 15px;
-  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
-}
-
-@keyframes shimmer {
-  from {
-    background-position: 200% 0;
-  }
-  to {
-    background-position: -200% 0;
-  }
-}
-
-.player iframe {
-  display: block;
-  width: 100%;
-  height: 450px;
-  border: 0;
-}
-
-@media (max-width: 768px) {
-  .player iframe {
-    height: 400px;
-  }
-}
-
-.release__title {
-  margin: 0.5rem 0 0.6rem;
-  font-family: var(--serif);
-  font-size: 1.45rem;
-  font-weight: 600;
-  line-height: 1.3;
-  color: var(--primary);
-}
-
-.release__info {
-  margin: 0 0 1.25rem;
-  font-weight: 500;
-  color: var(--text-light);
-}
-
-.tracks {
-  margin: 0;
-  padding: 0 0 0 1.6rem;
-}
-
-.tracks li {
-  padding: 0.5rem 0 0.5rem 0.2rem;
-  border-bottom: 1px solid rgba(var(--primary-rgb), 0.1);
-  font-weight: 500;
-  transition: color 0.3s ease, padding 0.3s ease;
-}
-
-.tracks li:last-child {
-  border-bottom: 0;
-}
-
-@media (hover: hover) {
-  .tracks li:hover {
-    padding-left: 0.8rem;
-    color: var(--primary);
-  }
-}
-
-/* ---------- Lyrics ---------- */
-
-.album {
-  margin-bottom: 2rem;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 20px;
-  background: rgba(0, 0, 0, 0.4);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
-}
-
-.album:last-child {
-  margin-bottom: 0;
-}
-
-.album summary,
-.song summary {
-  list-style: none;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.album summary::-webkit-details-marker,
-.song summary::-webkit-details-marker {
-  display: none;
-}
-
-.album__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: clamp(1.25rem, 3vw, 2rem);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  color: #fff;
-  background: linear-gradient(135deg, rgba(var(--tint-rgb), 0.2), rgba(var(--tint2-rgb), 0.2));
-  transition: background 0.3s ease;
-}
-
-.album__header:hover {
-  background: linear-gradient(135deg, rgba(var(--tint-rgb), 0.3), rgba(var(--tint2-rgb), 0.3));
-}
-
-.album__title {
-  display: block;
-  font-size: clamp(1.4rem, 3vw, 1.8rem);
-  font-weight: 700;
-  line-height: 1.25;
-}
-
-.album__year {
-  display: block;
-  margin-top: 0.4rem;
-  color: rgba(255, 255, 255, 0.8);
-}
-
-.album__chevron {
-  font-size: 1.2rem;
-  transition: transform 0.3s ease;
-}
-
-.album[open] .album__chevron {
-  transform: rotate(180deg);
-}
-
-.song__title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1.1rem 1.5rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: #fff;
-  background: rgba(0, 0, 0, 0.2);
-  transition: background 0.3s ease, padding 0.3s ease;
-}
-
-.song:last-child .song__title {
-  border-bottom: 0;
-}
-
-@media (hover: hover) {
-  .song__title:hover {
-    padding-left: 2rem;
-    background: rgba(0, 0, 0, 0.3);
-  }
-}
-
-.song__chevron {
-  color: rgba(255, 255, 255, 0.7);
-  transition: transform 0.3s ease;
-}
-
-.song[open] .song__chevron {
-  transform: rotate(90deg);
-}
-
-.song[open] {
-  background: rgba(0, 0, 0, 0.5);
-}
-
-.song__lyrics {
-  margin: 1rem;
-  padding: 1.5rem;
-  border-radius: 10px;
-  font-size: 1rem;
-  font-style: italic;
-  line-height: 1.7;
-  text-align: center;
-  white-space: pre-line;
-  color: rgba(255, 255, 255, 0.95);
-  background: rgba(0, 0, 0, 0.3);
-}
-
-/* ---------- Contact ---------- */
-
-.section--contact {
-  position: relative;
-  color: #fff;
-  background: var(--gradient-dark);
-}
-
-.section--contact::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  opacity: 0.3;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.35) 1px, transparent 1px);
-  background-size: 20px 20px;
-}
-
-.section--contact .container {
-  position: relative;
-}
-
-.contact {
-  display: flex;
-  align-items: center;
-  gap: 2rem;
-  max-width: 1000px;
-  margin: 0 auto 2rem;
-}
-
-.contact__photo {
-  flex-shrink: 0;
-  width: 180px;
-  height: 180px;
-  border: 3px solid rgba(var(--tint-rgb), 0.3);
-  border-radius: 50%;
-  object-fit: cover;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-}
-
-.contact__bio {
-  margin: 0;
-  font-size: 0.95rem;
-  line-height: 1.6;
-  color: rgba(255, 255, 255, 0.85);
-}
-
-.contact__links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 1rem;
-}
-
-.btn--outline {
-  padding: 0.75rem 1.3rem;
-  border: 2px solid rgba(255, 255, 255, 0.25);
-  border-radius: 10px;
-  font-size: 0.9rem;
-  text-transform: none;
-  letter-spacing: 0;
-  background-color: rgba(255, 255, 255, 0.06);
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-}
-
-.btn--outline .icon {
-  font-size: 1.1rem;
-}
-
-@media (hover: hover) {
-  .btn--outline:hover {
-    border-color: rgba(255, 255, 255, 0.45);
-    background-color: rgba(255, 255, 255, 0.12);
-    transform: translateY(-2px);
-  }
-}
-
-/* ---------- Footer ---------- */
-
-.footer {
-  padding: 28px 20px calc(28px + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  text-align: center;
-  color: rgba(255, 255, 255, 0.8);
-  background: var(--bg-dark);
-}
-
-.footer p {
-  margin: 0;
-  font-size: 0.95rem;
-}
-
-/* ---------- Small screens ---------- */
-
-@media (max-width: 768px) {
-  .hero {
-    min-height: 78vh;
-    min-height: 78svh;
-    padding-bottom: 120px;
-  }
-
-  .hero__actions {
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .hero__actions .btn {
-    width: min(260px, 100%);
-    padding: 1rem 1.5rem;
-    font-size: 0.95rem;
-  }
-
-  .contact {
-    flex-direction: column;
-    text-align: center;
-  }
-
-  .contact__photo {
-    width: 140px;
-    height: 140px;
-  }
-
-  .contact__links .btn {
-    flex: 1 1 calc(50% - 1rem);
-    min-width: 140px;
-  }
-
-  .song__lyrics {
-    margin: 0.75rem;
-    padding: 1rem;
-    font-size: 0.95rem;
   }
 }

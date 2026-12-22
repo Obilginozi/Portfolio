@@ -24,6 +24,7 @@ It is a plain static site: HTML, CSS and a little vanilla JavaScript. There is n
 ├── index.html, 404.html, favicon.ico, CNAME, robots.txt, sitemap.xml
 ├── assets/                    shared by all pages
 │   ├── css/                   fonts.css, devicon.css, intro.css, music.css, privacy.css
+│   ├── js/                    music.js (scroll scenes of the artist pages)
 │   ├── fonts/                 self-hosted variable fonts + devicon subset (OFL / MIT)
 │   └── images/                landing page images, music icon sprite
 ├── Developer/
@@ -33,7 +34,7 @@ It is a plain static site: HTML, CSS and a little vanilla JavaScript. There is n
 │   │   ├── en.json            English: hero, about, projects, certificates, experience
 │   │   └── tr.json            Turkish: same shape as en.json
 │   └── assets/                portfolio.css, portfolio.js, icons.js, images
-├── IvyMontgomery/, AtletikBezelye/   page + manifest + images (styles in assets/css/music.css)
+├── IvyMontgomery/, AtletikBezelye/   page + manifest + images (styles in assets/css/music.css, scroll scenes in assets/js/music.js)
 ├── DieterClock/               privacy policy
 └── scripts/                   local tools (not used by the site)
 ```
