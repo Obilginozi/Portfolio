@@ -49,12 +49,40 @@
       "icon": "devicon-docker-plain"
     },
     {
+      "name": "Kubernetes",
+      "icon": "devicon-kubernetes-plain"
+    },
+    {
+      "name": "Jenkins",
+      "icon": "devicon-jenkins-plain"
+    },
+    {
+      "name": "GitHub Actions",
+      "icon": "devicon-githubactions-plain"
+    },
+    {
       "name": "Java",
       "icon": "devicon-java-plain"
     },
     {
       "name": "SpringBoot",
       "icon": "devicon-spring-plain"
+    },
+    {
+      "name": "Hibernate",
+      "icon": "devicon-hibernate-plain"
+    },
+    {
+      "name": "JUnit",
+      "icon": "devicon-junit-plain"
+    },
+    {
+      "name": "Groovy",
+      "icon": "devicon-groovy-plain"
+    },
+    {
+      "name": "Thymeleaf",
+      "icon": "devicon-thymeleaf-plain"
     },
     {
       "name": "Maven",
@@ -81,8 +109,24 @@
       "icon": "devicon-rabbitmq-plain"
     },
     {
+      "name": "Grafana",
+      "icon": "devicon-grafana-plain"
+    },
+    {
+      "name": "Prometheus",
+      "icon": "devicon-prometheus-plain"
+    },
+    {
       "name": "C++",
       "icon": "devicon-cplusplus-plain"
+    },
+    {
+      "name": "Python",
+      "icon": "devicon-python-plain"
+    },
+    {
+      "name": "Node.js",
+      "icon": "devicon-nodejs-plain"
     },
     {
       "name": "HTML 5",
@@ -149,14 +193,6 @@
       "icon": "devicon-bitbucket-original"
     },
     {
-      "name": "Centos",
-      "icon": "devicon-centos-plain"
-    },
-    {
-      "name": "File Zilla",
-      "icon": "devicon-filezilla-plain"
-    },
-    {
       "name": "Git",
       "icon": "devicon-git-plain"
     },
@@ -189,20 +225,8 @@
       "icon": "devicon-npm-original-wordmark"
     },
     {
-      "name": "Putty",
-      "icon": "devicon-putty-plain"
-    },
-    {
       "name": "Slack",
       "icon": "devicon-slack-plain"
-    },
-    {
-      "name": "Tortoisegit",
-      "icon": "devicon-tortoisegit-plain"
-    },
-    {
-      "name": "Trello",
-      "icon": "devicon-trello-plain"
     },
     {
       "name": "Unity",
