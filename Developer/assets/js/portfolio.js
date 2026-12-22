@@ -121,7 +121,8 @@
 
   function renderProfile() {
     $("[data-bind=photo]").src = profile.photo;
-    $("[data-bind=name]").textContent = profile.name;
+    document.querySelectorAll("[data-bind=name]").forEach(function (el) { el.textContent = profile.name; });
+    $("[data-bind=year]").textContent = new Date().getFullYear();
 
     var social = $("[data-bind=social]");
     social.replaceChildren.apply(
@@ -160,9 +161,9 @@
         list.push(place);
         return list;
       }, [])),
-      h("p", { class: "about__contact" }, [
-        h("strong", { text: about.contactLabel }),
-        h("a", { href: "mailto:" + about.email, text: about.email })
+      h("div", { class: "about__contact" }, [
+        h("span", { class: "about__contact-label", text: about.contactLabel }),
+        h("a", { class: "about__contact-link", href: "mailto:" + about.email }, [svgIcon("envelope"), h("span", { text: about.email })])
       ])
     );
   }
@@ -181,29 +182,37 @@
     );
   }
 
-  function badgeList(items, modifier) {
-    return h("ul", { class: "badges" }, items.map(function (text) {
-      return h("li", { class: "badge" + (modifier ? " badge--" + modifier : ""), text: text });
-    }));
+  // "11.2024" -> "Nov 2024" in the page language; other text is kept as is
+  function formatPeriod(period) {
+    return period.replace(/\b(\d{2})\.(\d{4})\b/g, function (match, month, year) {
+      try {
+        return new Date(Number(year), Number(month) - 1, 1).toLocaleDateString(lang, { month: "short", year: "numeric" });
+      } catch (e) {
+        return match;
+      }
+    });
   }
 
   function renderExperience(jobs) {
     var list = $("[data-bind=experience]");
-    var items = jobs.map(function (job) {
-      return h("li", { class: "timeline__item" }, [
-        h("span", { class: "timeline__dot" }, [svgIcon("java")]),
-        h("div", { class: "timeline__card" }, [
-          h("span", { class: "timeline__period", text: job.period }),
-          badgeList([job.summary], "main"),
-          h("h3", { class: "timeline__title", text: job.title }),
-          h("p", { class: "timeline__company", text: job.company }),
-          badgeList(job.technologies)
+    list.replaceChildren.apply(list, jobs.map(function (job, index) {
+      return h("li", { class: "job" + (index === 0 ? " job--current" : "") }, [
+        h("p", { class: "job__period", text: formatPeriod(job.period) }),
+        h("div", { class: "job__body" }, [
+          h("h3", { class: "job__title", text: job.title }),
+          h("p", { class: "job__company", text: job.company }),
+          h("p", { class: "job__summary", text: job.summary.replace(/\s+-\s+/g, " · ") }),
+          h("ul", { class: "job__tags" }, job.technologies.map(function (tech) {
+            return h("li", { text: tech });
+          }))
         ])
       ]);
-    });
-    items.push(h("li", { class: "timeline__item timeline__end", "aria-hidden": "true" }, [h("span", { class: "timeline__dot" }, [svgIcon("hourglass")])]));
-    list.replaceChildren.apply(list, items);
-    observeReveal(list.querySelectorAll(".timeline__item"));
+    }));
+    // Animate on the first render only, not again after a language switch
+    if (!list.dataset.revealed) {
+      list.dataset.revealed = "1";
+      observeReveal(list.querySelectorAll(".job"));
+    }
   }
 
   function renderLanguage(data) {

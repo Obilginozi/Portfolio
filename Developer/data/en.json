@@ -16,6 +16,10 @@
     "skills": "Skills",
     "experience": "Experience"
   },
+  "headlines": {
+    "skills": "The tools I build with.",
+    "experience": "Where I've built things."
+  },
   "about": {
     "greeting": "Hi,",
     "text": "I'm a Software Engineer with 6 years of experience building high-performance, distributed backend systems with Java and Spring Boot. Today I'm in Dublin at INIT, working on the real-time platform behind public transport tracking, delay prediction and live operational updates for transit networks in more than 30 countries.\n\nI love owning a feature end to end: shaping the architecture, writing clean and well-tested code, reviewing it with the team and shipping it safely through CI/CD into production. Along the way I've built payment and registration microservices for Türk Telekom's portal with over a million active users, and a reporting platform connecting logistics companies to Türkiye's Ministry of Transport.\n\nI'm a big fan of AI-assisted development. I use Claude Code and Cursor every day, I hold certifications in Machine Learning and Deep Learning, and I'm excited about bringing LLM-powered decisioning into solid backend systems. If you'd like to build something together, just drop me a line.",
@@ -24,7 +28,7 @@
       "Dublin, Ireland",
       "Bursa, Türkiye"
     ],
-    "contactLabel": "Contact:",
+    "contactLabel": "Get in touch",
     "email": "oguzhanbilgin@outlook.com"
   },
   "projects": [
@@ -506,7 +510,7 @@
     {
       "title": "Backend Developer",
       "company": "Init SE, Maynooth, Ireland",
-      "period": "11.2024 - Current",
+      "period": "11.2024 – Present",
       "summary": "Java - Postgres DB - Docker - Micro Services",
       "technologies": [
         "Springboot",
@@ -518,7 +522,7 @@
     {
       "title": "Java Developer",
       "company": "Turk Telekom, Istanbul, Turkey",
-      "period": "08.2022 - 08.2024",
+      "period": "08.2022 – 08.2024",
       "summary": "Java - Oracle DB - Micro Services",
       "technologies": [
         "Springboot",
@@ -533,7 +537,7 @@
     {
       "title": "Web Developer",
       "company": "JL Twins GbR, Dorsten, Germany",
-      "period": "10.2021 - 04.2022",
+      "period": "10.2021 – 04.2022",
       "summary": "SEO - JavaScript - HTML - CSS - Product Management",
       "technologies": [
         "Shopify",
@@ -548,7 +552,7 @@
     {
       "title": "Java Developer",
       "company": "Tein Technology, Duzce, Turkey",
-      "period": "03.2020 - 06.2021",
+      "period": "03.2020 – 06.2021",
       "summary": "Java - MySQL - HTML - JavaScript",
       "technologies": [
         "REST API",
@@ -562,7 +566,7 @@
     {
       "title": "Supervisor Barista",
       "company": "Lucky Bros'",
-      "period": "01.2018 - 09.2019",
+      "period": "01.2018 – 09.2019",
       "summary": "Third wave coffee",
       "technologies": [
         "Espresso",
@@ -572,5 +576,10 @@
         "Syphone"
       ]
     }
-  ]
+  ],
+  "footer": {
+    "tagline": "Software Engineer · Dublin, Ireland",
+    "rights": "All rights reserved.",
+    "top": "Back to top"
+  }
 }

@@ -16,6 +16,10 @@
     "skills": "Beceriler",
     "experience": "Deneyimler"
   },
+  "headlines": {
+    "skills": "Üretirken kullandığım araçlar.",
+    "experience": "Neler inşa ettim, nerede."
+  },
   "about": {
     "greeting": "Merhaba,",
     "text": "Java ve Spring Boot ile yüksek performanslı, dağıtık backend sistemleri geliştiren, 6 yıllık deneyime sahip bir yazılım mühendisiyim. Şu anda Dublin'de INIT'te, 30'dan fazla ülkede toplu taşıma ağlarının araç takibini, gecikme tahminini ve anlık operasyon güncellemelerini yöneten gerçek zamanlı platform üzerinde çalışıyorum.\n\nBir özelliği baştan sona sahiplenmeyi seviyorum: mimarisini şekillendirmek, temiz ve iyi test edilmiş kod yazmak, ekiple birlikte gözden geçirmek ve CI/CD ile güvenle canlıya almak. Bu yolda Türk Telekom'un 1 milyonu aşkın aktif kullanıcıya hizmet veren portalı için ödeme ve kayıt mikroservisleri, lojistik firmalarını Ulaştırma ve Altyapı Bakanlığı'na bağlayan bir raporlama platformu geliştirdim.\n\nYapay zekâ destekli geliştirmenin büyük bir hayranıyım. Claude Code ve Cursor'ı her gün kullanıyorum, Makine Öğrenmesi ve Derin Öğrenme sertifikalarım var ve LLM destekli karar sistemlerini sağlam backend mimarileriyle buluşturmak beni heyecanlandırıyor. Birlikte bir şeyler üretmek istersen bana yazman yeterli.",
@@ -24,7 +28,7 @@
       "Dublin, İrlanda",
       "Bursa, Türkiye"
     ],
-    "contactLabel": "İletişim:",
+    "contactLabel": "İletişime geç",
     "email": "oguzhanbilgin@outlook.com"
   },
   "projects": [
@@ -506,7 +510,7 @@
     {
       "title": "Arka-uç Geliştirici",
       "company": "Init SE, Maynooth, İrlanda",
-      "period": "11.2024 - Güncel",
+      "period": "11.2024 – Günümüz",
       "summary": "Java - Postgres DB - Docker - Micro Services",
       "technologies": [
         "Springboot",
@@ -518,7 +522,7 @@
     {
       "title": "Java Geliştirici",
       "company": "Turk Telekom, İstanbul, Türkiye",
-      "period": "08.2022 - 08.2024",
+      "period": "08.2022 – 08.2024",
       "summary": "Java - Oracle DB - Micro Services",
       "technologies": [
         "Springboot",
@@ -533,7 +537,7 @@
     {
       "title": "Web Geliştirici",
       "company": "JL Twins GbR, Dorsten, Almanya",
-      "period": "10.2021 - 04.2022",
+      "period": "10.2021 – 04.2022",
       "summary": "SEO - JavaScript - HTML - CSS - Ürün yönetimi",
       "technologies": [
         "Pazarlama",
@@ -548,7 +552,7 @@
     {
       "title": "Java Geliştirici",
       "company": "Tein Teknoloji, Düzce, Türkiye",
-      "period": "03.2020 - 06.2021",
+      "period": "03.2020 – 06.2021",
       "summary": "Java - MySQL - HTML - JavaScript",
       "technologies": [
         "REST API",
@@ -562,7 +566,7 @@
     {
       "title": "Şef Barista",
       "company": "Lucky Bros'",
-      "period": "01.2018 - 09.2019",
+      "period": "01.2018 – 09.2019",
       "summary": "Üçüncü Nesil Kahve",
       "technologies": [
         "Espresso",
@@ -572,5 +576,10 @@
         "Syphone"
       ]
     }
-  ]
+  ],
+  "footer": {
+    "tagline": "Yazılım Mühendisi · Dublin, İrlanda",
+    "rights": "Tüm hakları saklıdır.",
+    "top": "Başa dön"
+  }
 }

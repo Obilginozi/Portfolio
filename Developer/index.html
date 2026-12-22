@@ -24,7 +24,7 @@
 
   <link rel="stylesheet" href="/assets/css/fonts.css">
   <link rel="stylesheet" href="/assets/css/devicon.css">
-  <link rel="stylesheet" href="/Developer/assets/css/portfolio.css?v=5">
+  <link rel="stylesheet" href="/Developer/assets/css/portfolio.css?v=6">
 
   <!-- Apply the saved theme before first paint to avoid a flash -->
   <script>
@@ -32,8 +32,8 @@
       if (localStorage.getItem("portfolio.theme") === "dark") document.documentElement.dataset.theme = "dark";
     } catch (e) {}
   </script>
-  <script defer src="/Developer/assets/js/icons.js"></script>
-  <script defer src="/Developer/assets/js/portfolio.js?v=4"></script>
+  <script defer src="/Developer/assets/js/icons.js?v=2"></script>
+  <script defer src="/Developer/assets/js/portfolio.js?v=6"></script>
 </head>
 <body>
   <a class="skip-link" href="#about">Skip to content</a>
@@ -91,20 +91,44 @@
       <div class="cards" data-bind="certificates"></div>
     </section>
 
-    <section id="skills" class="section">
-      <h2 class="section-title" data-i18n="sections.skills">Skills</h2>
+    <section id="skills" class="section section--apple">
+      <header class="section-head">
+        <p class="section-head__eyebrow" data-i18n="sections.skills">Skills</p>
+        <h2 class="section-head__title" data-i18n="headlines.skills">The tools I build with.</h2>
+      </header>
       <ul class="skills" data-bind="skills"></ul>
     </section>
 
-    <section id="resume" class="section section--grey">
-      <h2 class="section-title" data-i18n="sections.experience">Experience</h2>
-      <ol class="timeline" data-bind="experience"></ol>
+    <section id="resume" class="section section--apple section--apple-alt">
+      <header class="section-head">
+        <p class="section-head__eyebrow" data-i18n="sections.experience">Experience</p>
+        <h2 class="section-head__title" data-i18n="headlines.experience">Where I've built things.</h2>
+      </header>
+      <ol class="jobs" data-bind="experience"></ol>
     </section>
   </main>
 
   <footer class="footer">
-    <nav class="footer__social" data-bind="social" aria-label="Social links"></nav>
-    <p class="footer__copy">Copyright © <span data-bind="name">Oğuzhan Alfred Bilgin</span></p>
+    <div class="footer__inner">
+      <div class="footer__top">
+        <div class="footer__brand">
+          <p class="footer__name" data-bind="name">Oğuzhan Alfred Bilgin</p>
+          <p class="footer__tagline" data-i18n="footer.tagline">Software Engineer · Dublin, Ireland</p>
+        </div>
+        <nav class="footer__social" data-bind="social" aria-label="Social links"></nav>
+      </div>
+      <nav class="footer__nav" aria-label="Sections">
+        <a href="#about" data-i18n="sections.about">About me</a>
+        <a href="#project" data-i18n="sections.projects">Projects</a>
+        <a href="#certificate" data-i18n="sections.certificates">Certificates</a>
+        <a href="#skills" data-i18n="sections.skills">Skills</a>
+        <a href="#resume" data-i18n="sections.experience">Experience</a>
+      </nav>
+      <div class="footer__bottom">
+        <p class="footer__copy">Copyright © <span data-bind="year">2026</span> <span data-bind="name">Oğuzhan Alfred Bilgin</span>. <span data-i18n="footer.rights">All rights reserved.</span></p>
+        <a class="footer__top-link" href="#home"><span data-i18n="footer.top">Back to top</span></a>
+      </div>
+    </div>
   </footer>
 
   <div class="lang-toggle" role="group" aria-label="Language">
