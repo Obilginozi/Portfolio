@@ -468,12 +468,6 @@ button {
   border-top-color: rgba(255, 255, 255, 0.14);
 }
 
-.about__contact-label {
-  font-size: 1.0625rem;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-}
-
 /* Apple-style pill button */
 .about__contact-link {
   display: inline-flex;
@@ -490,10 +484,6 @@ button {
   text-decoration: none;
   background: #0071e3;
   transition: background-color 0.2s ease, transform 0.15s ease;
-}
-
-.about__contact-link span {
-  overflow-wrap: anywhere;
 }
 
 .about__contact-link:hover {
@@ -567,11 +557,12 @@ button {
   transform: scale(0.985);
 }
 
-/* Image area with a soft neutral backdrop, so logos and certificates sit evenly */
+/* Image area: plain white like the images themselves, so there is no frame-in-a-frame */
 .card__media {
   display: block;
-  padding: clamp(14px, 2vw, 22px);
-  background: var(--chip);
+  padding: clamp(10px, 1.6vw, 16px);
+  border-bottom: 1px solid var(--hairline);
+  background: #fff;
 }
 
 .card__image {
@@ -579,7 +570,6 @@ button {
   width: 100%;
   aspect-ratio: 16 / 10;
   object-fit: contain;
-  border-radius: 8px;
   transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -617,7 +607,7 @@ button {
   }
 
   #certificate .card__media {
-    padding: 10px;
+    padding: 6px;
   }
 
   #certificate .card__info {

@@ -162,8 +162,7 @@
         return list;
       }, [])),
       h("div", { class: "about__contact" }, [
-        h("span", { class: "about__contact-label", text: about.contactLabel }),
-        h("a", { class: "about__contact-link", href: "mailto:" + about.email }, [h("span", { text: about.email })])
+        h("a", { class: "about__contact-link", href: "mailto:" + about.email, text: about.contactLabel })
       ])
     );
   }
