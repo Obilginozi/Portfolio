@@ -156,12 +156,13 @@
       h("p", { class: "about__greeting", text: about.greeting }),
       h("p", { class: "about__text", text: about.text }),
       h("p", { text: about.hobbies }),
-      h("p", { class: "about__locations" }, about.locations.reduce(function (list, place, i) {
-        if (i) list.push(h("br"));
-        list.push(place);
-        return list;
-      }, [])),
+      // Locations on the left, contact button on the right, on one row
       h("div", { class: "about__contact" }, [
+        h("p", { class: "about__locations" }, about.locations.reduce(function (list, place, i) {
+          if (i) list.push(h("br"));
+          list.push(place);
+          return list;
+        }, [])),
         h("a", { class: "about__contact-link", href: "mailto:" + about.email, text: about.contactLabel })
       ])
     );
