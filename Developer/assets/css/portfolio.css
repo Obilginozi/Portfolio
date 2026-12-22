@@ -413,6 +413,11 @@ button {
   object-fit: contain;
 }
 
+/* Black logos (Cursor, OpenAI) turn white in dark mode */
+[data-theme="dark"] .polaroid__stack .logo--mono {
+  filter: invert(1);
+}
+
 /* Card that looks like a small window */
 .window {
   overflow: hidden;
