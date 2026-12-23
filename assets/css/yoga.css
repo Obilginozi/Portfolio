@@ -1,0 +1,122 @@
+/* Yoga page (/yoga/): only what it adds to gym.css. */
+
+.main-btn--start {
+  margin-top: 16px;
+}
+
+/* ---------- Pose list ---------- */
+
+.pose summary {
+  padding: 6px 16px 6px 12px;
+}
+
+.pose summary .move {
+  width: 64px;
+  height: 64px;
+  margin: -6px 0 4px;
+}
+
+.pose + .pose::before {
+  left: 88px;
+}
+
+.pose__body {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 0 16px 16px 12px;
+  font-size: 15px;
+}
+
+.pose__body > div {
+  display: grid;
+  gap: 8px;
+}
+
+/* ---------- Running session ---------- */
+
+.is-playing {
+  padding-bottom: calc(20px + env(safe-area-inset-bottom));
+}
+
+.play__pose {
+  display: grid;
+  justify-items: center;
+  margin-bottom: 12px;
+  padding: 0 20px 14px;
+  text-align: center;
+}
+
+.play__pose .move {
+  display: block;
+  /* What the rest of the screen leaves, so the buttons stay in view */
+  --size: clamp(96px, calc(100svh - 535px - env(safe-area-inset-top) - env(safe-area-inset-bottom)), 250px);
+  width: var(--size);
+  height: var(--size);
+  margin: 0;
+}
+
+/* The second side of a pose */
+.play__pose .is-mirror {
+  transform: scaleX(-1);
+}
+
+/* Room for the longest text, so the buttons never move */
+.play__pose p {
+  display: grid;
+  align-items: center;
+  min-height: 63px;
+  font-size: 15px;
+  line-height: 21px;
+}
+
+.play .mat__panel {
+  padding: 16px 12px 20px;
+}
+
+.play .mat__panel .mat__time {
+  font-size: clamp(76px, 25vw, 140px);
+}
+
+.play__next {
+  margin-top: 12px;
+  font-size: 15px;
+  text-align: center;
+  color: var(--soft);
+}
+
+.play .mat__keys {
+  align-items: center;
+  margin: 12px 0 0;
+}
+
+.play .round {
+  width: clamp(76px, 23vw, 92px);
+  height: clamp(76px, 23vw, 92px);
+  font-size: 16px;
+}
+
+.play .round--small {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+}
+
+@media (max-height: 640px) {
+  .is-playing .top {
+    padding: 6px 4px 8px;
+  }
+
+  .is-playing .top h1 {
+    font-size: 28px;
+  }
+
+  .play .mat__panel {
+    padding: 8px 12px 10px;
+  }
+
+  .play .mat__panel .mat__time {
+    font-size: 64px;
+  }
+}

@@ -1,5 +1,6 @@
 /*
- * Small line animations of the exercises on /gym/, drawn in code.
+ * Small line animations of the exercises on /gym/, drawn in code. /yoga/ adds
+ * its own poses with GymMoves.add (yoga-moves.js).
  *
  * A figure lives in a 120 x 120 box. Every pose gives the hip, the direction
  * of the torso and where hands and feet go; elbows and knees are worked out
@@ -10,11 +11,14 @@
  *   still:  things that do not move (bench, bar, box), as an SVG path
  *   poses:  the poses, played in a loop
  *   weight: what is held ("disc", "bar", "goblet", "hip", "feet")
+ *   top:    seen from above, so there is no floor line
+ *   time, hold: ms to move to the next pose and to rest there
  *   flow:   poses run into each other without a stop
  *   front:  seen from the front; arms and legs are mirrored
  * }
  * A limb is [x, y] (reach that point), {a, l} (straight out at angle a, l = part
- * of full length) or {u, f} (angles of upper arm and forearm).
+ * of full length) or {u, f} (angles of upper arm and forearm). A pose may also
+ * bend the spine (curve: px up or down) and turn the head (head: angle).
  */
 (function () {
   "use strict";
@@ -196,10 +200,14 @@
   }
   function dot(p) { return "M" + p[0].toFixed(1) + " " + p[1].toFixed(1) + "h.01"; }
 
+  function spine(a, b, curve) {
+    return "M" + a[0].toFixed(1) + " " + a[1].toFixed(1) + "Q" + ((a[0] + b[0]) / 2).toFixed(1) + " " + ((a[1] + b[1]) / 2 + curve).toFixed(1) + " " + b[0].toFixed(1) + " " + b[1].toFixed(1);
+  }
+
   // Path data of every layer for one pose
   function draw(m, p) {
-    var neck = move(p.hip, p.t, m.torso || TORSO);
-    var out = { far: "", arm: "", body: line([p.hip, neck]), head: dot(move(neck, p.t, 12)), weight: "", plate: "", cable: "" };
+    var neck = move(p.hip, p.t, p.torso || m.torso || TORSO);
+    var out = { far: "", arm: "", body: p.curve === undefined ? line([p.hip, neck]) : spine(p.hip, neck, p.curve), head: dot(move(neck, p.head === undefined ? p.t : p.head, 12)), weight: "", plate: "", cable: "" };
     var hands = [], arm, leg;
     if (m.front) {
       var side = p.t + 90;
@@ -248,12 +256,12 @@
     var m = MOVES[id];
     if (!m) return "";
     return '<svg class="move" data-move="' + id + '" viewBox="0 0 120 120" aria-hidden="true">' +
-      '<path class="mv-floor" d="' + FLOOR + '"/><path class="mv-still" d="' + (m.still || "") + '"/>' + layers(m, m.poses[0]) + "</svg>";
+      '<path class="mv-floor" d="' + (m.top ? "" : FLOOR) + '"/><path class="mv-still" d="' + (m.still || "") + '"/>' + layers(m, m.poses[0]) + "</svg>";
   }
 
   // Where the loop is at time t: each step eases over, then rests a moment
   function poseAt(m, t) {
-    var step = m.time || 1150, rest = m.flow ? 0 : m.time ? 90 : 260, n = m.poses.length;
+    var step = m.time || 1150, rest = m.hold || m.flow ? m.hold || 0 : m.time ? 90 : 260, n = m.poses.length;
     var x = t % (n * (step + rest)), i = Math.floor(x / (step + rest));
     var q = Math.min(1, (x - i * (step + rest)) / step);
     var a = m.poses[i], b = m.poses[(i + 1) % n];
@@ -285,6 +293,7 @@
 
   window.GymMoves = {
     ids: Object.keys(MOVES),
+    add: function (more) { Object.assign(MOVES, more); },
     svg: svg,
     // Start the figures inside root; only those on screen move.
     start: function (root) {

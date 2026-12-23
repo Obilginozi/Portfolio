@@ -1,0 +1,19 @@
+{
+  "name": "Yoga",
+  "short_name": "Yoga",
+  "description": "Evde, tek matla yapılan süreli yoga programı",
+  "lang": "tr",
+  "start_url": "/yoga/",
+  "scope": "/yoga/",
+  "display": "standalone",
+  "theme_color": "#f2f2f7",
+  "background_color": "#f2f2f7",
+  "icons": [
+    {
+      "src": "/yoga/assets/images/yoga_icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
