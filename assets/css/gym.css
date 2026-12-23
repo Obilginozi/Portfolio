@@ -18,11 +18,11 @@
   --gear: #c7c7cc;
   --empty: #c7c7cc;
   --blue: #007aff;
-  --blue-text: #0066d6;
+  --blue-text: #007aff;
   --green: #34c759;
-  --green-text: #1f7a35;
+  --green-text: #248a3d;
   --orange: #ff9500;
-  --orange-text: #b84300;
+  --orange-text: #c93400;
   --purple: #af52de;
   --purple-text: #8944ab;
   --teal: #30b0c7;
@@ -51,7 +51,7 @@
   --gear: #636366;
   --empty: #636366;
   --blue: #0a84ff;
-  --blue-text: #409cff;
+  --blue-text: #0a84ff;
   --green: #30d158;
   --green-text: #30db5b;
   --orange: #ff9f0a;
@@ -71,7 +71,7 @@
 }
 
 /* The colour of a workout day; --deep carries white text in both themes */
-[data-c="gs"] { --tint: var(--blue); --tint-text: var(--blue-text); --deep: #0066d6; }
+[data-c="gs"] { --tint: var(--blue); --tint-text: var(--blue-text); --deep: var(--blue); }
 [data-c="bacak"] { --tint: var(--orange); --tint-text: var(--orange-text); --deep: #c93400; }
 [data-c="ok"] { --tint: var(--purple); --tint-text: var(--purple-text); --deep: #8944ab; }
 [data-c="run"] { --tint: var(--teal); --tint-text: var(--teal-text); --deep: #0e7490; }
@@ -344,7 +344,7 @@ a.line {
   border-radius: 99px;
   font-weight: 600;
   color: #fff;
-  background: #0071e3;
+  background: var(--blue);
 }
 
 .main-btn:active,
@@ -774,7 +774,7 @@ a.line {
 .set.open .chk {
   align-self: stretch;
   border-radius: 16px;
-  background: #0071e3;
+  background: var(--blue);
 }
 
 .set.open .chk i {
@@ -893,7 +893,7 @@ a.line {
   background: var(--press);
 }
 
-/* ---------- Mat timer: read from the floor, so the colour tells the phase ---------- */
+/* ---------- Timer tab (rounds on the mat): read from the floor, so the colour tells the phase ---------- */
 
 .mat {
   max-width: 620px;
@@ -935,7 +935,7 @@ a.line {
   position: absolute;
   inset: 0;
   display: none;
-  background: #248a3d;
+  background: var(--green);
   clip-path: circle(calc(9px + var(--done, 0) * 71%));
 }
 
@@ -961,7 +961,8 @@ a.line {
 
 .mat__panel[data-k="work"] {
   color: #fff;
-  background: #0066d6;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.22);
+  background: var(--blue);
 }
 
 .mat__bar {
@@ -1003,15 +1004,15 @@ a.line {
 }
 
 .round--go {
-  font-weight: 600;
-  color: var(--green-text);
-  background: color-mix(in srgb, var(--green) 22%, transparent);
+  font-weight: 700;
+  color: #fff;
+  background: var(--green);
 }
 
 .round--hold {
-  font-weight: 600;
-  color: var(--orange-text);
-  background: color-mix(in srgb, var(--orange) 22%, transparent);
+  font-weight: 700;
+  color: #fff;
+  background: var(--orange);
 }
 
 /* ---------- History ---------- */
@@ -1285,7 +1286,7 @@ a.line {
 #timer [data-t="x"] {
   padding: 0 16px;
   color: #fff;
-  background: #0071e3;
+  background: var(--blue);
 }
 
 #toast {

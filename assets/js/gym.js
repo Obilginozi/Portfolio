@@ -138,7 +138,7 @@ function matTick(){
  if(!M.on)return;const t=matTime();
  // A sound that is already late (the phone was locked) is skipped, not played.
  for(;!M.held&&M.cue<M.cues.length&&M.cues[M.cue][0]<=t;M.cue++){const c=M.cues[M.cue];if(t-c[0]<.7){tone(c[1],c[2]);try{navigator.vibrate&&navigator.vibrate(c[2]*400)}catch(e){}}}
- if(t>=M.end){matStop();toast('Mat bitti, eline sağlık');return}
+ if(t>=M.end){matStop();toast('Timer bitti, eline sağlık');return}
  const el=$('#mat');if(!el)return;
  const p=M.plan.filter(x=>x.at<=t).pop(),left=Math.ceil(p.at+p.len-t);
  el.dataset.k=p.k;
@@ -403,6 +403,16 @@ function vSet(){
   '<div class="card">'+(S.draft?btn('s-drop','Yarım antrenmanı sil','red'):'')+btn('s-reset','Her şeyi sıfırla','red')+'</div></div>';
 }
 
+/* ---------- Backup ---------- */
+// On the phone the share sheet saves the file (a page on the home screen has no
+// downloads list); elsewhere it is a normal download.
+function backup(){
+ const file=new File([JSON.stringify(S,null,1)],'gym-yedek-'+today()+'.json',{type:'application/json'});
+ const download=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+ if(matchMedia('(pointer: coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).catch(e=>{if(e.name!=='AbortError')download()});
+ else download();
+}
+
 /* ---------- Events ---------- */
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;TAB=b.dataset.tab;render();scrollTo(0,0)});
 
@@ -450,7 +460,7 @@ $('#view').addEventListener('click',e=>{
   render();scrollTo(0,0);toast('Kaydedildi. Sıradaki: '+day(nextDay()).name);return}
  if(b.dataset.del){if(confirm('Bu kayıt silinsin mi?')){S.hist.splice(+b.dataset.del,1);save();render()}return}
  if(b.id==='s-reblock'){S.block=today();save();render();toast('Blok 1. haftadan başladı');return}
- if(b.id==='s-exp'){const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='gym-yedek-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);return}
+ if(b.id==='s-exp'){backup();return}
  if(b.id==='s-imp'){$('#s-file').click();return}
  if(b.id==='s-drop'){if(confirm('Yarım antrenman silinsin mi?')){S.draft=null;save();render()}return}
  if(b.id==='s-reset'){if(confirm('Tüm geçmiş silinecek. Emin misin?')){S=fresh();save();render()}return}
