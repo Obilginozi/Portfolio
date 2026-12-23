@@ -140,7 +140,7 @@ button {
 .switch button {
   flex: 1;
   min-height: 40px;
-  padding: 0 18px;
+  padding: 0 clamp(8px, 3vw, 18px);
   border: 0;
   border-radius: 99px;
   font-size: 15px;
@@ -597,7 +597,7 @@ button {
   transition: transform 0.12s ease;
 }
 
-.space .prog {
+.space span {
   font-size: 14px;
   font-weight: 500;
   color: var(--soft);
@@ -612,6 +612,99 @@ button {
 
 .space b::after {
   content: " ›";
+}
+
+/* ---------- Mat timer: read from the floor, so the colour tells the phase ---------- */
+
+.mat {
+  display: grid;
+  gap: 14px;
+  max-width: 620px;
+  margin: 0 auto;
+}
+
+.weeks--mat {
+  max-width: none;
+}
+
+.mat__panel {
+  position: relative;
+  padding: 28px 16px 36px;
+  overflow: hidden;
+  border-radius: 16px;
+  text-align: center;
+  background: var(--fill);
+}
+
+/* A round fills up in green: a dot in the middle that reaches the corners
+   (71% of the circle() reference size) when the time is up */
+.mat__fill {
+  position: absolute;
+  inset: 0;
+  display: none;
+  background: #248a3d;
+  clip-path: circle(calc(9px + var(--done, 0) * 71%));
+}
+
+.mat__panel[data-k="work"] .mat__fill {
+  display: block;
+}
+
+.mat__panel[data-k="work"] .mat__bar {
+  display: none;
+}
+
+.mat__panel p {
+  position: relative;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.mat__panel .mat__time {
+  font-size: clamp(120px, 40vw, 240px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+
+.mat__panel[data-k="work"] {
+  color: #fff;
+  background: #0066d6;
+}
+
+.mat__bar {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 10px;
+}
+
+.mat__bar i {
+  display: block;
+  height: 100%;
+  background: currentColor;
+  opacity: 0.55;
+  transform: scaleX(var(--done, 0));
+  transform-origin: 0 50%;
+}
+
+.mat .space {
+  margin-top: 0;
+  max-width: none;
+}
+
+.mat__stop {
+  justify-self: center;
+  min-width: 140px;
+}
+
+.mat__set {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
 }
 
 /* ---------- History ---------- */

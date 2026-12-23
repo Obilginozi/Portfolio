@@ -64,7 +64,7 @@ const BLOCK={
 const KEY='gym.v1';
 const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
-function fresh(){return{v:1,last:null,lastDate:null,inc4:true,block:today(),step:2.5,hist:[],draft:null,cur:null}}
+function fresh(){return{v:1,last:null,lastDate:null,inc4:true,block:today(),step:2.5,mat:{n:6,w:90,r:25},hist:[],draft:null,cur:null}}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)return Object.assign(fresh(),s)}catch(e){}return fresh()}
 let S=load();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Kaydedilemedi')}}
@@ -97,8 +97,8 @@ let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add
 
 /* ---------- Wake lock ---------- */
 let WL=null;
-async function wake(){try{if('wakeLock' in navigator&&!WL&&S.draft){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>WL=null)}}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){wake();tick()}});
+async function wake(){try{if('wakeLock' in navigator&&!WL&&(S.draft||M.on)){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>WL=null)}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){wake();tick();matTick()}});
 
 /* ---------- Timer ---------- */
 let AC=null;
@@ -111,6 +111,53 @@ function tick(){if(!T.end)return;const left=Math.ceil((T.end-Date.now())/1000);c
  clearInterval(T.id);T.end=0;v.textContent='Hadi!';$('#timer').classList.add('go');beep();try{navigator.vibrate&&navigator.vibrate([200,100,200,100,300])}catch(e){}
  T.hide=setTimeout(()=>{$('#timer').hidden=true},4000)}
 $('#timer').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;if(t==='x')return stopTimer();if(T.end){T.end+=(+t)*1000;tick()}});
+
+/* ---------- Mat timer: rounds of work with a rest in between ---------- */
+const READY=5; // seconds to lie down before the first round
+const M={on:false,t0:0,held:0,plan:[],cues:[],cue:0,end:0,id:0};
+function tone(freq,len){if(!AC)return;try{if(AC.state!=='running')AC.resume();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.frequency.value=freq;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.6,t+.02);g.gain.setValueAtTime(.6,t+len-.06);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.start(t);o.stop(t+len+.02)}catch(e){}}
+// Phases and sounds, in seconds from the start: high tones on the first three
+// seconds of a round, low ones on its last three, a long one when all is done.
+function matPlan(){
+ const {n,w,r}=S.mat,plan=[{k:'ready',at:0,len:READY,i:0}],cues=[];let t=READY;
+ for(let i=1;i<=n;i++){
+  plan.push({k:'work',at:t,len:w,i});
+  for(let s=0;s<3;s++)cues.push([t+s,988,.22]);
+  for(let s=3;s>0;s--)cues.push([t+w-s,587,.22]);
+  t+=w;
+  if(i<n){plan.push({k:'rest',at:t,len:r,i});t+=r}
+ }
+ cues.push([t,988,1]);
+ return{plan,cues,end:t};
+}
+const matTime=()=>M.held||(Date.now()-M.t0)/1000;
+function matStart(){unlockAudio();stopTimer();Object.assign(M,matPlan(),{on:true,t0:Date.now(),held:0,cue:0});clearInterval(M.id);M.id=setInterval(matTick,100);wake();render()}
+function matHold(){if(M.held){unlockAudio();M.t0=Date.now()-M.held*1000;M.held=0;wake()}else M.held=matTime();render()}
+function matStop(){clearInterval(M.id);M.on=false;M.held=0;if(!S.draft)try{WL&&WL.release()}catch(e){}if(TAB==='mat')render()}
+function matTick(){
+ if(!M.on)return;const t=matTime();
+ // A sound that is already late (the phone was locked) is skipped, not played.
+ for(;!M.held&&M.cue<M.cues.length&&M.cues[M.cue][0]<=t;M.cue++){const c=M.cues[M.cue];if(t-c[0]<.7){tone(c[1],c[2]);try{navigator.vibrate&&navigator.vibrate(c[2]*400)}catch(e){}}}
+ if(t>=M.end){matStop();toast('Mat bitti, eline sağlık');return}
+ const el=$('#mat');if(!el)return;
+ const p=M.plan.filter(x=>x.at<=t).pop(),left=Math.ceil(p.at+p.len-t);
+ el.dataset.k=p.k;
+ $('#mat-l').textContent=M.held?'Durdu':p.k==='work'?'Çalış, '+p.i+'. tur':p.k==='rest'?'Dinlen':'Hazırlan';
+ $('#mat-v').textContent=mmss(left);
+ el.style.setProperty('--done',Math.min(1,(t-p.at)/p.len).toFixed(4));
+ document.querySelectorAll('.weeks--mat span').forEach((x,i)=>{x.className=i+1<p.i||(i+1===p.i&&p.k==='rest')?'is-past':i+1===p.i?'is-now':''});
+}
+function vMat(){
+ const {n,w,r}=S.mat;
+ let h='<div class="mat"><div class="weeks weeks--mat" style="grid-template-columns:repeat('+n+',1fr)" role="img" aria-label="'+n+' tur">';
+ for(let i=1;i<=n;i++)h+='<span>'+i+'</span>';
+ h+='</div><div class="mat__panel" id="mat" data-k="idle"><div class="mat__fill"></div><p id="mat-l">'+n+' tur, arada '+r+' sn dinlenme</p><p class="mat__time" id="mat-v">'+mmss(w)+'</p><div class="mat__bar"><i></i></div></div>';
+ if(M.on)return h+'<button type="button" class="space" data-mat="hold"><b>'+(M.held?'Devam et':'Duraklat')+'</b></button><button type="button" class="key key--red mat__stop" data-mat="stop">Bitir</button></div>';
+ const pick=(f,label,vals,show)=>'<label class="field"><span>'+label+'</span><select data-mat-set="'+f+'">'+vals.map(v=>'<option value="'+v+'"'+(S.mat[f]===v?' selected':'')+'>'+show(v)+'</option>').join('')+'</select></label>';
+ const range=(a,b,s)=>{const o=[];for(let v=a;v<=b;v+=s)o.push(v);return o};
+ return h+'<button type="button" class="space" data-mat="start"><span>Toplam '+mmss(n*w+(n-1)*r)+'</span><b>Başlat</b></button>'+
+  '<div class="mat__set">'+pick('n','Tur',range(1,12,1),v=>v)+pick('w','Çalışma',range(15,300,15),mmss)+pick('r','Dinlenme',range(5,120,5),v=>v+' sn')+'</div></div>';
+}
 
 /* ---------- Draft ---------- */
 function ensureDraft(){if(!S.draft){S.draft={day:curDay(),start:Date.now(),sets:{},add:{}};S.cur=null;save();wake()}return S.draft}
@@ -187,8 +234,9 @@ function renderEx(id){ // redraw one exercise, so the other wheels stay where th
 function render(){
  $('#dt').textContent=new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'});
  document.querySelectorAll('nav button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.tab===TAB));
- $('#view').innerHTML=TAB==='today'?vToday():TAB==='hist'?vHist():vSet();
+ $('#view').innerHTML=TAB==='today'?vToday():TAB==='mat'?vMat():TAB==='hist'?vHist():vSet();
  initWheels($('#view'));GymMoves.start($('#view'));
+ matTick();
 }
 
 const TICK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -265,6 +313,7 @@ $('#view').addEventListener('change',e=>{
  const t=e.target;
  if(t.id==='s-last'){S.last=t.value||null;S.lastDate=t.value?today():null;S.cur=null;save();toast('Sıradaki: '+day(nextDay()).name)}
  else if(t.id==='s-step'){S.step=+t.value;save()}
+ else if(t.dataset.matSet){S.mat[t.dataset.matSet]=+t.value;save();render()}
  else if(t.id==='s-inc4'){S.inc4=t.checked;save()}
  else if(t.id==='s-block'&&t.value){S.block=t.value;save();render()}
  else if(t.id==='s-file'&&t.files[0]){const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(o.v!==1||!Array.isArray(o.hist))throw 0;S=Object.assign(fresh(),o);save();render();toast('Yedek yüklendi')}catch(x){toast('Geçersiz dosya')}};r.readAsText(t.files[0])}
@@ -278,6 +327,7 @@ $('#view').addEventListener('click',e=>{
  if(b.dataset.hint){const h=$('#h-'+b.dataset.hint);h.hidden=!h.hidden;b.setAttribute('aria-expanded',!h.hidden);return}
  if(b.dataset.open){const ex=b.closest('.ex').dataset.ex;ACT[ex]=+b.dataset.open;renderEx(ex);return}
  if(b.dataset.themeSet){setTheme(b.dataset.themeSet);render();return}
+ if(b.dataset.mat){b.dataset.mat==='start'?matStart():b.dataset.mat==='hold'?matHold():matStop();return}
  if(b.dataset.add){const d=ensureDraft();d.add[b.dataset.add]=(d.add[b.dataset.add]||0)+1;save();renderEx(b.dataset.add);return}
  if(b.classList.contains('chk')){
   const row=b.closest('.set'),ex=b.closest('.ex').dataset.ex,i=+row.dataset.i,v=suggest(EX[ex],i),was=v.k,open=row.classList.contains('open');
@@ -294,7 +344,7 @@ $('#view').addEventListener('click',e=>{
   Object.keys(d.sets).forEach(id=>{const a=d.sets[id].filter(x=>x&&x.k).map(x=>({w:x.w,r:x.r}));if(a.length)sets[id]=a});
   S.hist.push({d:today(),day:d.day,dur:Math.round((Date.now()-d.start)/6e4),sets});
   S.last=d.day;S.lastDate=today();S.draft=null;S.cur=null;save();stopTimer();Object.keys(ACT).forEach(k=>delete ACT[k]);
-  try{WL&&WL.release()}catch(x){}
+  if(!M.on)try{WL&&WL.release()}catch(x){}
   render();scrollTo(0,0);toast('Kaydedildi. Sıradaki: '+day(nextDay()).name);return}
  if(b.dataset.del){if(confirm('Bu kayıt silinsin mi?')){S.hist.splice(+b.dataset.del,1);save();render()}return}
  if(b.id==='s-reblock'){S.block=today();save();render();toast('Blok 1. haftadan başladı');return}
