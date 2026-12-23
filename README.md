@@ -25,7 +25,7 @@ It is a plain static site: HTML, CSS and a little vanilla JavaScript. There is n
 ├── index.html, 404.html, favicon.ico, CNAME, robots.txt, sitemap.xml
 ├── assets/                    shared by all pages
 │   ├── css/                   fonts.css, devicon.css, intro.css, music.css, privacy.css, gym.css
-│   ├── js/                    music.js (scroll scenes of the artist pages), fire.js (burning lyric line), gym.js (workout program and log)
+│   ├── js/                    music.js (scroll scenes of the artist pages), fire.js (burning lyric line), gym.js (workout program and log), gym-moves.js (exercise animations)
 │   ├── fonts/                 self-hosted variable fonts + devicon subset (OFL / MIT)
 │   └── images/                landing page images, music icon sprite
 ├── Developer/
@@ -46,7 +46,7 @@ It is a plain static site: HTML, CSS and a little vanilla JavaScript. There is n
 - **Portfolio text, projects, certificates, experience:** edit `Developer/data/en.json` and `Developer/data/tr.json`. Keep both files in the same shape. Images go in `Developer/assets/images/` (WebP is preferred) and are referenced with absolute paths such as `/Developer/assets/images/example.webp`.
 - **Skills and social links:** `Developer/data/profile.json`. A skill uses one of `icon` (a [devicon](https://devicon.dev) class), `svg` (a monochrome SVG) or `image`.
 - **New devicon class:** run `python3 scripts/build_devicon.py` so the icon font includes it.
-- **Workout program:** the `DAYS` list in `assets/js/gym.js`. The log itself is stored only in the visitor's browser.
+- **Workout program:** the `DAYS` list in `assets/js/gym.js`. Each exercise's animation is a set of poses in `assets/js/gym-moves.js`. The log itself is stored only in the visitor's browser.
 - **Artist pages and privacy policy:** edit the HTML directly.
 
 Light/dark theme and the EN/TR choice on the portfolio are remembered in the browser.

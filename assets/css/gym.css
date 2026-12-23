@@ -1,19 +1,23 @@
 /*
  * Gym page (/gym/) — workout program and set log.
  * Built from the landing page's keyboard: whatever you press is an outlined
- * key, and the workout ends on the space bar. White or black theme, set as
+ * key, and the workout ends on the space bar. Light or dark theme, set as
  * data-theme on <html> (Ayarlar, or the system's choice).
  */
 
 :root {
+  /* Apple system colours */
   --bg: #fff;
   --ink: #1d1d1f;
+  --line: #1d1d1f;
   --soft: #6e6e73;
-  --rule: #e3e3e6;
-  --fill: #f5f5f7;
+  --rule: #d1d1d6;
+  --fill: #f2f2f7;
+  --raised: #fff;
   --link: #0066cc;
-  --blue: #0071e3;
-  --red: #c9252d;
+  --blue: #007aff;
+  --red: #d70015;
+  --gear: #c7c7cc;
   --glass: linear-gradient(135deg, #fff 0%, #eef3fa 50%, #fff 100%);
   --bar: rgba(255, 255, 255, 0.86);
   --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif;
@@ -21,15 +25,19 @@
 }
 
 [data-theme="dark"] {
-  --bg: #000;
+  --bg: #1c1c1e;
   --ink: #f5f5f7;
-  --soft: #a1a1a6;
-  --rule: #333336;
-  --fill: #1c1c1e;
-  --link: #4da3ff;
+  --line: #636366;
+  --soft: #aeaeb2;
+  --rule: #3a3a3c;
+  --fill: #2c2c2e;
+  --raised: #636366;
+  --link: #409cff;
+  --blue: #0a84ff;
   --red: #ff6961;
-  --glass: linear-gradient(135deg, #1c1c1e 0%, #14202f 50%, #1c1c1e 100%);
-  --bar: rgba(0, 0, 0, 0.82);
+  --gear: #636366;
+  --glass: linear-gradient(135deg, #2c2c2e 0%, #2b3442 50%, #2c2c2e 100%);
+  --bar: rgba(44, 44, 46, 0.86);
   color-scheme: dark;
 }
 
@@ -143,12 +151,8 @@ button {
 
 .switch button[aria-current] {
   color: var(--ink);
-  background: var(--bg);
+  background: var(--raised);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
-}
-
-[data-theme="dark"] .switch button[aria-current] {
-  background: #48484a;
 }
 
 /* ---------- Keys ---------- */
@@ -156,7 +160,7 @@ button {
 .key {
   min-height: 44px;
   padding: 8px 14px;
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--line);
   border-radius: 9px;
   font-size: 15px;
   font-weight: 600;
@@ -295,15 +299,65 @@ button {
   color: var(--ink);
 }
 
-.ex__help {
-  flex: none;
-  width: 44px;
+.ex__tip {
+  min-height: 40px;
   padding: 0;
+  border: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--link);
+  background: none;
 }
 
-.ex__help[aria-expanded="true"] {
-  color: var(--bg);
-  background: var(--ink);
+/* Exercise drawing: the body in ink, what you lift in blue */
+.move {
+  flex: none;
+  width: 104px;
+  height: 104px;
+  margin: -6px 0 0;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mv-floor {
+  stroke: var(--rule);
+  stroke-width: 2;
+}
+
+.mv-still {
+  stroke: var(--gear);
+  stroke-width: 4;
+}
+
+.mv-far {
+  stroke: var(--soft);
+}
+
+.mv-gap {
+  stroke: var(--bg);
+  stroke-width: 9;
+}
+
+.mv-head {
+  stroke-width: 14;
+}
+
+.mv-cable {
+  stroke: var(--blue);
+  stroke-width: 1.5;
+}
+
+.mv-weight {
+  stroke: var(--blue);
+  stroke-width: 7;
+}
+
+.mv-plate {
+  stroke: var(--blue);
+  stroke-width: 12;
 }
 
 .ex__note,
@@ -329,19 +383,6 @@ button {
   border-radius: 12px;
   font-size: 15px;
   background: var(--fill);
-}
-
-.hint a {
-  display: inline-block;
-  padding: 8px 0 0;
-  font-weight: 600;
-  color: var(--link);
-  text-decoration: none;
-}
-
-.hint a:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
 }
 
 .sets {
@@ -413,7 +454,7 @@ button {
   bottom: 0;
   left: calc(50% - var(--item) / 2 - 4px);
   width: calc(var(--item) + 8px);
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--line);
   border-radius: 9px;
   pointer-events: none;
 }
@@ -550,7 +591,7 @@ button {
   max-width: 620px;
   min-height: 84px;
   margin: 8px auto 0;
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--line);
   border-radius: 12px;
   background: var(--glass);
   transition: transform 0.12s ease;
@@ -586,7 +627,7 @@ button {
   display: flex;
   flex-direction: column-reverse;
   padding: 12px;
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--line);
   border-radius: 9px;
 }
 

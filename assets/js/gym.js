@@ -4,8 +4,8 @@
  * There is no server. Everything lives in this browser's localStorage under
  * "gym.v1"; Ayarlar can save it to a file and load it back. To change the
  * program, edit DAYS: s = sets, r = reps, rest = seconds, iso = gets an extra
- * set in weeks 3-4, u = units of the two fields, h = form tip, q = YouTube
- * search. Keep an exercise's id, or its history is no longer found.
+ * set in weeks 3-4, u = units of the two fields, h = form tip. Keep an
+ * exercise's id: its history and its drawing (gym-moves.js) are found by it.
  */
 (function () {
 "use strict";
@@ -13,41 +13,41 @@
 /* ---------- Program ---------- */
 const DAYS=[
 {id:'gs',name:'Göğüs & Sırt',warm:'5 dk SkiErg. İlk iki harekete 1–2 hafif ısınma seti.',ex:[
- {id:'gs1',n:'Incline dumbbell press',s:4,r:'6–8',rest:150,h:'Sehpa 30–45°. Kürek kemiklerini geriye-aşağı sabitle, dirsekler gövdeye ~45°. Dumbbell\'ları üst göğse indir, altta göğüste esnemeyi hisset.',q:'incline dumbbell press form'},
- {id:'gs2',n:'Ağırlıklı barfiks',s:4,r:'5–8',rest:150,u:['+kg','tkr'],h:'Dumbbell\'ı ayak bileklerinle sıkıştır. Önce kürekleri aşağı çek, sonra göğsü bara götür. Altta tam asıl, sallanma yok.',q:'weighted pull up dumbbell between feet'},
- {id:'gs3',n:'Düz sehpa dumbbell press',s:3,r:'8–10',rest:120,h:'Ayaklar yerde sabit, hafif bel kavisi. Dumbbell\'ları göğüs hizasına indir, yukarıda hafif birbirine yaklaştır ama çarpıştırma.',q:'flat dumbbell bench press form'},
- {id:'gs4',n:'Tek kol dumbbell row',s:3,r:'8–10',rest:90,h:'Diz ve el sehpada, sırt düz. Dumbbell\'ı kalçana doğru yay çizerek çek, dirsek yukarı değil geriye gitsin. Altta omuz öne uzasın.',q:'single arm dumbbell row form'},
- {id:'gs5',n:'Kablo fly (aşağıdan yukarı)',s:3,r:'12–15',rest:60,iso:1,h:'Makaralar en altta. Dirsekler hafif bükük ve sabit, elleri göğüs hizasında birleştir. Üst göğsü sık.',q:'low to high cable fly'},
- {id:'gs6',n:'Diz üstü tek kol kablo pulldown',s:3,r:'10–12',rest:75,iso:1,h:'Makara en üstte, tek diz yerde. Dirseği kalçana doğru çek, gövde dönmesin. Üstte lat\'ın tam uzasın.',q:'half kneeling single arm cable pulldown'},
- {id:'gs7',n:'Rope straight-arm pulldown',s:2,r:'15',rest:60,iso:1,h:'Kollar neredeyse düz, kalçadan hafif öne eğil. İpi uyluklara kadar indir; tricepsle değil lat\'larla çek.',q:'rope straight arm pulldown'}
+ {id:'gs1',n:'Incline dumbbell press',s:4,r:'6–8',rest:150,h:'Sehpa 30–45°. Kürek kemiklerini geriye-aşağı sabitle, dirsekler gövdeye ~45°. Dumbbell\'ları üst göğse indir, altta göğüste esnemeyi hisset.'},
+ {id:'gs2',n:'Ağırlıklı barfiks',s:4,r:'5–8',rest:150,u:['+kg','tkr'],h:'Dumbbell\'ı ayak bileklerinle sıkıştır. Önce kürekleri aşağı çek, sonra göğsü bara götür. Altta tam asıl, sallanma yok.'},
+ {id:'gs3',n:'Düz sehpa dumbbell press',s:3,r:'8–10',rest:120,h:'Ayaklar yerde sabit, hafif bel kavisi. Dumbbell\'ları göğüs hizasına indir, yukarıda hafif birbirine yaklaştır ama çarpıştırma.'},
+ {id:'gs4',n:'Tek kol dumbbell row',s:3,r:'8–10',rest:90,h:'Diz ve el sehpada, sırt düz. Dumbbell\'ı kalçana doğru yay çizerek çek, dirsek yukarı değil geriye gitsin. Altta omuz öne uzasın.'},
+ {id:'gs5',n:'Kablo fly (aşağıdan yukarı)',s:3,r:'12–15',rest:60,iso:1,h:'Makaralar en altta. Dirsekler hafif bükük ve sabit, elleri göğüs hizasında birleştir. Üst göğsü sık.'},
+ {id:'gs6',n:'Diz üstü tek kol kablo pulldown',s:3,r:'10–12',rest:75,iso:1,h:'Makara en üstte, tek diz yerde. Dirseği kalçana doğru çek, gövde dönmesin. Üstte lat\'ın tam uzasın.'},
+ {id:'gs7',n:'Rope straight-arm pulldown',s:2,r:'15',rest:60,iso:1,h:'Kollar neredeyse düz, kalçadan hafif öne eğil. İpi uyluklara kadar indir; tricepsle değil lat\'larla çek.'}
 ]},
 {id:'bacak',name:'Bacak & Karın',warm:'5 dk kürek. Bulgarian\'dan önce hafif kiloyla 1–2 ısınma seti.',ex:[
- {id:'b1',n:'Bulgarian split squat',s:4,r:'6–8',rest:150,h:'Arka ayak sehpada, ön ayak ~1 büyük adım önde. Gövde hafif öne = kalça, dik = quad. Arka diz yere yaklaşana kadar in.',q:'bulgarian split squat dumbbell form'},
- {id:'b2',n:'Dumbbell RDL',s:4,r:'6–8',rest:150,h:'Dizler hafif bükük ve sabit. Kalçayı geriye it, dumbbell\'lar bacağa sürtünerek insin. Hamstring gerilince dur, sırt hep nötr.',q:'dumbbell romanian deadlift form'},
- {id:'b3',n:'Topuk yüksek goblet squat',s:3,r:'10–12',rest:90,h:'Topukların altına 2.5–5 kg plaka. Dumbbell göğüste dikey. Dik gövdeyle en derine in; dizler öne gidebilir.',q:'heels elevated goblet squat'},
- {id:'b4',n:'Dumbbell hip thrust',s:3,r:'10–12',rest:90,h:'Kürek kemiğinin alt ucu sehpada, dumbbell kalça kemiğinde (altına havlu). Çene göğüste, üstte 1 sn kalçayı sık, bel çukurlaşmasın.',q:'dumbbell hip thrust bench'},
- {id:'b5',n:'Step-up',s:2,r:'10',rest:75,h:'Tüm ayak tabanı sehpada. Sadece öndeki bacakla it, arka ayakla zıplama. İnişi kontrollü yap.',q:'dumbbell step up form'},
- {id:'b6',n:'Tek bacak calf raise',s:4,r:'10–15',rest:60,iso:1,h:'Plaka ya da basamak kenarında tek ayak. Altta 2 sn tam esnet, üstte 1 sn sık. Sekme yok.',q:'single leg dumbbell calf raise'},
- {id:'b7',n:'Asılı leg raise',s:3,r:'12',rest:60,iso:1,u:['+kg','tkr'],h:'Sallanmadan asıl. Sadece bacakları kaldırma; pelvisi yukarı kıvır. Yavaş indir.',q:'hanging leg raise form'},
- {id:'b8',n:'Kablo crunch',s:3,r:'15',rest:60,iso:1,h:'İp üst makarada, diz çök. Kalça sabit, kaburgaları pelvise doğru kıvır. Kollarla çekme.',q:'cable crunch form'}
+ {id:'b1',n:'Bulgarian split squat',s:4,r:'6–8',rest:150,h:'Arka ayak sehpada, ön ayak ~1 büyük adım önde. Gövde hafif öne = kalça, dik = quad. Arka diz yere yaklaşana kadar in.'},
+ {id:'b2',n:'Dumbbell RDL',s:4,r:'6–8',rest:150,h:'Dizler hafif bükük ve sabit. Kalçayı geriye it, dumbbell\'lar bacağa sürtünerek insin. Hamstring gerilince dur, sırt hep nötr.'},
+ {id:'b3',n:'Topuk yüksek goblet squat',s:3,r:'10–12',rest:90,h:'Topukların altına 2.5–5 kg plaka. Dumbbell göğüste dikey. Dik gövdeyle en derine in; dizler öne gidebilir.'},
+ {id:'b4',n:'Dumbbell hip thrust',s:3,r:'10–12',rest:90,h:'Kürek kemiğinin alt ucu sehpada, dumbbell kalça kemiğinde (altına havlu). Çene göğüste, üstte 1 sn kalçayı sık, bel çukurlaşmasın.'},
+ {id:'b5',n:'Step-up',s:2,r:'10',rest:75,h:'Tüm ayak tabanı sehpada. Sadece öndeki bacakla it, arka ayakla zıplama. İnişi kontrollü yap.'},
+ {id:'b6',n:'Tek bacak calf raise',s:4,r:'10–15',rest:60,iso:1,h:'Plaka ya da basamak kenarında tek ayak. Altta 2 sn tam esnet, üstte 1 sn sık. Sekme yok.'},
+ {id:'b7',n:'Asılı leg raise',s:3,r:'12',rest:60,iso:1,u:['+kg','tkr'],h:'Sallanmadan asıl. Sadece bacakları kaldırma; pelvisi yukarı kıvır. Yavaş indir.'},
+ {id:'b8',n:'Kablo crunch',s:3,r:'15',rest:60,iso:1,h:'İp üst makarada, diz çök. Kalça sabit, kaburgaları pelvise doğru kıvır. Kollarla çekme.'}
 ]},
 {id:'ok',name:'Omuz & Kol',warm:'5 dk SkiErg + 2 hafif face pull seti. Press\'e 2 ısınma seti.',ex:[
- {id:'o1',n:'Oturarak dumbbell press',s:4,r:'5–7',rest:150,note:'Son set rest-pause: tükenince 15 sn nefes, tekrar tüken.',h:'Sehpa ~80°. Dumbbell\'lar kulak hizasına insin, önkollar dik. Üstte kilitlemeden dur, bel sehpadan kalkmasın.',q:'seated dumbbell shoulder press form'},
- {id:'o2',n:'Yaslanarak tek kol lateral',s:4,r:'8–10',rest:90,iso:1,note:'Setin sonunda alt yarıda partial tekrarlar.',h:'Bir elle direğe tutun, gövdeyi yana yatır. Dirsek hafif bükük ve elden önde. Omuz hizasına kadar; trapez çalışmasın.',q:'leaning single arm lateral raise'},
- {id:'o3',n:'Incline rear delt raise',s:3,r:'10–12',rest:75,iso:1,h:'Göğüs ~30° incline sehpada. Kollar hafif bükük, yanlara aç. Kürekleri sıkıştırma; arka omuzla kaldır.',q:'chest supported rear delt raise dumbbell'},
- {id:'o4',n:'Incline dumbbell curl',s:4,r:'6–8',rest:90,iso:1,note:'İniş 3 sn.',h:'Sehpa 45–60°, kollar gövdenin arkasında sarkık. Dirsek sabit, avuç yukarı döner. Altta tam uzat.',q:'incline dumbbell curl form'},
- {id:'o5',n:'Dumbbell skull crusher',s:4,r:'6–8',rest:90,iso:1,h:'Düz sehpada. Dumbbell\'ları alına değil başın arkasına indir. Üst kol hafif geriye eğik ve sabit.',q:'dumbbell skull crusher form'},
- {id:'o6',n:'Bayesian kablo curl',s:3,r:'8–10',rest:75,iso:1,h:'Makara en altta, sırtın makaraya dönük, bir adım öne. Kol gövdenin arkasından başlar; dirsek sabit kalsın.',q:'bayesian cable curl'},
- {id:'o7',n:'Overhead rope extension',s:3,r:'8–10',rest:75,iso:1,h:'Makaraya arkanı dön, hafif öne eğil. Dirsekler kulak yanında sabit; ipi ileri uzat, en uzamış noktada 2 sn esnet.',q:'overhead cable rope tricep extension'},
- {id:'o8',n:'Face pull',s:2,r:'15',rest:60,iso:1,h:'İp göz hizasında. Elleri kulaklara doğru çek, sonda başparmaklar geriye dönsün. 1 sn tut.',q:'face pull rope form'}
+ {id:'o1',n:'Oturarak dumbbell press',s:4,r:'5–7',rest:150,note:'Son set rest-pause: tükenince 15 sn nefes, tekrar tüken.',h:'Sehpa ~80°. Dumbbell\'lar kulak hizasına insin, önkollar dik. Üstte kilitlemeden dur, bel sehpadan kalkmasın.'},
+ {id:'o2',n:'Yaslanarak tek kol lateral',s:4,r:'8–10',rest:90,iso:1,note:'Setin sonunda alt yarıda partial tekrarlar.',h:'Bir elle direğe tutun, gövdeyi yana yatır. Dirsek hafif bükük ve elden önde. Omuz hizasına kadar; trapez çalışmasın.'},
+ {id:'o3',n:'Incline rear delt raise',s:3,r:'10–12',rest:75,iso:1,h:'Göğüs ~30° incline sehpada. Kollar hafif bükük, yanlara aç. Kürekleri sıkıştırma; arka omuzla kaldır.'},
+ {id:'o4',n:'Incline dumbbell curl',s:4,r:'6–8',rest:90,iso:1,note:'İniş 3 sn.',h:'Sehpa 45–60°, kollar gövdenin arkasında sarkık. Dirsek sabit, avuç yukarı döner. Altta tam uzat.'},
+ {id:'o5',n:'Dumbbell skull crusher',s:4,r:'6–8',rest:90,iso:1,h:'Düz sehpada. Dumbbell\'ları alına değil başın arkasına indir. Üst kol hafif geriye eğik ve sabit.'},
+ {id:'o6',n:'Bayesian kablo curl',s:3,r:'8–10',rest:75,iso:1,h:'Makara en altta, sırtın makaraya dönük, bir adım öne. Kol gövdenin arkasından başlar; dirsek sabit kalsın.'},
+ {id:'o7',n:'Overhead rope extension',s:3,r:'8–10',rest:75,iso:1,h:'Makaraya arkanı dön, hafif öne eğil. Dirsekler kulak yanında sabit; ipi ileri uzat, en uzamış noktada 2 sn esnet.'},
+ {id:'o8',n:'Face pull',s:2,r:'15',rest:60,iso:1,h:'İp göz hizasında. Elleri kulaklara doğru çek, sonda başparmaklar geriye dönsün. 1 sn tut.'}
 ]},
 {id:'pump',name:'Tüm vücut pump',opt:1,warm:'5 dk kürek. Hafif, temposu yüksek bir gün.',ex:[
- {id:'p1',n:'Barfiks',s:3,r:'MAX',rest:90,u:['+kg','tkr'],h:'Tam aralık: altta tam asıl, üstte göğüs bara. Tükenmeye 1 tekrar kala dur.',q:'pull up form'},
- {id:'p2',n:'Incline dumbbell press',s:3,r:'10–12',rest:75,h:'Ağır günden daha hafif, akıcı tempo. Altta esnemeyi hisset.',q:'incline dumbbell press form'},
- {id:'p3',n:'Goblet squat',s:3,r:'12–15',rest:75,h:'Dumbbell göğüste, dik gövde, derin in.',q:'goblet squat form'},
- {id:'p4',n:'Kablo lateral (myo-reps)',s:2,r:'15–20+',rest:60,iso:1,note:'Aktivasyon 15–20, sonra 5 nefes / 3–5 tekrarlık mini setler ×4.',h:'Makara en altta, kablo vücudun önünden geçsin. Dirsek önde, omuz hizasına kadar.',q:'single arm cable lateral raise'},
- {id:'p5',n:'Superset: kablo curl + rope pushdown',s:3,r:'12–15',rest:60,iso:1,u:['kg','tkr'],h:'Curl\'ün hemen ardından dinlenmeden pushdown. İkisinde de dirsekler gövdeye yapışık.',q:'cable curl rope pushdown superset'},
- {id:'p6',n:'SkiErg finisher',s:6,r:'20 sn',rest:40,u:['kal','sn'],note:'20 sn sprint / 40 sn dinlenme.',h:'Kollarla değil kalçayla vur: eller aşağı inerken kalçadan menteşelen. Damper 5–7.',q:'concept2 skierg technique'}
+ {id:'p1',n:'Barfiks',s:3,r:'MAX',rest:90,u:['+kg','tkr'],h:'Tam aralık: altta tam asıl, üstte göğüs bara. Tükenmeye 1 tekrar kala dur.'},
+ {id:'p2',n:'Incline dumbbell press',s:3,r:'10–12',rest:75,h:'Ağır günden daha hafif, akıcı tempo. Altta esnemeyi hisset.'},
+ {id:'p3',n:'Goblet squat',s:3,r:'12–15',rest:75,h:'Dumbbell göğüste, dik gövde, derin in.'},
+ {id:'p4',n:'Kablo lateral (myo-reps)',s:2,r:'15–20+',rest:60,iso:1,note:'Aktivasyon 15–20, sonra 5 nefes / 3–5 tekrarlık mini setler ×4.',h:'Makara en altta, kablo vücudun önünden geçsin. Dirsek önde, omuz hizasına kadar.'},
+ {id:'p5',n:'Superset: kablo curl + rope pushdown',s:3,r:'12–15',rest:60,iso:1,u:['kg','tkr'],h:'Curl\'ün hemen ardından dinlenmeden pushdown. İkisinde de dirsekler gövdeye yapışık.'},
+ {id:'p6',n:'SkiErg finisher',s:6,r:'20 sn',rest:40,u:['kal','sn'],note:'20 sn sprint / 40 sn dinlenme.',h:'Kollarla değil kalçayla vur: eller aşağı inerken kalçadan menteşelen. Damper 5–7.'}
 ]}
 ];
 const EX={};DAYS.forEach(d=>d.ex.forEach(e=>EX[e.id]=e));
@@ -74,7 +74,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('
 const THEME='gym.theme',DARK=matchMedia('(prefers-color-scheme: dark)');
 function theme(){try{return localStorage.getItem(THEME)||'auto'}catch(e){return'auto'}}
 function setTheme(t){try{t==='auto'?localStorage.removeItem(THEME):localStorage.setItem(THEME,t)}catch(e){}applyTheme()}
-function applyTheme(){const t=theme(),dark=t==='dark'||(t==='auto'&&DARK.matches);document.documentElement.dataset.theme=dark?'dark':'light';document.querySelector('meta[name="theme-color"]').content=dark?'#000000':'#ffffff'}
+function applyTheme(){const t=theme(),dark=t==='dark'||(t==='auto'&&DARK.matches);document.documentElement.dataset.theme=dark?'dark':'light';document.querySelector('meta[name="theme-color"]').content=dark?'#1c1c1e':'#ffffff'}
 DARK.addEventListener('change',applyTheme);
 applyTheme();
 
@@ -180,7 +180,7 @@ function initWheels(root){root.querySelectorAll('.wheel').forEach(el=>{
 function renderEx(id){ // redraw one exercise, so the other wheels stay where they are
  const old=$('[data-ex="'+id+'"]'),open=!$('#h-'+id).hidden;
  old.outerHTML=exCard(EX[id]);
- const el=$('[data-ex="'+id+'"]');initWheels(el);
+ const el=$('[data-ex="'+id+'"]');initWheels(el);GymMoves.start(el);
  if(open)el.querySelector('[data-hint]').click();
  $('.prog').textContent=progText();
 }
@@ -188,7 +188,7 @@ function render(){
  $('#dt').textContent=new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'});
  document.querySelectorAll('nav button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.tab===TAB));
  $('#view').innerHTML=TAB==='today'?vToday():TAB==='hist'?vHist():vSet();
- initWheels($('#view'));
+ initWheels($('#view'));GymMoves.start($('#view'));
 }
 
 const TICK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -211,14 +211,14 @@ function exCard(e){
  const u=unitsOf(e),plan=setsFor(e),ds=draftSets(e.id),extra=(S.draft&&S.draft.add[e.id])||0;
  const n=Math.max(plan+extra,ds.length),last=lastFor(e.id);
  let act=ACT[e.id];if(act===undefined)for(act=0;act<n&&(ds[act]||{}).k;)act++;
- let h='<section class="ex" data-ex="'+e.id+'"><div class="ex__head"><div><h2>'+esc(e.n)+'</h2><p class="ex__plan"><b>'+plan+' × '+esc(e.r)+'</b>, dinlenme '+mmss(e.rest)+'</p></div><button type="button" class="key ex__help" data-hint="'+e.id+'" aria-expanded="false" aria-controls="h-'+e.id+'" aria-label="Form ipucu: '+esc(e.n)+'">?</button></div>';
+ let h='<section class="ex" data-ex="'+e.id+'"><div class="ex__head"><div><h2>'+esc(e.n)+'</h2><p class="ex__plan"><b>'+plan+' × '+esc(e.r)+'</b>, dinlenme '+mmss(e.rest)+'</p><button type="button" class="ex__tip" data-hint="'+e.id+'" aria-expanded="false" aria-controls="h-'+e.id+'">Form ipucu</button></div>'+GymMoves.svg(e.id)+'</div>';
  if(e.note)h+='<p class="ex__note">'+esc(e.note)+'</p>';
  if(last){
   // Only for weights: the SkiErg logs calories and seconds.
   const tr=u[0].includes('kg')&&topRep(e.r),up=tr&&last.sets.length>=e.s&&last.sets.every(x=>+x.r>=tr);
   h+='<p class="ex__last">Son ('+ago(last.d)+'): '+last.sets.map(setText).join(', ')+(up?'<span class="ex__up">Kiloyu artır</span>':'')+'</p>';
  }
- h+='<div class="hint" id="h-'+e.id+'" hidden>'+esc(e.h)+'<br><a href="https://www.youtube.com/results?search_query='+encodeURIComponent(e.q)+'" target="_blank" rel="noopener noreferrer">YouTube\'da izle</a></div>';
+ h+='<div class="hint" id="h-'+e.id+'" hidden>'+esc(e.h)+'</div>';
  h+='<div class="sets">';
  for(let s=0;s<n;s++){
   const x=suggest(e,s),open=s===act,no=s+1;
@@ -246,7 +246,7 @@ function vHist(){
 }
 
 function vSet(){
- return '<div class="settings"><section><div class="field"><span>Tema</span><div class="switch">'+[['auto','Otomatik'],['light','Beyaz'],['dark','Siyah']].map(t=>'<button type="button" data-theme-set="'+t[0]+'"'+(theme()===t[0]?' aria-current':'')+'>'+t[1]+'</button>').join('')+'</div></div>'+
+ return '<div class="settings"><section><div class="field"><span>Tema</span><div class="switch">'+[['auto','Otomatik'],['light','Açık'],['dark','Koyu']].map(t=>'<button type="button" data-theme-set="'+t[0]+'"'+(theme()===t[0]?' aria-current':'')+'>'+t[1]+'</button>').join('')+'</div></div>'+
   '<label class="field"><span>Kilo kaç kilo arayla artsın</span><select id="s-step">'+[.5,1,2,2.5,5].map(x=>'<option value="'+x+'"'+(S.step===x?' selected':'')+'>'+String(x).replace('.',',')+' kg</option>').join('')+'</select></label></section>'+
   '<section><label class="field"><span>Son yaptığım antrenman (sıradakini belirler)</span><select id="s-last"><option value="">Hiçbiri</option>'+
   DAYS.map(d=>'<option value="'+d.id+'"'+(S.last===d.id?' selected':'')+'>'+esc(d.name)+'</option>').join('')+'</select></label>'+
