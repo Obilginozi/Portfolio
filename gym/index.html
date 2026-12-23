@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Gym | Oğuzhan Alfred Bilgin</title>
+  <meta name="description" content="Antrenman programı ve set kaydı.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#161617" media="(prefers-color-scheme: dark)">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Gym">
+
+  <link rel="icon" type="image/png" href="/gym/assets/images/gym_icon.png">
+  <link rel="apple-touch-icon" href="/gym/assets/images/gym_icon.png">
+  <link rel="manifest" href="/gym/manifest.json">
+
+  <link rel="stylesheet" href="/assets/css/fonts.css">
+  <link rel="stylesheet" href="/assets/css/gym.css?v=1">
+  <script src="/assets/js/gym.js?v=1" defer></script>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <h1>Gym</h1>
+      <p class="top__date" id="dt"></p>
+      <nav class="switch" aria-label="Bölümler">
+        <button type="button" data-tab="today">Bugün</button>
+        <button type="button" data-tab="hist">Geçmiş</button>
+        <button type="button" data-tab="set">Ayarlar</button>
+      </nav>
+    </header>
+    <main id="view"><noscript>Bu sayfa JavaScript ile çalışır.</noscript></main>
+  </div>
+
+  <div id="timer" role="timer" aria-label="Dinlenme sayacı" hidden>
+    <div class="wrap">
+      <div id="tv"><small>Dinlenme</small><span>0:00</span></div>
+      <button type="button" class="key" data-t="-15">−15</button>
+      <button type="button" class="key" data-t="15">+15</button>
+      <button type="button" class="key" data-t="x">Geç</button>
+    </div>
+  </div>
+  <div id="toast" role="status"></div>
+</body>
+</html>

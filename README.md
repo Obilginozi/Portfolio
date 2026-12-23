@@ -1,6 +1,6 @@
 # oguzhanbilgin.com
 
-Personal website of Oğuzhan Alfred Bilgin — a developer portfolio, two artist pages and the Dieter Clock privacy policy.
+Personal website of Oğuzhan Alfred Bilgin — a developer portfolio, two artist pages, a workout log and the Dieter Clock privacy policy.
 
 It is a plain static site: HTML, CSS and a little vanilla JavaScript. There is no framework, no build step and no third-party runtime dependency — fonts and icons are served from this repository. GitHub Pages publishes the `gh-pages` branch as-is to [oguzhanbilgin.com](https://oguzhanbilgin.com).
 
@@ -12,6 +12,7 @@ It is a plain static site: HTML, CSS and a little vanilla JavaScript. There is n
 | `/Developer/` | `Developer/index.html` — portfolio, rendered from `Developer/data/*.json` |
 | `/IvyMontgomery/` | `IvyMontgomery/index.html` — artist page |
 | `/AtletikBezelye/` | `AtletikBezelye/index.html` — artist page |
+| `/gym/` | `gym/index.html` — personal workout log, in Turkish (not indexed, not linked from the other pages) |
 | `/DieterClock/Privacy_Policy/` | `DieterClock/Privacy_Policy/index.html` |
 
 `DieterClock/Privacy_Policy.html` and `404.html` redirect old or mistyped addresses (for example `/developer`) to these pages.
@@ -23,8 +24,8 @@ It is a plain static site: HTML, CSS and a little vanilla JavaScript. There is n
 ```
 ├── index.html, 404.html, favicon.ico, CNAME, robots.txt, sitemap.xml
 ├── assets/                    shared by all pages
-│   ├── css/                   fonts.css, devicon.css, intro.css, music.css, privacy.css
-│   ├── js/                    music.js (scroll scenes of the artist pages), fire.js (burning lyric line)
+│   ├── css/                   fonts.css, devicon.css, intro.css, music.css, privacy.css, gym.css
+│   ├── js/                    music.js (scroll scenes of the artist pages), fire.js (burning lyric line), gym.js (workout program and log)
 │   ├── fonts/                 self-hosted variable fonts + devicon subset (OFL / MIT)
 │   └── images/                landing page images, music icon sprite
 ├── Developer/
@@ -35,6 +36,7 @@ It is a plain static site: HTML, CSS and a little vanilla JavaScript. There is n
 │   │   └── tr.json            Turkish: same shape as en.json
 │   └── assets/                portfolio.css, portfolio.js, icons.js, images
 ├── IvyMontgomery/, AtletikBezelye/   page + manifest + images (styles in assets/css/music.css, scroll scenes in assets/js/music.js)
+├── gym/                       page + manifest + icon (style in assets/css/gym.css, program and logic in assets/js/gym.js)
 ├── DieterClock/               privacy policy
 └── scripts/                   local tools (not used by the site)
 ```
@@ -44,6 +46,7 @@ It is a plain static site: HTML, CSS and a little vanilla JavaScript. There is n
 - **Portfolio text, projects, certificates, experience:** edit `Developer/data/en.json` and `Developer/data/tr.json`. Keep both files in the same shape. Images go in `Developer/assets/images/` (WebP is preferred) and are referenced with absolute paths such as `/Developer/assets/images/example.webp`.
 - **Skills and social links:** `Developer/data/profile.json`. A skill uses one of `icon` (a [devicon](https://devicon.dev) class), `svg` (a monochrome SVG) or `image`.
 - **New devicon class:** run `python3 scripts/build_devicon.py` so the icon font includes it.
+- **Workout program:** the `DAYS` list in `assets/js/gym.js`. The log itself is stored only in the visitor's browser.
 - **Artist pages and privacy policy:** edit the HTML directly.
 
 Light/dark theme and the EN/TR choice on the portfolio are remembered in the browser.

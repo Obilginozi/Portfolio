@@ -1,0 +1,19 @@
+{
+  "name": "Gym",
+  "short_name": "Gym",
+  "description": "Antrenman programı ve set kaydı",
+  "lang": "tr",
+  "start_url": "/gym/",
+  "scope": "/gym/",
+  "display": "standalone",
+  "theme_color": "#ffffff",
+  "background_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/gym/assets/images/gym_icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
