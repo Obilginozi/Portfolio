@@ -7,7 +7,7 @@
 (function () {
   "use strict";
 
-  /* ---------- Poses: name, Sanskrit name, how, easier way ---------- */
+  /* ---------- Poses: Turkish name, Sanskrit name, how, easier way ---------- */
   // side: done once per side. moves: keeps moving during the hold.
   // fix: always the same length. quiet: no ticks at the end.
   var P = {
@@ -41,12 +41,12 @@
     savasana: { n: "Dinlenme", a: "Savasana", fix: 1, quiet: 1, h: "Sırtüstü uzan, gözlerini kapat. Bütün bedenini yere bırak, nefesini serbest bırak.", e: "Belin rahatsızsa dizlerini bük, tabanların yerde." }
   };
 
-  /* ---------- What the voice says, in English: [name, how, sides] ---------- */
+  /* ---------- English: [name on screen and spoken, how (spoken), sides (spoken)] ---------- */
   var EN = {
     nefes: ["Easy seat breathing", "Sit cross-legged and lengthen your spine. Breathe in slowly through your nose, and breathe out a little longer."],
     kedi: ["Cat and cow", "Hands under your shoulders, knees under your hips. Breathe in and arch your back. Breathe out and round it."],
     cocuk: ["Child's pose", "Sink your hips to your heels, reach your arms forward, and rest your forehead on the mat."],
-    kopek: ["Downward facing dog", "Push the mat away and send your hips up and back. Let your neck relax. Bend your knees if you need to."],
+    kopek: ["Downward dog", "Push the mat away and send your hips up and back. Let your neck relax. Bend your knees if you need to."],
     onegil: ["Standing forward fold", "Soften your knees and fold from your hips. Let your head and arms hang."],
     alcak: ["Low lunge", "Back knee down, hands on your front thigh. Let your hips sink forward and down.", "Right foot forward|Left foot forward"],
     yarimspagat: ["Half split", "Straighten your front leg with the heel down. Keep your hips over your back knee and fold forward with a long back.", "Right leg forward|Left leg forward"],
@@ -254,6 +254,7 @@
 
   /* ---------- Views ---------- */
   var ICON = {
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.700v.01"/>',
     next: '<path d="M8.5 4.5L16 12l-7.5 7.5"/>',
     back: '<path d="M15.5 4.5L8 12l7.500 7.500"/>',
     pick: '<path d="M7 9l5-5 5 5M7 15l5 5 5-5"/>',
@@ -278,10 +279,14 @@
       '<div class="line"><span class="badge" style="--badge:#d70015">' + icon("heart") + "</span><div><b>Acı değil, gerginlik</b><p>Hafif çekme normal. Keskin acı, uyuşma ya da baş dönmesi olursa pozdan çık.</p></div></div></div>";
     h += '<h2 class="section">Pozlar</h2><div class="card">' + d.ps.map(function (x) {
       var p = P[x[0]], s = secs(x);
-      return '<details class="log pose" data-c="' + d.c + '"><summary>' + GymMoves.pose(x[0], 1) + "<div><b>" + p.n + '</b><span class="soft">' + (p.side ? "Her taraf " : "") + (s >= 60 ? mmss(s) + " dk" : s + " sn") + "</span></div>" + icon("next") + '</summary><div class="pose__body">' + GymMoves.svg(x[0]) + "<div><p>" + p.h + "</p><p><b>Zorlanırsan:</b> " + p.e + '</p><p class="soft">' + p.a + "</p></div></div></details>";
+      return '<details class="log pose" data-c="' + d.c + '"><summary>' + GymMoves.pose(x[0], 1) + "<div><b>" + EN[x[0]][0] + '</b><span class="soft">' + (p.side ? "Her taraf " : "") + (s >= 60 ? mmss(s) + " dk" : s + " sn") + "</span></div>" + icon("next") + '</summary><div class="pose__body">' + GymMoves.svg(x[0]) + "<div><p>" + p.h + "</p><p><b>Zorlanırsan:</b> " + p.e + "</p></div></div>" + YogaInfo.card(x[0]) + otherNames(p) + "</details>";
+    }).join("") + "</div>";
+    h += '<h2 class="section">Bilgi kartları</h2><div class="card">' + YogaInfo.learn.map(function (x) {
+      return '<details class="log learn"><summary><div><b>' + x[0] + "</b></div>" + icon("next") + "</summary><p>" + x[1] + "</p></details>";
     }).join("") + "</div>";
     return h;
   }
+  function otherNames(p) { return '<p class="info__names">Türkçesi: ' + p.n + "<br>Sanskritçesi: " + p.a + "</p>"; }
   function levelText() {
     if (S.level !== "auto") return "Süreyi Ayarlar'dan seçtin.";
     var i = LEVELS.indexOf(level());
@@ -289,7 +294,7 @@
   }
 
   function vPlay() {
-    return '<div class="mat play" id="play" data-c="' + R.day.c + '"><div class="weeks" style="grid-template-columns:repeat(' + R.n + ',1fr)" aria-hidden="true">' + "<span></span>".repeat(R.n) + '</div><div class="card play__pose"><div id="p-fig"></div><p id="p-how"></p></div>' +
+    return '<div class="mat play" id="play" data-c="' + R.day.c + '"><div class="weeks" style="grid-template-columns:repeat(' + R.n + ',1fr)" aria-hidden="true">' + "<span></span>".repeat(R.n) + '</div><div class="card play__pose"><button type="button" class="play__info" data-play="info" aria-label="Poz hakkında bilgi">' + icon("info") + '</button><div id="p-fig"></div><p id="p-how"></p></div>' +
       '<div class="mat__panel" id="p-panel" role="timer"><div class="mat__fill"></div><p id="t-label"></p><p class="mat__time" id="t-time"></p><div class="mat__bar"><i></i></div></div>' +
       '<p class="play__next" id="p-next"></p><div class="mat__keys" id="keys"></div></div>';
   }
@@ -300,15 +305,24 @@
   function show(p) {
     var s = p.s, next = R.plan[p.i * 2 + 2], fig = $("#p-fig");
     $("#dt").textContent = R.day.name + ", " + (p.i + 1) + " / " + R.n;
-    $("h1").textContent = s.p.n;
+    $("h1").textContent = EN[s.id][0];
     $("#p-panel").dataset.k = p.k === "hold" ? "work" : "ready";
     // On the way in the figure shows the movement, in the hold it holds too
     fig.innerHTML = p.k === "ready" || s.p.moves ? GymMoves.svg(s.id) : GymMoves.pose(s.id, 1);
     fig.className = s.second ? "is-mirror" : "";
     if (p.k === "ready" || s.p.moves) GymMoves.start(fig);
     $("#p-how").textContent = s.p.h;
-    $("#p-next").textContent = next ? "Sırada: " + (next.s.second ? "aynı poz, " + next.s.side.toLocaleLowerCase("tr") : next.s.p.n) : "Son poz";
+    $("#p-next").textContent = next ? "Sırada: " + (next.s.second ? "aynı poz, " + next.s.side.toLocaleLowerCase("tr") : EN[next.s.id][0]) : "Son poz";
     document.querySelectorAll(".weeks span").forEach(function (x, i) { x.className = i < p.i ? "is-past" : i === p.i ? "is-now" : ""; });
+  }
+
+  // The card of the running pose, on a sheet. The session waits while it is open.
+  function openInfo() {
+    var s = phase(now()).s, wait = R.held === null, sheet = $("#sheet");
+    if (wait) hold();
+    sheet.innerHTML = '<div class="sheet__head"><h2>' + EN[s.id][0] + '</h2><button type="button" class="sheet__close">Kapat</button></div><p class="sheet__easy"><b>Zorlanırsan:</b> ' + s.p.e + "</p>" + YogaInfo.card(s.id) + otherNames(s.p);
+    sheet.onclose = function () { if (wait && R && R.held !== null) hold(); };
+    sheet.showModal(); sheet.scrollTop = 0;
   }
 
   function vHist() {
@@ -357,6 +371,9 @@
   /* ---------- Events ---------- */
   $("nav").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; TAB = b.dataset.tab; render(); scrollTo(0, 0); });
 
+  // Close with the button or by tapping outside the sheet
+  $("#sheet").addEventListener("click", function (e) { if (e.target === this || e.target.closest(".sheet__close")) this.close(); });
+
   $("#view").addEventListener("change", function (e) {
     var t = e.target;
     if (t.id === "s-level") S.level = t.value;
@@ -383,6 +400,7 @@
     else if (b.dataset.play === "hold") hold();
     else if (b.dataset.play === "back") jump(-1);
     else if (b.dataset.play === "next") jump(1);
+    else if (b.dataset.play === "info") openInfo();
     else if (b.dataset.play === "stop") {
       if (R.held === null) hold();
       if (confirm(R.spent >= KEEP ? "Seans bitirilip kaydedilsin mi?" : "Seans bitirilsin mi? 5 dakikadan kısa olduğu için kaydedilmez.")) finish();

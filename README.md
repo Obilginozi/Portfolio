@@ -26,7 +26,7 @@ It is a plain static site: HTML, CSS and a little vanilla JavaScript. There is n
 ├── index.html, 404.html, favicon.ico, CNAME, robots.txt, sitemap.xml
 ├── assets/                    shared by all pages
 │   ├── css/                   fonts.css, devicon.css, intro.css, music.css, privacy.css, gym.css (also used by /yoga/), yoga.css
-│   ├── js/                    music.js (scroll scenes of the artist pages), fire.js (burning lyric line), gym.js (workout program, log and mat timer), gym-moves.js (exercise animations), yoga.js (yoga programme and guided timer), yoga-moves.js (yoga poses)
+│   ├── js/                    music.js (scroll scenes of the artist pages), fire.js (burning lyric line), gym.js (workout program, log and mat timer), gym-moves.js (exercise animations), yoga.js (yoga programme and guided timer), yoga-moves.js (yoga poses), yoga-info.js (muscle map and info cards)
 │   ├── fonts/                 self-hosted variable fonts + devicon subset (OFL / MIT)
 │   └── images/                landing page images, music icon sprite
 ├── Developer/
@@ -48,7 +48,7 @@ It is a plain static site: HTML, CSS and a little vanilla JavaScript. There is n
 - **Portfolio text, projects, certificates, experience:** edit `Developer/data/en.json` and `Developer/data/tr.json`. Keep both files in the same shape. Images go in `Developer/assets/images/` (WebP is preferred) and are referenced with absolute paths such as `/Developer/assets/images/example.webp`.
 - **Skills and social links:** `Developer/data/profile.json`. A skill uses one of `icon` (a [devicon](https://devicon.dev) class), `svg` (a monochrome SVG) or `image`.
 - **New devicon class:** run `python3 scripts/build_devicon.py` so the icon font includes it.
-- **Yoga programme:** the poses `P` and the `DAYS` list in `assets/js/yoga.js`, drawings in `assets/js/yoga-moves.js` (drawn by `gym-moves.js`, so a change there affects both pages).
+- **Yoga programme:** the poses `P` and the `DAYS` list in `assets/js/yoga.js`, info cards in `assets/js/yoga-info.js`, drawings in `assets/js/yoga-moves.js` (drawn by `gym-moves.js`, so a change there affects both pages).
 - **Workout program:** the `DAYS` list in `assets/js/gym.js`. Each exercise's animation is a set of poses in `assets/js/gym-moves.js`. Calories are estimated in the same file (`LOAD`, `runKcal`); a link hands them to the owner's own iOS shortcut named "Gym", which writes them to Apple Health. The log itself is stored only in the visitor's browser.
 - **Artist pages and privacy policy:** edit the HTML directly.
 

@@ -33,6 +33,148 @@
   gap: 8px;
 }
 
+/* ---------- Info card: body map, muscles, what for, mistake ---------- */
+
+.info {
+  display: grid;
+  gap: 12px;
+  margin: 0 16px;
+  padding: 14px;
+  border-radius: 16px;
+  font-size: 15px;
+  background: var(--fill);
+}
+
+.info__top {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+}
+
+.info__top > div {
+  display: grid;
+  gap: 10px;
+}
+
+.info b {
+  display: block;
+  font-weight: 600;
+}
+
+.info__s b::before,
+.info__w b::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--teal);
+}
+
+.info__w b::before {
+  background: var(--orange);
+}
+
+.info__names {
+  padding: 10px 16px 16px 30px;
+  font-size: 13px;
+  letter-spacing: 0;
+  color: var(--soft);
+}
+
+.bodymap {
+  width: 100%;
+}
+
+.bm-base {
+  fill: var(--gear);
+  stroke: var(--gear);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bm-base .bm-arm {
+  fill: none;
+  stroke-width: 7.5;
+}
+
+.bm-base .bm-leg {
+  fill: none;
+  stroke-width: 10.5;
+}
+
+.bm-s {
+  fill: var(--teal);
+}
+
+.bm-w {
+  fill: var(--orange);
+}
+
+.bodymap text {
+  font: 600 10px var(--sans);
+  text-anchor: middle;
+  fill: var(--soft);
+}
+
+.learn summary {
+  min-height: 52px;
+}
+
+.learn + .learn::before {
+  left: 16px;
+}
+
+.learn p {
+  padding: 0 16px 16px;
+  font-size: 15px;
+  color: var(--soft);
+}
+
+/* The same card during a session, on a sheet from the bottom */
+#sheet {
+  width: 100%;
+  max-width: 620px;
+  max-height: 88vh;
+  margin: auto auto 0;
+  padding: 0 0 env(safe-area-inset-bottom);
+  border: 0;
+  border-radius: 28px 28px 0 0;
+  color: var(--ink);
+  background: var(--card);
+}
+
+#sheet::backdrop {
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.sheet__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px 6px;
+}
+
+.sheet__head h2 {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.sheet__close {
+  min-height: 44px;
+  padding: 0 4px;
+  font-weight: 600;
+  color: var(--blue-text);
+}
+
+.sheet__easy {
+  padding: 0 16px 14px;
+  font-size: 15px;
+}
+
 /* ---------- Running session ---------- */
 
 .is-playing {
@@ -40,11 +182,24 @@
 }
 
 .play__pose {
+  position: relative;
   display: grid;
   justify-items: center;
   margin-bottom: 12px;
   padding: 0 20px 14px;
   text-align: center;
+}
+
+.play__info {
+  position: absolute;
+  z-index: 1;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  color: var(--blue-text);
 }
 
 .play__pose .move {
