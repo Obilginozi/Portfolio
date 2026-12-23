@@ -41,6 +41,38 @@
     savasana: { n: "Dinlenme", a: "Savasana", fix: 1, quiet: 1, h: "Sırtüstü uzan, gözlerini kapat. Bütün bedenini yere bırak, nefesini serbest bırak.", e: "Belin rahatsızsa dizlerini bük, tabanların yerde." }
   };
 
+  /* ---------- What the voice says, in English: [name, how, sides] ---------- */
+  var EN = {
+    nefes: ["Easy seat breathing", "Sit cross-legged and lengthen your spine. Breathe in slowly through your nose, and breathe out a little longer."],
+    kedi: ["Cat and cow", "Hands under your shoulders, knees under your hips. Breathe in and arch your back. Breathe out and round it."],
+    cocuk: ["Child's pose", "Sink your hips to your heels, reach your arms forward, and rest your forehead on the mat."],
+    kopek: ["Downward facing dog", "Push the mat away and send your hips up and back. Let your neck relax. Bend your knees if you need to."],
+    onegil: ["Standing forward fold", "Soften your knees and fold from your hips. Let your head and arms hang."],
+    alcak: ["Low lunge", "Back knee down, hands on your front thigh. Let your hips sink forward and down.", "Right foot forward|Left foot forward"],
+    yarimspagat: ["Half split", "Straighten your front leg with the heel down. Keep your hips over your back knee and fold forward with a long back.", "Right leg forward|Left leg forward"],
+    kobra: ["Cobra", "Lie on your belly, hands beside your chest. Use your back to lift your chest, and keep your shoulders down."],
+    sfenks: ["Sphinx", "Lie on your belly, elbows under your shoulders. Press your forearms down and open your chest forward."],
+    basdiz: ["Head to knee pose", "One leg long, the other foot against your inner thigh. Fold from your hips over the long leg.", "Right leg long|Left leg long"],
+    oturone: ["Seated forward fold", "Legs long, back long. Fold from your hips, and rest your hands wherever they reach."],
+    burgu: ["Lying twist", "Lie on your back, arms out to the sides. Drop your knees to one side and keep both shoulders down.", "Knees to the right|Knees to the left"],
+    yavru: ["Puppy pose", "Keep your hips over your knees. Walk your hands forward and melt your chest toward the mat."],
+    savasci: ["Warrior two", "Step your feet wide and bend one knee over the ankle. Arms out to the sides, eyes forward.", "Right knee bent|Left knee bent"],
+    kelebek: ["Butterfly", "Bring the soles of your feet together and let your knees fall open. Keep your back long."],
+    genis: ["Wide leg seated fold", "Open your legs as far as is comfortable and walk your hands forward. Keep your knees pointing up."],
+    dortsekil: ["Lying figure four", "Lie on your back and rest one ankle on the other knee. Pull the lower thigh toward you.", "Right ankle on top|Left ankle on top"],
+    kopru: ["Bridge", "Lie on your back, feet hip width apart. Press your feet down and lift your hips."],
+    bebek: ["Happy baby", "Lie on your back and hold the outside of your feet. Bring your knees toward your armpits."],
+    yanesneme: ["Seated side bend", "One hand on the floor, the other arm reaching over your head. Keep both hips down.", "Lean to the right|Lean to the left"],
+    iplik: ["Thread the needle", "On all fours, slide one arm under your chest. Rest your shoulder and cheek on the mat.", "Right arm under|Left arm under"],
+    dag: ["Mountain pose", "Stand tall. Breathe in and reach your arms up. Breathe out and lower them."],
+    agac: ["Tree pose", "Place one foot on the inside of the other leg, but not on the knee. Look at one steady point.", "Stand on your left foot|Stand on your right foot"],
+    ucgen: ["Triangle", "Legs wide and long. Reach to the side, lower hand on your shin, top arm to the ceiling.", "Reach to the right|Reach to the left"],
+    otburgu: ["Seated twist", "Breathe in and grow taller. Breathe out and turn from your belly. Don't force it with your hands.", "Turn to the right|Turn to the left"],
+    dizgogus: ["Knee to chest", "Lie on your back and pull one knee to your chest. Keep the other leg long.", "Right knee|Left knee"],
+    duvar: ["Legs up the wall", "Bring your hips close to the wall and rest your legs on it. Let your arms relax."],
+    savasana: ["Final rest", "Lie on your back and close your eyes. Let your whole body sink into the floor, and let your breath flow freely."]
+  };
+
   /* ---------- Programme: [pose, seconds (per side)] ---------- */
   // c is the colour set of gym.css, face the drawing on the tile (pose, crop).
   var DAYS = [
@@ -106,7 +138,7 @@
     var out = [];
     d.ps.forEach(function (x) {
       var p = P[x[0]];
-      (p.side ? p.side.split("|") : [""]).forEach(function (side, i) { out.push({ id: x[0], p: p, side: side, second: i === 1, len: secs(x) }); });
+      (p.side ? p.side.split("|") : [""]).forEach(function (side, i) { out.push({ id: x[0], p: p, side: side, en: (EN[x[0]][2] || "").split("|")[i], second: i === 1, len: secs(x) }); });
     });
     return out;
   }
@@ -132,7 +164,7 @@
   function hush() { try { speechSynthesis.cancel(); } catch (e) {} }
   function say(text) {
     if (!S.voice || !("speechSynthesis" in window)) return;
-    try { hush(); var u = new SpeechSynthesisUtterance(text); u.lang = "tr-TR"; u.rate = 0.92; speechSynthesis.speak(u); } catch (e) {}
+    try { hush(); var u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = 0.92; speechSynthesis.speak(u); } catch (e) {}
   }
   function wake() {
     if (!("wakeLock" in navigator) || WL || !R) return;
@@ -197,8 +229,8 @@
       R.shown = key;
       show(p);
       if (R.held === null) {
-        if (p.k === "ready") say((p.i === R.n - 1 ? "Son poz. " : "") + (p.s.second ? "Taraf değiştir. " : p.s.p.n + ". ") + p.s.side);
-        else if (!p.s.second) { var r = R; setTimeout(function () { if (R === r && R.shown === key && R.held === null) say(p.s.p.h); }, 1200); }
+        if (p.k === "ready") say((p.i === R.n - 1 ? "Last pose. " : "") + (p.s.second ? "Switch sides. " : EN[p.s.id][0] + ". ") + p.s.en);
+        else if (!p.s.second) { var r = R; setTimeout(function () { if (R === r && R.shown === key && R.held === null) say(EN[p.s.id][1]); }, 1200); }
       }
     }
     $("#t-time").textContent = mmss(Math.ceil(p.at + p.len - t));
@@ -214,7 +246,7 @@
       S.hist.push({ d: today(), day: r.day.id, min: Math.max(1, Math.round(r.spent / 60)) });
       CUR = null; save();
       var longer = level()[0] !== before;
-      say("Bitti. Eline sağlık.");
+      say("All done. Well done.");
       toast(longer ? "Kaydedildi. Artık pozlar biraz daha uzun" : "Kaydedildi, eline sağlık");
     } else toast("5 dakikadan kısa olduğu için kaydedilmedi");
     render(); scrollTo(0, 0);
@@ -296,7 +328,7 @@
     return '<div class="settings"><div class="card"><div class="line"><span>Tema</span><div class="switch">' + [["auto", "Otomatik"], ["light", "Açık"], ["dark", "Koyu"]].map(function (t) { return '<button type="button" data-theme-set="' + t[0] + '"' + (theme() === t[0] ? " aria-current" : "") + ">" + t[1] + "</button>"; }).join("") + "</div></div></div>" +
       '<div class="card">' + pickLine("Tutma süresi", 'id="s-level"', [["auto", "Otomatik"]].concat(LEVELS), S.level) + pickLine("Pozlar arası", 'id="s-gap"', [5, 10, 15, 20].map(function (x) { return [x, x + " sn"]; }), S.gap) + "</div>" +
       '<p class="foot">Otomatikte pozlar kısa başlar, her ' + STEP_UP + " seansta bir uzar.</p>" +
-      '<div class="card">' + toggle("s-voice", "Pozları sesli söyle", S.voice) + toggle("s-sound", "Zil ve geri sayım", S.sound) + "</div>" +
+      '<div class="card">' + toggle("s-voice", "Sesli anlatım (İngilizce)", S.voice) + toggle("s-sound", "Zil ve geri sayım", S.sound) + "</div>" +
       '<p class="foot">Zil her pozun başında, geri sayım son 3 saniyede çalar. iPhone sessizdeyken zil duyulmayabilir.</p>' +
       '<div class="card">' + btn("s-exp", "Yedek indir", "blue") + btn("s-imp", "Yedek yükle", "blue") + '<input type="file" id="s-file" accept="application/json,.json" hidden></div>' +
       '<p class="foot">Kayıtlar sadece bu tarayıcıda durur. Telefon değiştirirsen ya da tarayıcı verisini silersen gider.</p>' +
