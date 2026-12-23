@@ -6,8 +6,7 @@
   <title>Gym | Oğuzhan Alfred Bilgin</title>
   <meta name="description" content="Antrenman programı ve set kaydı.">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#161617" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Gym">
@@ -17,8 +16,16 @@
   <link rel="manifest" href="/gym/manifest.json">
 
   <link rel="stylesheet" href="/assets/css/fonts.css">
-  <link rel="stylesheet" href="/assets/css/gym.css?v=1">
-  <script src="/assets/js/gym.js?v=1" defer></script>
+  <link rel="stylesheet" href="/assets/css/gym.css?v=2">
+  <!-- Apply the theme before first paint to avoid a flash -->
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("gym.theme"); } catch (e) {}
+      document.documentElement.dataset.theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    })();
+  </script>
+  <script src="/assets/js/gym.js?v=2" defer></script>
 </head>
 <body>
   <div class="wrap">

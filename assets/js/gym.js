@@ -64,10 +64,19 @@ const BLOCK={
 const KEY='gym.v1';
 const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
-function fresh(){return{v:1,last:null,lastDate:null,inc4:true,block:today(),hist:[],draft:null,cur:null}}
+function fresh(){return{v:1,last:null,lastDate:null,inc4:true,block:today(),step:2.5,hist:[],draft:null,cur:null}}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)return Object.assign(fresh(),s)}catch(e){}return fresh()}
 let S=load();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Kaydedilemedi')}}
+
+/* ---------- Theme ---------- */
+// Kept apart from the log, so a backup or a reset does not change it. index.html applies it before first paint.
+const THEME='gym.theme',DARK=matchMedia('(prefers-color-scheme: dark)');
+function theme(){try{return localStorage.getItem(THEME)||'auto'}catch(e){return'auto'}}
+function setTheme(t){try{t==='auto'?localStorage.removeItem(THEME):localStorage.setItem(THEME,t)}catch(e){}applyTheme()}
+function applyTheme(){const t=theme(),dark=t==='dark'||(t==='auto'&&DARK.matches);document.documentElement.dataset.theme=dark?'dark':'light';document.querySelector('meta[name="theme-color"]').content=dark?'#000000':'#ffffff'}
+DARK.addEventListener('change',applyTheme);
+applyTheme();
 
 /* ---------- Helpers ---------- */
 const $=s=>document.querySelector(s);
@@ -110,10 +119,76 @@ function doneCount(){if(!S.draft)return 0;let n=0;Object.values(S.draft.sets).fo
 
 /* ---------- Views ---------- */
 let TAB='today';
+
+/* ---------- Wheels: weight and reps are scrolled sideways, not typed ---------- */
+const ITEM=58; // width of one value in px, same as --item in gym.css
+const ACT={}; // exercise id -> set opened by hand; otherwise the first unfinished set
+const unitsOf=e=>e.u||['kg','tkr'];
+// What a set starts from: today's entry, else last time's, following a weight changed today.
+function suggest(e,i){
+ const x=draftSets(e.id)[i]||{},last=lastFor(e.id),at=j=>last&&(last.sets[j]||last.sets[last.sets.length-1])||{};
+ let prev=null,j=i-1;for(;j>=0;j--){const y=draftSets(e.id)[j];if(y&&y.k){prev=y;break}}
+ const u=unitsOf(e)[0],w0=u==='+kg'?'0':u==='kal'?'5':'10',r0=(String(e.r).match(/\d+/)||['8'])[0];
+ const w=prev&&prev.w!==at(j).w?prev.w:at(i).w||(prev&&prev.w);
+ return{w:x.w||w||w0,r:x.r||at(i).r||(prev&&prev.r)||r0,k:x.k?1:0};
+}
+function wheelValues(unit,cur){
+ const kg=unit.includes('kg'),step=kg?S.step:1,min=kg||unit==='kal'?0:1,max=Math.max(kg?100:unit==='tkr'?30:60,Math.ceil(cur)+10);
+ const a=[];for(let v=min;v<=max;v+=step)a.push(v);
+ if(!a.includes(cur)){a.push(cur);a.sort((x,y)=>x-y)}
+ return a;
+}
+function wheelHTML(unit,f,v,n){return'<div class="wheel" data-f="'+f+'" data-unit="'+unit+'" data-v="'+esc(v)+'"><div class="wheel__track" tabindex="0" role="slider" aria-label="'+n+'. set, '+unit+'"></div><span class="wheel__unit" aria-hidden="true">'+unit+'</span></div>'}
+function fillWheel(el,v){
+ const t=el.firstElementChild,cur=Number(v)||0,vals=wheelValues(el.dataset.unit,cur);
+ el.vals=vals;el.dataset.v=String(cur);
+ t.innerHTML=vals.map(x=>'<span>'+x+'</span>').join('');
+ el.idx=-1;markWheel(el,vals.indexOf(cur));t.scrollLeft=el.idx*ITEM;
+}
+function markWheel(el,i){
+ const t=el.firstElementChild;
+ if(el.idx>=0&&t.children[el.idx])t.children[el.idx].className='';
+ el.idx=i;t.children[i].className='on';el.dataset.v=String(el.vals[i]);
+ t.setAttribute('aria-valuenow',el.vals[i]);t.setAttribute('aria-valuemin',el.vals[0]);t.setAttribute('aria-valuemax',el.vals[el.vals.length-1]);
+}
+function readWheel(el){ // take the value under the key; true if it changed
+ const i=Math.min(el.vals.length-1,Math.max(0,Math.round(el.firstElementChild.scrollLeft/ITEM)));
+ if(i===el.idx)return false;markWheel(el,i);return true;
+}
+function keepWheel(el){ // write what the wheel shows into today's draft
+ const ex=el.closest('.ex').dataset.ex,i=+el.closest('.set').dataset.i;
+ put(ex,i,{[el.dataset.f]:el.dataset.v});
+}
+function put(ex,i,o){const d=ensureDraft(),arr=d.sets[ex]||(d.sets[ex]=[]);arr[i]=Object.assign(arr[i]||{w:'',r:'',k:0},o);save()}
+function goWheel(el,i){el.firstElementChild.scrollTo({left:Math.min(el.vals.length-1,Math.max(0,i))*ITEM,behavior:'smooth'})}
+function typeWheel(el){ // tapping the middle value types an exact number
+ if(el.querySelector('input'))return;
+ const inp=document.createElement('input');inp.className='wheel__input';inp.inputMode=el.dataset.f==='w'?'decimal':'numeric';inp.value=el.dataset.v;inp.setAttribute('aria-label',el.dataset.unit);
+ let open=true;const done=()=>{if(!open)return;open=false;const v=parseFloat(inp.value.replace(',','.'));inp.remove();if(v>=0&&v<1000){fillWheel(el,Math.round(v*100)/100);keepWheel(el)}};
+ inp.addEventListener('blur',done);inp.addEventListener('keydown',e=>{if(e.key==='Enter')done()});
+ el.appendChild(inp);inp.focus();inp.select();
+}
+function initWheels(root){root.querySelectorAll('.wheel').forEach(el=>{
+ const t=el.firstElementChild;let id;
+ fillWheel(el,el.dataset.v);
+ t.addEventListener('scroll',()=>{
+  if(!readWheel(el))return;clearTimeout(id);id=setTimeout(()=>{if(el.isConnected)keepWheel(el)},120);
+ },{passive:true});
+ t.addEventListener('keydown',e=>{const k={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[e.key];if(k){e.preventDefault();goWheel(el,el.idx+k)}else if(e.key==='Enter')typeWheel(el)});
+ t.addEventListener('click',e=>{const i=[...t.children].indexOf(e.target.closest('span'));if(i<0)return;if(i===el.idx)typeWheel(el);else goWheel(el,i)});
+})}
+function renderEx(id){ // redraw one exercise, so the other wheels stay where they are
+ const old=$('[data-ex="'+id+'"]'),open=!$('#h-'+id).hidden;
+ old.outerHTML=exCard(EX[id]);
+ const el=$('[data-ex="'+id+'"]');initWheels(el);
+ if(open)el.querySelector('[data-hint]').click();
+ $('.prog').textContent=progText();
+}
 function render(){
  $('#dt').textContent=new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'});
  document.querySelectorAll('nav button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.tab===TAB));
  $('#view').innerHTML=TAB==='today'?vToday():TAB==='hist'?vHist():vSet();
+ initWheels($('#view'));
 }
 
 const TICK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -133,8 +208,9 @@ function vToday(){
 }
 
 function exCard(e){
- const u=e.u||['kg','tkr'],plan=setsFor(e),ds=draftSets(e.id),extra=(S.draft&&S.draft.add[e.id])||0;
+ const u=unitsOf(e),plan=setsFor(e),ds=draftSets(e.id),extra=(S.draft&&S.draft.add[e.id])||0;
  const n=Math.max(plan+extra,ds.length),last=lastFor(e.id);
+ let act=ACT[e.id];if(act===undefined)for(act=0;act<n&&(ds[act]||{}).k;)act++;
  let h='<section class="ex" data-ex="'+e.id+'"><div class="ex__head"><div><h2>'+esc(e.n)+'</h2><p class="ex__plan"><b>'+plan+' × '+esc(e.r)+'</b>, dinlenme '+mmss(e.rest)+'</p></div><button type="button" class="key ex__help" data-hint="'+e.id+'" aria-expanded="false" aria-controls="h-'+e.id+'" aria-label="Form ipucu: '+esc(e.n)+'">?</button></div>';
  if(e.note)h+='<p class="ex__note">'+esc(e.note)+'</p>';
  if(last){
@@ -145,11 +221,11 @@ function exCard(e){
  h+='<div class="hint" id="h-'+e.id+'" hidden>'+esc(e.h)+'<br><a href="https://www.youtube.com/results?search_query='+encodeURIComponent(e.q)+'" target="_blank" rel="noopener noreferrer">YouTube\'da izle</a></div>';
  h+='<div class="sets">';
  for(let s=0;s<n;s++){
-  const x=ds[s]||{},p=last?(last.sets[s]||last.sets[last.sets.length-1]):null;
-  h+='<div class="set'+(x.k?' done':'')+'" data-i="'+s+'"><span class="set__n">'+(s+1)+'</span>'+
-   '<label><input inputmode="decimal" autocomplete="off" data-f="w" value="'+esc(x.w||'')+'" placeholder="'+esc(p?p.w:'')+'" aria-label="'+(s+1)+'. set, '+u[0]+'"><span>'+u[0]+'</span></label>'+
-   '<label><input inputmode="numeric" autocomplete="off" data-f="r" value="'+esc(x.r||'')+'" placeholder="'+esc(p?p.r:'')+'" aria-label="'+(s+1)+'. set, '+u[1]+'"><span>'+u[1]+'</span></label>'+
-   '<button type="button" class="key chk" aria-label="'+(s+1)+'. set tamam" aria-pressed="'+!!x.k+'">'+TICK+'</button></div>';
+  const x=suggest(e,s),open=s===act,no=s+1;
+  h+='<div class="set'+(x.k?' done':'')+(open?' open':'')+'" data-i="'+s+'"><span class="set__n">'+no+'</span>'+
+   (open?'<div class="set__wheels">'+wheelHTML(u[0],'w',x.w,no)+wheelHTML(u[1],'r',x.r,no)+'</div>'
+        :'<button type="button" class="set__text" data-open="'+s+'" aria-label="'+no+'. seti değiştir"><b>'+esc(x.w)+'</b> '+u[0]+' × <b>'+esc(x.r)+'</b> '+u[1]+'</button>')+
+   '<button type="button" class="key chk" aria-label="'+no+'. set tamam" aria-pressed="'+!!x.k+'">'+TICK+'</button></div>';
  }
  h+='</div><button type="button" class="add" data-add="'+e.id+'">Set ekle</button></section>';
  return h;
@@ -170,7 +246,9 @@ function vHist(){
 }
 
 function vSet(){
- return '<div class="settings"><section><label class="field"><span>Son yaptığım antrenman (sıradakini belirler)</span><select id="s-last"><option value="">Hiçbiri</option>'+
+ return '<div class="settings"><section><div class="field"><span>Tema</span><div class="switch">'+[['auto','Otomatik'],['light','Beyaz'],['dark','Siyah']].map(t=>'<button type="button" data-theme-set="'+t[0]+'"'+(theme()===t[0]?' aria-current':'')+'>'+t[1]+'</button>').join('')+'</div></div>'+
+  '<label class="field"><span>Kilo kaç kilo arayla artsın</span><select id="s-step">'+[.5,1,2,2.5,5].map(x=>'<option value="'+x+'"'+(S.step===x?' selected':'')+'>'+String(x).replace('.',',')+' kg</option>').join('')+'</select></label></section>'+
+  '<section><label class="field"><span>Son yaptığım antrenman (sıradakini belirler)</span><select id="s-last"><option value="">Hiçbiri</option>'+
   DAYS.map(d=>'<option value="'+d.id+'"'+(S.last===d.id?' selected':'')+'>'+esc(d.name)+'</option>').join('')+'</select></label>'+
   '<label class="field field--toggle"><span>4. günü (tüm vücut pump) sıraya kat</span><input type="checkbox" id="s-inc4"'+(S.inc4?' checked':'')+'></label>'+
   '<label class="field"><span>6 haftalık bloğun başlangıcı (şu an hafta '+week()+')</span><input type="date" id="s-block" value="'+esc(S.block)+'"></label>'+
@@ -183,16 +261,10 @@ function vSet(){
 /* ---------- Events ---------- */
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;TAB=b.dataset.tab;render();scrollTo(0,0)});
 
-$('#view').addEventListener('input',e=>{
- const inp=e.target;if(!inp.dataset.f)return;
- const ex=inp.closest('.ex').dataset.ex,i=+inp.closest('.set').dataset.i;
- const d=ensureDraft(),arr=d.sets[ex]||(d.sets[ex]=[]);
- arr[i]=arr[i]||{w:'',r:'',k:0};arr[i][inp.dataset.f]=inp.value.trim().replace(',','.');save();
-});
-
 $('#view').addEventListener('change',e=>{
  const t=e.target;
  if(t.id==='s-last'){S.last=t.value||null;S.lastDate=t.value?today():null;S.cur=null;save();toast('Sıradaki: '+day(nextDay()).name)}
+ else if(t.id==='s-step'){S.step=+t.value;save()}
  else if(t.id==='s-inc4'){S.inc4=t.checked;save()}
  else if(t.id==='s-block'&&t.value){S.block=t.value;save();render()}
  else if(t.id==='s-file'&&t.files[0]){const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(o.v!==1||!Array.isArray(o.hist))throw 0;S=Object.assign(fresh(),o);save();render();toast('Yedek yüklendi')}catch(x){toast('Geçersiz dosya')}};r.readAsText(t.files[0])}
@@ -204,22 +276,24 @@ $('#view').addEventListener('click',e=>{
   if(S.draft&&S.draft.day!==b.dataset.day){if(doneCount()&&!confirm('Bugünkü kayıtlar silinip gün değiştirilsin mi?'))return;S.draft=null}
   S.cur=b.dataset.day;save();render();return}
  if(b.dataset.hint){const h=$('#h-'+b.dataset.hint);h.hidden=!h.hidden;b.setAttribute('aria-expanded',!h.hidden);return}
- if(b.dataset.add){const d=ensureDraft();d.add[b.dataset.add]=(d.add[b.dataset.add]||0)+1;save();render();return}
+ if(b.dataset.open){const ex=b.closest('.ex').dataset.ex;ACT[ex]=+b.dataset.open;renderEx(ex);return}
+ if(b.dataset.themeSet){setTheme(b.dataset.themeSet);render();return}
+ if(b.dataset.add){const d=ensureDraft();d.add[b.dataset.add]=(d.add[b.dataset.add]||0)+1;save();renderEx(b.dataset.add);return}
  if(b.classList.contains('chk')){
-  const row=b.closest('.set'),ex=b.closest('.ex').dataset.ex,i=+row.dataset.i,d=ensureDraft(),arr=d.sets[ex]||(d.sets[ex]=[]);
-  const [wi,ri]=row.querySelectorAll('input');
-  arr[i]=arr[i]||{w:'',r:'',k:0};
-  if(!arr[i].k){if(!wi.value&&wi.placeholder)wi.value=wi.placeholder;if(!ri.value&&ri.placeholder)ri.value=ri.placeholder;arr[i].w=wi.value.trim().replace(',','.');arr[i].r=ri.value.trim()}
-  arr[i].k=arr[i].k?0:1;row.classList.toggle('done',!!arr[i].k);b.setAttribute('aria-pressed',!!arr[i].k);save();
-  if(arr[i].k){try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}startTimer(EX[ex].rest)}
-  $('.prog').textContent=progText();
+  const row=b.closest('.set'),ex=b.closest('.ex').dataset.ex,i=+row.dataset.i,v=suggest(EX[ex],i),was=v.k,open=row.classList.contains('open');
+  row.querySelectorAll('.wheel').forEach(w=>{readWheel(w);v[w.dataset.f]=w.dataset.v});
+  // An open finished set is only being corrected: the key closes it. Otherwise it ticks or unticks.
+  v.k=was&&!open?0:1;put(ex,i,v);
+  if(v.k)delete ACT[ex];else ACT[ex]=i;
+  renderEx(ex);
+  if(v.k&&!was){try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}startTimer(EX[ex].rest)}
   return}
  if(b.id==='fin'){
   if(!doneCount())return toast('Önce en az bir seti işaretle');
   const d=S.draft,sets={};
   Object.keys(d.sets).forEach(id=>{const a=d.sets[id].filter(x=>x&&x.k).map(x=>({w:x.w,r:x.r}));if(a.length)sets[id]=a});
   S.hist.push({d:today(),day:d.day,dur:Math.round((Date.now()-d.start)/6e4),sets});
-  S.last=d.day;S.lastDate=today();S.draft=null;S.cur=null;save();stopTimer();
+  S.last=d.day;S.lastDate=today();S.draft=null;S.cur=null;save();stopTimer();Object.keys(ACT).forEach(k=>delete ACT[k]);
   try{WL&&WL.release()}catch(x){}
   render();scrollTo(0,0);toast('Kaydedildi. Sıradaki: '+day(nextDay()).name);return}
  if(b.dataset.del){if(confirm('Bu kayıt silinsin mi?')){S.hist.splice(+b.dataset.del,1);save();render()}return}
