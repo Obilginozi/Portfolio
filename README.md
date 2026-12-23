@@ -12,7 +12,7 @@ It is a plain static site: HTML, CSS and a little vanilla JavaScript. There is n
 | `/Developer/` | `Developer/index.html` — portfolio, rendered from `Developer/data/*.json` |
 | `/IvyMontgomery/` | `IvyMontgomery/index.html` — artist page |
 | `/AtletikBezelye/` | `AtletikBezelye/index.html` — artist page |
-| `/gym/` | `gym/index.html` — personal workout log, in Turkish (not indexed, not linked from the other pages) |
+| `/gym/` | `gym/index.html` — personal workout log in Turkish, designed like an iOS app (not indexed, not linked from the other pages) |
 | `/DieterClock/Privacy_Policy/` | `DieterClock/Privacy_Policy/index.html` |
 
 `DieterClock/Privacy_Policy.html` and `404.html` redirect old or mistyped addresses (for example `/developer`) to these pages.

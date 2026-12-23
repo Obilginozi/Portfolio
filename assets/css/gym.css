@@ -1,45 +1,76 @@
 /*
- * Gym page (/gym/) — workout program and set log.
- * Built from the landing page's keyboard: whatever you press is an outlined
- * key, and the workout ends on the space bar. Light or dark theme, set as
+ * Gym page (/gym/) — workout program and set log, built like an iOS app:
+ * grouped grey background, borderless cards, inset list rows, a floating tab
+ * bar. Colour has a job: blue is something you tap, green is done, and every
+ * workout day has its own colour (data-c). Light or dark theme, set as
  * data-theme on <html> (Ayarlar, or the system's choice).
  */
 
 :root {
-  /* Apple system colours */
-  --bg: #fff;
-  --ink: #1d1d1f;
-  --line: #1d1d1f;
-  --soft: #6e6e73;
-  --rule: #d1d1d6;
+  /* iOS system colours. *-text are Apple's higher-contrast versions. */
+  --bg: #f2f2f7;
+  --card: #fff;
   --fill: #f2f2f7;
-  --raised: #fff;
-  --link: #0066cc;
-  --blue: #007aff;
-  --red: #d70015;
+  --press: #e5e5ea;
+  --ink: #000;
+  --soft: #6c6c70;
+  --rule: rgba(60, 60, 67, 0.2);
   --gear: #c7c7cc;
-  --glass: linear-gradient(135deg, #fff 0%, #eef3fa 50%, #fff 100%);
-  --bar: rgba(255, 255, 255, 0.86);
+  --empty: #c7c7cc;
+  --blue: #007aff;
+  --blue-text: #0066d6;
+  --green: #34c759;
+  --green-text: #1f7a35;
+  --orange: #ff9500;
+  --orange-text: #b84300;
+  --purple: #af52de;
+  --purple-text: #8944ab;
+  --pink: #ff2d55;
+  --pink-text: #d30f45;
+  --red-text: #d70015;
+  --glass: rgba(255, 255, 255, 0.8);
+  --glass-edge: rgba(255, 255, 255, 0.9);
+  --thumb: #fff;
+  --track: rgba(118, 118, 128, 0.14);
   --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif;
+  --round: ui-rounded, "SF Pro Rounded", var(--sans);
   color-scheme: light;
 }
 
+/* Apple's raised dark greys: softer than the pure black base */
 [data-theme="dark"] {
   --bg: #1c1c1e;
-  --ink: #f5f5f7;
-  --line: #636366;
+  --card: #2c2c2e;
+  --fill: #3a3a3c;
+  --press: #48484a;
+  --ink: #fff;
   --soft: #aeaeb2;
-  --rule: #3a3a3c;
-  --fill: #2c2c2e;
-  --raised: #636366;
-  --link: #409cff;
-  --blue: #0a84ff;
-  --red: #ff6961;
+  --rule: rgba(120, 120, 128, 0.36);
   --gear: #636366;
-  --glass: linear-gradient(135deg, #2c2c2e 0%, #2b3442 50%, #2c2c2e 100%);
-  --bar: rgba(44, 44, 46, 0.86);
+  --empty: #636366;
+  --blue: #0a84ff;
+  --blue-text: #409cff;
+  --green: #30d158;
+  --green-text: #30db5b;
+  --orange: #ff9f0a;
+  --orange-text: #ffb340;
+  --purple: #bf5af2;
+  --purple-text: #da8fff;
+  --pink: #ff375f;
+  --pink-text: #ff7a93;
+  --red-text: #ff6961;
+  --glass: rgba(58, 58, 60, 0.82);
+  --glass-edge: rgba(255, 255, 255, 0.14);
+  --thumb: #636366;
+  --track: rgba(118, 118, 128, 0.24);
   color-scheme: dark;
 }
+
+/* The colour of a workout day; --deep carries white text in both themes */
+[data-c="gs"] { --tint: var(--blue); --tint-text: var(--blue-text); --deep: #0066d6; }
+[data-c="bacak"] { --tint: var(--orange); --tint-text: var(--orange-text); --deep: #c93400; }
+[data-c="ok"] { --tint: var(--purple); --tint-text: var(--purple-text); --deep: #8944ab; }
+[data-c="pump"] { --tint: var(--pink); --tint-text: var(--pink-text); --deep: #d30f45; }
 
 *,
 *::before,
@@ -55,12 +86,14 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   touch-action: manipulation;
+  background: var(--bg);
 }
 
 body {
   margin: 0;
-  padding: env(safe-area-inset-top) 0 calc(120px + env(safe-area-inset-bottom));
-  font: 16px/1.45 var(--sans);
+  padding: env(safe-area-inset-top) 0 calc(190px + env(safe-area-inset-bottom));
+  font: 17px/1.35 var(--sans);
+  letter-spacing: -0.015em;
   color: var(--ink);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
@@ -69,6 +102,7 @@ body {
 
 h1,
 h2,
+h3,
 p {
   margin: 0;
 }
@@ -77,20 +111,24 @@ button,
 input,
 select {
   font: inherit;
+  letter-spacing: inherit;
   color: inherit;
 }
 
 button {
+  padding: 0;
+  border: 0;
+  background: none;
   cursor: pointer;
 }
 
 :focus-visible {
-  outline: 2px solid var(--blue);
+  outline: 3px solid var(--blue);
   outline-offset: 2px;
 }
 
 .wrap {
-  max-width: 1080px;
+  max-width: 1000px;
   margin: 0 auto;
   padding: 0 max(16px, env(safe-area-inset-left));
 }
@@ -99,179 +137,373 @@ button {
   color: var(--soft);
 }
 
-.row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 16px;
+.icon {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-/* ---------- Header ---------- */
+/* ---------- Large title ---------- */
 
 .top {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: baseline;
-  gap: 16px;
-  padding: 20px 0 24px;
+  padding: 18px 4px 14px;
+}
+
+.top__date {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--soft);
 }
 
 .top h1 {
   font-size: 34px;
   font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
+  line-height: 1.2;
+  letter-spacing: -0.022em;
 }
 
-.top__date {
-  font-size: 15px;
+/* ---------- Cards, list rows, section titles ---------- */
+
+.card {
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--card);
+}
+
+.section {
+  margin: 28px 4px 10px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.foot {
+  margin: 8px 16px 0;
+  font-size: 13px;
+  letter-spacing: 0;
   color: var(--soft);
 }
 
-/* Same pill switch as EN/TR on the portfolio */
-.switch {
-  grid-column: 1 / -1;
+.line {
+  position: relative;
   display: flex;
-  padding: 4px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 16px;
+  text-align: left;
+}
+
+/* Hairline between rows, inset like in an iOS list */
+.line + .line::before,
+.log + .log::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 16px;
+  height: 0.5px;
+  background: var(--rule);
+}
+
+button.line:active {
+  background: var(--press);
+}
+
+.line--blue {
+  color: var(--blue-text);
+}
+
+.line--red {
+  color: var(--red-text);
+}
+
+.line > span:first-child {
+  flex: none;
+  max-width: 62%;
+}
+
+.line select,
+.line input[type="date"] {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  margin: -8px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  text-align: right;
+  text-align-last: right;
+  color: var(--soft);
+  background: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.line input[type="date"]::-webkit-date-and-time-value {
+  text-align: right;
+}
+
+.line option {
+  color: var(--ink);
+  background: var(--card);
+}
+
+.line__pick {
+  flex: none;
+  width: 14px;
+  height: 18px;
+  margin-left: -6px;
+  color: var(--soft);
+}
+
+/* ---------- Segmented control ---------- */
+
+.switch {
+  display: flex;
+  flex: 1;
+  padding: 2px;
   border-radius: 99px;
-  background: var(--fill);
+  background: var(--track);
 }
 
 .switch button {
   flex: 1;
-  min-height: 40px;
-  padding: 0 clamp(8px, 3vw, 18px);
-  border: 0;
+  min-height: 36px;
   border-radius: 99px;
   font-size: 15px;
-  font-weight: 600;
-  color: var(--soft);
-  background: none;
+  font-weight: 500;
 }
 
 .switch button[aria-current] {
-  color: var(--ink);
-  background: var(--raised);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
-}
-
-/* ---------- Keys ---------- */
-
-.key {
-  min-height: 44px;
-  padding: 8px 14px;
-  border: 1.5px solid var(--line);
-  border-radius: 9px;
-  font-size: 15px;
   font-weight: 600;
-  line-height: 1.2;
-  background: var(--bg);
-  transition: transform 0.12s ease;
+  background: var(--thumb);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
 }
 
-.key:active,
-.space:active {
-  transform: scale(0.96);
+/* ---------- Buttons ---------- */
+
+.main-btn {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  min-height: 54px;
+  margin: 28px auto 0;
+  border-radius: 99px;
+  font-weight: 600;
+  color: #fff;
+  background: #0071e3;
 }
 
-.key--red {
-  color: var(--red);
-  border-color: var(--red);
+.main-btn:active,
+.day:active,
+.chk:active,
+.round:active {
+  opacity: 0.7;
 }
 
-/* Day picker: one row of the keyboard */
+/* ---------- Day tiles, like the smart lists in Reminders ---------- */
+
 .days {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
+  gap: 12px;
 }
 
 .day {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 10px;
-  min-height: 76px;
-  padding: 10px 12px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 22px;
   text-align: left;
+  background: var(--card);
 }
 
-.day small {
+.day__icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--tint);
+}
+
+.day__n {
+  font: 700 24px/1 var(--round);
+  text-align: right;
+}
+
+.day__n small {
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--soft);
 }
 
-.day--next small {
+.day__name {
+  grid-column: 1 / -1;
+  font-size: 16px;
   font-weight: 600;
-  color: var(--link);
+  line-height: 1.25;
+}
+
+.day__name small {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--soft);
+}
+
+.day--next .day__name small {
+  font-weight: 600;
+  color: var(--tint-text);
 }
 
 .day[aria-pressed="true"] {
-  color: var(--bg);
-  background: var(--ink);
+  color: #fff;
+  background: var(--deep);
 }
 
 .day[aria-pressed="true"] small {
-  color: inherit;
-  opacity: 0.75;
+  color: rgba(255, 255, 255, 0.88);
 }
 
-/* ---------- Today ---------- */
+.day[aria-pressed="true"] .day__icon {
+  background: rgba(255, 255, 255, 0.24);
+}
 
-.last-day {
-  margin-bottom: 12px;
+.glyph {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.glyph .mv-head {
+  stroke-width: 15;
+}
+
+.glyph .mv-floor,
+.glyph .mv-gap {
+  display: none;
+}
+
+.glyph .mv-still {
+  stroke-width: 4;
+  opacity: 0.6;
+}
+
+.glyph .mv-cable {
+  stroke-width: 3;
+}
+
+/* ---------- Summary: today's ring, the week, the warm-up ---------- */
+
+.sum {
+  margin-top: 12px;
+}
+
+.sum .line {
+  gap: 14px;
+  padding: 12px 16px;
+}
+
+.sum .line > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.sum .line + .line::before {
+  left: 88px;
+}
+
+.sum p {
   font-size: 15px;
-}
-
-.block {
-  display: grid;
-  gap: 10px;
-  margin: 24px 0 0;
-  font-size: 15px;
-}
-
-.block b {
-  font-weight: 600;
-}
-
-/* Six weeks, six small keys */
-.weeks {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 5px;
-  max-width: 420px;
-}
-
-.weeks span {
-  padding: 3px 0;
-  border: 1.5px solid var(--rule);
-  border-radius: 6px;
-  font-size: 13px;
-  font-weight: 600;
-  text-align: center;
   color: var(--soft);
 }
 
-.weeks .is-past {
-  background: var(--rule);
+.sum b {
+  display: block;
+  font-weight: 600;
 }
 
-.weeks .is-now {
-  color: #fff;
-  border-color: var(--blue);
-  background: var(--blue);
+.sum .sum__n {
+  font: 700 28px/1.15 var(--round);
+  letter-spacing: -0.02em;
 }
+
+.sum .sum__n small {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--soft);
+}
+
+.ring {
+  flex: none;
+  width: 58px;
+  height: 58px;
+  fill: none;
+  stroke: var(--tint);
+  stroke-width: 11;
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+}
+
+.ring circle:first-child {
+  opacity: 0.22;
+}
+
+.ring circle:last-child {
+  transition: stroke-dasharray 0.5s ease;
+}
+
+.ring.is-full {
+  stroke: var(--green);
+}
+
+.badge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin: 0 12px;
+  border-radius: 9px;
+  color: #fff;
+  background: var(--badge);
+}
+
+.badge .icon {
+  width: 21px;
+  height: 21px;
+}
+
+.badge b {
+  font: 700 18px/1 var(--round);
+}
+
+/* ---------- Exercises ---------- */
 
 .exercises {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  margin-top: 28px;
+  gap: 14px;
 }
 
 .ex {
-  padding: 22px 0 26px;
-  border-top: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  padding: 16px 0 0;
 }
 
 .ex__head {
@@ -279,41 +511,46 @@ button {
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
+  padding: 0 14px 0 16px;
 }
 
-.ex h2 {
+.ex h3 {
   font-size: 20px;
-  font-weight: 600;
-  line-height: 1.25;
+  font-weight: 700;
+  line-height: 1.2;
   letter-spacing: -0.02em;
 }
 
 .ex__plan {
-  margin-top: 3px;
+  margin-top: 4px;
   font-size: 15px;
   color: var(--soft);
 }
 
 .ex__plan b {
   font-weight: 600;
-  color: var(--ink);
+  color: var(--tint-text);
 }
 
 .ex__tip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
   min-height: 40px;
-  padding: 0;
-  border: 0;
   font-size: 15px;
-  font-weight: 600;
-  color: var(--link);
-  background: none;
+  color: var(--blue-text);
 }
 
-/* Exercise drawing: the body in ink, what you lift in blue */
+.ex__tip .icon {
+  width: 18px;
+  height: 18px;
+}
+
+/* Exercise drawing: the body in ink, what you lift in the colour of the day */
 .move {
   flex: none;
-  width: 104px;
-  height: 104px;
+  width: 96px;
+  height: 96px;
   margin: -6px 0 0;
   fill: none;
   stroke: var(--ink);
@@ -322,47 +559,48 @@ button {
   stroke-linejoin: round;
 }
 
-.mv-floor {
+.move .mv-floor {
   stroke: var(--rule);
   stroke-width: 2;
 }
 
-.mv-still {
+.move .mv-still {
   stroke: var(--gear);
   stroke-width: 4;
 }
 
-.mv-far {
+.move .mv-far {
   stroke: var(--soft);
 }
 
-.mv-gap {
-  stroke: var(--bg);
+.move .mv-gap {
+  stroke: var(--card);
   stroke-width: 9;
 }
 
-.mv-head {
+.move .mv-head {
   stroke-width: 14;
 }
 
-.mv-cable {
-  stroke: var(--blue);
+.move .mv-cable {
+  stroke: var(--tint);
   stroke-width: 1.5;
 }
 
-.mv-weight {
-  stroke: var(--blue);
+.move .mv-weight {
+  stroke: var(--tint);
   stroke-width: 7;
 }
 
-.mv-plate {
-  stroke: var(--blue);
+.move .mv-plate {
+  stroke: var(--tint);
   stroke-width: 12;
 }
 
 .ex__note,
 .ex__last {
-  margin-top: 8px;
+  margin-top: 4px;
+  padding: 0 16px;
   font-size: 15px;
 }
 
@@ -374,92 +612,153 @@ button {
 .ex__up {
   display: block;
   font-weight: 600;
-  color: var(--link);
+  color: var(--green-text);
 }
 
 .hint {
-  margin-top: 12px;
-  padding: 14px 16px;
-  border-radius: 12px;
+  margin: 8px 16px 0;
+  padding: 12px 14px;
+  border-radius: 14px;
   font-size: 15px;
   background: var(--fill);
 }
 
 .sets {
-  display: grid;
-  gap: 6px;
-  margin-top: 14px;
+  margin-top: 10px;
 }
 
 .set {
+  position: relative;
   display: grid;
-  grid-template-columns: 20px minmax(0, 1fr) 60px;
+  grid-template-columns: 16px minmax(0, 1fr) 56px;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  padding: 0 10px 0 16px;
+}
+
+.set::before,
+.add::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 42px;
+  height: 0.5px;
+  background: var(--rule);
+}
+
+.set:first-child::before {
+  left: 0;
 }
 
 .set__n {
-  font-size: 15px;
-  font-weight: 600;
+  font: 600 15px/1 var(--round);
   color: var(--soft);
 }
 
 /* A closed set: one line, tap to open its wheels */
 .set__text {
-  min-height: 48px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 9px;
-  font-size: 15px;
+  min-height: 50px;
   font-variant-numeric: tabular-nums;
   text-align: left;
   color: var(--soft);
-  background: none;
 }
 
 .set__text b {
-  font-size: 17px;
   font-weight: 600;
-}
-
-.set.done .set__text {
-  background: var(--fill);
 }
 
 .set.done .set__text b {
   color: var(--ink);
 }
 
+/* The round check of Reminders: an empty ring, green when the set is done */
+.chk {
+  display: grid;
+  place-items: center;
+  min-height: 50px;
+}
+
+.chk i {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--empty);
+  border-radius: 50%;
+  color: transparent;
+}
+
+.chk svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.set.done .chk i {
+  border-color: var(--green);
+  color: #fff;
+  background: var(--green);
+}
+
+[data-theme="dark"] .set.done .chk i {
+  color: #000;
+}
+
 /* The open set: two wheels scrolled sideways, so scrolling the page cannot
-   change a value. The value under the key in the middle counts. */
+   change a value. The value on the grey pill in the middle counts. */
+.set.open {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.set.open .chk {
+  align-self: stretch;
+  border-radius: 16px;
+  background: #0071e3;
+}
+
+.set.open .chk i {
+  border: 0;
+  color: #fff;
+  background: none;
+}
+
+.set.open .chk svg {
+  width: 26px;
+  height: 26px;
+}
+
 .set__wheels {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 6px;
+  gap: 4px;
   min-width: 0;
 }
 
 .wheel {
   --item: 58px;
   position: relative;
-  height: 62px;
-  border-radius: 9px;
-  background: var(--fill);
+  height: 58px;
 }
 
-.wheel::after {
+.wheel::before {
   content: "";
   position: absolute;
   top: 0;
   bottom: 0;
   left: calc(50% - var(--item) / 2 - 4px);
   width: calc(var(--item) + 8px);
-  border: 1.5px solid var(--line);
-  border-radius: 9px;
-  pointer-events: none;
+  border-radius: 14px;
+  background: var(--fill);
 }
 
 .wheel__track {
+  position: relative;
   display: flex;
   height: 100%;
   padding: 0 calc(50% - var(--item) / 2);
@@ -467,9 +766,9 @@ button {
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
-  border-radius: 9px;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+  border-radius: 14px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 26%, #000 74%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 26%, #000 74%, transparent);
 }
 
 .wheel__track::-webkit-scrollbar {
@@ -478,10 +777,8 @@ button {
 
 .wheel__track span {
   flex: 0 0 var(--item);
-  padding-top: 12px;
-  font-size: 17px;
-  font-weight: 500;
-  line-height: 26px;
+  padding-top: 9px;
+  font: 500 18px/26px var(--round);
   font-variant-numeric: tabular-nums;
   text-align: center;
   color: var(--soft);
@@ -492,9 +789,8 @@ button {
 }
 
 .wheel__track .on {
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 700;
-  letter-spacing: -0.02em;
   color: var(--ink);
 }
 
@@ -503,8 +799,10 @@ button {
   right: 0;
   bottom: 6px;
   left: 0;
-  font-size: 13px;
-  line-height: 16px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 14px;
+  letter-spacing: 0;
   text-align: center;
   color: var(--soft);
   pointer-events: none;
@@ -519,121 +817,61 @@ button {
   height: 100%;
   padding: 0;
   border: 2px solid var(--blue);
-  border-radius: 9px;
+  border-radius: 14px;
   outline: none;
-  font-size: 22px;
-  font-weight: 700;
+  font: 700 24px/1 var(--round);
   text-align: center;
-  background: var(--bg);
-}
-
-.set.open {
-  padding: 4px 0;
-}
-
-.set.open .chk {
-  align-self: stretch;
-}
-
-.field select,
-.field input[type="date"] {
-  width: 100%;
-  min-height: 48px;
-  padding: 0 12px;
-  border: 1.5px solid var(--rule);
-  border-radius: 9px;
-  font-size: 17px;
-  background: var(--bg);
-}
-
-.chk {
-  display: grid;
-  place-items: center;
-  min-height: 48px;
-  padding: 0;
-}
-
-.chk svg {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.set.done .chk {
-  color: #fff;
-  border-color: var(--blue);
-  background: var(--blue);
+  background: var(--card);
 }
 
 .add {
-  min-height: 44px;
-  margin-top: 4px;
-  padding: 0 0 0 42px;
-  border: 0;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--link);
-  background: none;
-}
-
-/* The space bar of the landing page */
-.space {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
+  position: relative;
   width: 100%;
-  max-width: 620px;
-  min-height: 84px;
-  margin: 8px auto 0;
-  border: 1.5px solid var(--line);
-  border-radius: 12px;
-  background: var(--glass);
-  transition: transform 0.12s ease;
+  min-height: 48px;
+  margin-top: auto;
+  padding-left: 42px;
+  text-align: left;
+  color: var(--blue-text);
 }
 
-.space span {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--soft);
-}
-
-.space b {
-  font-size: 19px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  color: var(--link);
-}
-
-.space b::after {
-  content: " ›";
+.add:active {
+  background: var(--press);
 }
 
 /* ---------- Mat timer: read from the floor, so the colour tells the phase ---------- */
 
 .mat {
-  display: grid;
-  gap: 14px;
   max-width: 620px;
   margin: 0 auto;
 }
 
-.weeks--mat {
-  max-width: none;
+.weeks {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.weeks span {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--track);
+}
+
+.weeks .is-past {
+  background: var(--green);
+}
+
+.weeks .is-now {
+  background: var(--blue);
 }
 
 .mat__panel {
   position: relative;
-  padding: 28px 16px 36px;
+  padding: 28px 12px 34px;
   overflow: hidden;
-  border-radius: 16px;
+  border-radius: 32px;
   text-align: center;
-  background: var(--fill);
+  background: var(--card);
 }
 
 /* A round fills up in green: a dot in the middle that reaches the corners
@@ -661,9 +899,7 @@ button {
 }
 
 .mat__panel .mat__time {
-  font-size: clamp(120px, 40vw, 240px);
-  font-weight: 700;
-  line-height: 1.05;
+  font: 700 clamp(120px, 38vw, 230px)/1.08 var(--round);
   letter-spacing: -0.05em;
   font-variant-numeric: tabular-nums;
 }
@@ -678,33 +914,49 @@ button {
   right: 0;
   bottom: 0;
   left: 0;
-  height: 10px;
+  height: 8px;
 }
 
 .mat__bar i {
   display: block;
   height: 100%;
-  background: currentColor;
-  opacity: 0.55;
+  background: var(--orange);
   transform: scaleX(var(--done, 0));
   transform-origin: 0 50%;
 }
 
-.mat .space {
-  margin-top: 0;
-  max-width: none;
+/* The two round buttons of the Clock app */
+.mat__keys {
+  display: flex;
+  justify-content: space-between;
+  margin: 18px 8px 26px;
 }
 
-.mat__stop {
-  justify-self: center;
-  min-width: 140px;
+.round {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--track);
 }
 
-.mat__set {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 10px;
+.round:disabled {
+  color: var(--soft);
+  opacity: 0.6;
+  cursor: default;
+}
+
+.round--go {
+  font-weight: 600;
+  color: var(--green-text);
+  background: color-mix(in srgb, var(--green) 22%, transparent);
+}
+
+.round--hold {
+  font-weight: 600;
+  color: var(--orange-text);
+  background: color-mix(in srgb, var(--orange) 22%, transparent);
 }
 
 /* ---------- History ---------- */
@@ -712,37 +964,54 @@ button {
 .stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-  margin: 0 0 24px;
+  gap: 12px;
+  margin: 0;
 }
 
 .stats div {
   display: flex;
   flex-direction: column-reverse;
-  padding: 12px;
-  border: 1.5px solid var(--line);
-  border-radius: 9px;
+  justify-content: flex-end;
+  padding: 14px;
+  border-radius: 22px;
+  background: var(--card);
 }
 
 .stats dt {
   font-size: 13px;
+  letter-spacing: 0;
   color: var(--soft);
 }
 
-.stats dd {
-  margin: 0;
-  font-size: 28px;
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.03em;
+.stats dt b {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
 }
 
+.stats dd {
+  margin: 0 0 2px;
+  font: 700 34px/1.15 var(--round);
+}
+
+.stats div:nth-child(1) dd { color: var(--pink-text); }
+.stats div:nth-child(2) dd { color: var(--green-text); }
+.stats div:nth-child(3) dd { color: var(--blue-text); }
+
 .log {
-  border-top: 1px solid var(--rule);
+  position: relative;
+}
+
+.log + .log::before {
+  left: 66px;
 }
 
 .log summary {
-  padding: 14px 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 16px;
   cursor: pointer;
   list-style: none;
 }
@@ -751,133 +1020,208 @@ button {
   display: none;
 }
 
+.log summary > div {
+  flex: 1;
+  min-width: 0;
+}
+
 .log b {
   font-weight: 600;
 }
 
 .log .soft {
+  display: block;
   font-size: 15px;
+}
+
+.log summary .icon {
+  width: 16px;
+  height: 16px;
+  color: var(--empty);
+  transition: transform 0.2s ease;
+}
+
+.log[open] summary .icon {
+  transform: rotate(90deg);
 }
 
 .log__body {
   display: grid;
   gap: 10px;
-  padding: 0 0 20px;
+  padding: 2px 16px 8px 66px;
   font-size: 15px;
 }
 
-.log__body p span {
-  display: block;
+.log__body .soft {
   font-variant-numeric: tabular-nums;
 }
 
-.log__body .key {
+.log__body button {
   justify-self: start;
-  margin-top: 6px;
+  min-height: 44px;
+  color: var(--red-text);
 }
 
 .empty {
-  padding: 48px 0;
+  padding: 56px 24px;
   text-align: center;
   color: var(--soft);
+}
+
+.empty b {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ink);
 }
 
 /* ---------- Settings ---------- */
 
 .settings {
   max-width: 620px;
+  margin: 0 auto;
 }
 
-.settings section {
-  padding: 22px 0;
-  border-top: 1px solid var(--rule);
+.settings .card + .card,
+.settings .foot + .card {
+  margin-top: 24px;
 }
 
-.settings section:first-child {
-  padding-top: 0;
-  border-top: 0;
-}
-
-.settings section > p {
-  margin-bottom: 14px;
-  font-size: 15px;
-}
-
-.field {
-  display: block;
-  margin-bottom: 18px;
-}
-
-.field > span {
-  display: block;
-  margin-bottom: 6px;
-  font-size: 15px;
-}
-
-.field--toggle {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.field--toggle > span {
-  margin: 0;
-}
-
-.field--toggle input {
+/* iOS switch */
+.toggle {
+  position: relative;
   flex: none;
-  width: 26px;
-  height: 26px;
-  accent-color: var(--blue);
+  width: 64px;
+  height: 28px;
+  margin: 0 0 0 auto;
+  border-radius: 99px;
+  background: var(--empty);
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: background 0.2s ease;
 }
 
-.keys {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+.toggle::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 38px;
+  height: 24px;
+  border-radius: 99px;
+  background: #fff;
+  transition: transform 0.2s ease;
 }
 
-/* ---------- Rest timer, toast ---------- */
+.toggle:checked {
+  background: var(--green);
+}
 
-#timer {
+.toggle:checked::before {
+  transform: translateX(22px);
+}
+
+/* ---------- Floating glass: tab bar, rest timer, toast ---------- */
+
+.tabs,
+#timer,
+#toast {
+  border: 0.5px solid var(--glass-edge);
+  background: var(--glass);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.16);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+}
+
+.dock {
   position: fixed;
   z-index: 9;
   right: 0;
-  bottom: 0;
+  bottom: calc(max(14px, env(safe-area-inset-bottom)));
   left: 0;
-  padding: 12px 0 calc(12px + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--rule);
-  background: var(--bar);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
-  backdrop-filter: blur(16px) saturate(180%);
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  pointer-events: none;
 }
 
-#timer .wrap {
+.dock > * {
+  width: 100%;
+  max-width: 420px;
+  pointer-events: auto;
+}
+
+.tabs {
+  display: flex;
+  padding: 4px;
+  border-radius: 99px;
+}
+
+.tabs button {
+  display: grid;
+  flex: 1;
+  justify-items: center;
+  gap: 1px;
+  padding: 7px 0 6px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+  letter-spacing: 0;
+}
+
+.tabs button[aria-current] {
+  color: var(--blue-text);
+  background: var(--track);
+}
+
+#timer {
   display: flex;
   align-items: center;
   gap: 6px;
+  padding: 8px 8px 8px 22px;
+  border-radius: 99px;
 }
 
 #tv {
   flex: 1;
-  font-size: 34px;
-  font-weight: 700;
-  line-height: 1.05;
-  letter-spacing: -0.02em;
+  font: 700 28px/1 var(--round);
   font-variant-numeric: tabular-nums;
+  color: var(--orange-text);
 }
 
 #tv small {
   display: block;
-  font-size: 13px;
-  font-weight: 500;
+  margin-bottom: 1px;
+  font: 600 12px/1.2 var(--sans);
   letter-spacing: 0;
   color: var(--soft);
 }
 
 #timer.go #tv {
-  color: var(--link);
+  color: var(--green-text);
+}
+
+#timer button {
+  min-width: 48px;
+  height: 48px;
+  border-radius: 99px;
+  font-size: 15px;
+  font-weight: 600;
+  background: var(--track);
+}
+
+#timer button:active {
+  opacity: 0.6;
+}
+
+#timer [data-t="x"] {
+  padding: 0 16px;
+  color: #fff;
+  background: #0071e3;
 }
 
 #toast {
@@ -887,16 +1231,14 @@ button {
   left: 50%;
   width: max-content;
   max-width: calc(100vw - 32px);
-  padding: 12px 18px;
-  border-radius: 12px;
+  padding: 13px 22px;
+  border-radius: 99px;
   font-size: 15px;
   font-weight: 600;
   text-align: center;
-  color: var(--bg);
-  background: var(--ink);
   visibility: hidden;
-  transform: translate(-50%, -150%);
-  transition: transform 0.25s ease, visibility 0.25s;
+  transform: translate(-50%, -180%);
+  transition: transform 0.3s ease, visibility 0.3s;
 }
 
 #toast.on {
@@ -908,16 +1250,7 @@ button {
 
 @media (min-width: 760px) {
   .top {
-    grid-template-columns: auto 1fr auto;
-    padding: 40px 0 36px;
-  }
-
-  .top h1 {
-    font-size: 44px;
-  }
-
-  .switch {
-    grid-column: auto;
+    padding: 36px 4px 18px;
   }
 
   .days {
@@ -926,8 +1259,8 @@ button {
 
   .exercises {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 56px;
   }
+
 }
 
 @media (prefers-reduced-motion: reduce) {

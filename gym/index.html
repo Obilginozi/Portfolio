@@ -6,7 +6,7 @@
   <title>Gym | Oğuzhan Alfred Bilgin</title>
   <meta name="description" content="Antrenman programı ve set kaydı.">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#f2f2f7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Gym">
@@ -16,7 +16,7 @@
   <link rel="manifest" href="/gym/manifest.json">
 
   <link rel="stylesheet" href="/assets/css/fonts.css">
-  <link rel="stylesheet" href="/assets/css/gym.css?v=4">
+  <link rel="stylesheet" href="/assets/css/gym.css?v=5">
   <!-- Apply the theme before first paint to avoid a flash -->
   <script>
     (function () {
@@ -26,30 +26,30 @@
     })();
   </script>
   <script src="/assets/js/gym-moves.js?v=1" defer></script>
-  <script src="/assets/js/gym.js?v=4" defer></script>
+  <script src="/assets/js/gym.js?v=5" defer></script>
 </head>
 <body>
   <div class="wrap">
     <header class="top">
-      <h1>Gym</h1>
       <p class="top__date" id="dt"></p>
-      <nav class="switch" aria-label="Bölümler">
-        <button type="button" data-tab="today">Bugün</button>
-        <button type="button" data-tab="mat">Mat</button>
-        <button type="button" data-tab="hist">Geçmiş</button>
-        <button type="button" data-tab="set">Ayarlar</button>
-      </nav>
+      <h1>Gym</h1>
     </header>
     <main id="view"><noscript>Bu sayfa JavaScript ile çalışır.</noscript></main>
   </div>
 
-  <div id="timer" role="timer" aria-label="Dinlenme sayacı" hidden>
-    <div class="wrap">
+  <div class="dock">
+    <div id="timer" role="timer" aria-label="Dinlenme sayacı" hidden>
       <div id="tv"><small>Dinlenme</small><span>0:00</span></div>
-      <button type="button" class="key" data-t="-15">−15</button>
-      <button type="button" class="key" data-t="15">+15</button>
-      <button type="button" class="key" data-t="x">Geç</button>
+      <button type="button" data-t="-15">−15</button>
+      <button type="button" data-t="15">+15</button>
+      <button type="button" data-t="x">Geç</button>
     </div>
+    <nav class="tabs" aria-label="Bölümler">
+      <button type="button" data-tab="today"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6.5v11M17 6.5v11M3.5 9.5v5M20.5 9.5v5M7 12h10"/></svg>Bugün</button>
+      <button type="button" data-tab="mat"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 2.5h5"/></svg>Mat</button>
+      <button type="button" data-tab="hist"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15.5" rx="3.5"/><path d="M4 10h16M8.5 2.8v4M15.5 2.8v4"/></svg>Geçmiş</button>
+      <button type="button" data-tab="set"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.3"/><path d="M18.8 12.0L21.3 12.0M16.8 16.8L18.6 18.6M12.0 18.8L12.0 21.3M7.2 16.8L5.4 18.6M5.2 12.0L2.7 12.0M7.2 7.2L5.4 5.4M12.0 5.2L12.0 2.7M16.8 7.2L18.6 5.4"/></svg>Ayarlar</button>
+    </nav>
   </div>
   <div id="toast" role="status"></div>
 </body>

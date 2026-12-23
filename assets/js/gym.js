@@ -74,7 +74,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('
 const THEME='gym.theme',DARK=matchMedia('(prefers-color-scheme: dark)');
 function theme(){try{return localStorage.getItem(THEME)||'auto'}catch(e){return'auto'}}
 function setTheme(t){try{t==='auto'?localStorage.removeItem(THEME):localStorage.setItem(THEME,t)}catch(e){}applyTheme()}
-function applyTheme(){const t=theme(),dark=t==='dark'||(t==='auto'&&DARK.matches);document.documentElement.dataset.theme=dark?'dark':'light';document.querySelector('meta[name="theme-color"]').content=dark?'#1c1c1e':'#ffffff'}
+function applyTheme(){const t=theme(),dark=t==='dark'||(t==='auto'&&DARK.matches);document.documentElement.dataset.theme=dark?'dark':'light';document.querySelector('meta[name="theme-color"]').content=dark?'#1c1c1e':'#f2f2f7'}
 DARK.addEventListener('change',applyTheme);
 applyTheme();
 
@@ -149,14 +149,14 @@ function matTick(){
 }
 function vMat(){
  const {n,w,r}=S.mat;
- let h='<div class="mat"><div class="weeks weeks--mat" style="grid-template-columns:repeat('+n+',1fr)" role="img" aria-label="'+n+' tur">';
- for(let i=1;i<=n;i++)h+='<span>'+i+'</span>';
- h+='</div><div class="mat__panel" id="mat" data-k="idle"><div class="mat__fill"></div><p id="mat-l">'+n+' tur, arada '+r+' sn dinlenme</p><p class="mat__time" id="mat-v">'+mmss(w)+'</p><div class="mat__bar"><i></i></div></div>';
- if(M.on)return h+'<button type="button" class="space" data-mat="hold"><b>'+(M.held?'Devam et':'Duraklat')+'</b></button><button type="button" class="key key--red mat__stop" data-mat="stop">Bitir</button></div>';
- const pick=(f,label,vals,show)=>'<label class="field"><span>'+label+'</span><select data-mat-set="'+f+'">'+vals.map(v=>'<option value="'+v+'"'+(S.mat[f]===v?' selected':'')+'>'+show(v)+'</option>').join('')+'</select></label>';
+ let h='<div class="mat"><div class="weeks weeks--mat" style="grid-template-columns:repeat('+n+',1fr)" role="img" aria-label="'+n+' tur">'+'<span></span>'.repeat(n)+'</div>'+
+  '<div class="mat__panel" id="mat" data-k="idle"><div class="mat__fill"></div><p id="mat-l">'+n+' tur, arada '+r+' sn dinlenme</p><p class="mat__time" id="mat-v">'+mmss(w)+'</p><div class="mat__bar"><i></i></div></div>'+
+  '<div class="mat__keys"><button type="button" class="round" data-mat="stop"'+(M.on?'':' disabled')+'>Bitir</button>'+
+  (M.on&&!M.held?'<button type="button" class="round round--hold" data-mat="hold">Duraklat</button>':'<button type="button" class="round round--go" data-mat="'+(M.on?'hold':'start')+'">'+(M.on?'Devam et':'Başlat')+'</button>')+'</div>';
+ if(M.on)return h+'</div>';
  const range=(a,b,s)=>{const o=[];for(let v=a;v<=b;v+=s)o.push(v);return o};
- return h+'<button type="button" class="space" data-mat="start"><span>Toplam '+mmss(n*w+(n-1)*r)+'</span><b>Başlat</b></button>'+
-  '<div class="mat__set">'+pick('n','Tur',range(1,12,1),v=>v)+pick('w','Çalışma',range(15,300,15),mmss)+pick('r','Dinlenme',range(5,120,5),v=>v+' sn')+'</div></div>';
+ const pick=(f,label,vals,show)=>pickLine(label,'data-mat-set="'+f+'"',vals.map(v=>[v,show(v)]),S.mat[f]);
+ return h+'<div class="card">'+pick('n','Tur',range(1,12,1),v=>v)+pick('w','Çalışma',range(15,300,15),mmss)+pick('r','Dinlenme',range(5,120,5),v=>v+' sn')+'</div><p class="foot">Toplam '+mmss(n*w+(n-1)*r)+'. Her turun ilk ve son 3 saniyesinde ses çalar.</p></div>';
 }
 
 /* ---------- Draft ---------- */
@@ -198,7 +198,7 @@ function markWheel(el,i){
  el.idx=i;t.children[i].className='on';el.dataset.v=String(el.vals[i]);
  t.setAttribute('aria-valuenow',el.vals[i]);t.setAttribute('aria-valuemin',el.vals[0]);t.setAttribute('aria-valuemax',el.vals[el.vals.length-1]);
 }
-function readWheel(el){ // take the value under the key; true if it changed
+function readWheel(el){ // take the value in the middle; true if it changed
  const i=Math.min(el.vals.length-1,Math.max(0,Math.round(el.firstElementChild.scrollLeft/ITEM)));
  if(i===el.idx)return false;markWheel(el,i);return true;
 }
@@ -229,37 +229,57 @@ function renderEx(id){ // redraw one exercise, so the other wheels stay where th
  old.outerHTML=exCard(EX[id]);
  const el=$('[data-ex="'+id+'"]');initWheels(el);GymMoves.start(el);
  if(open)el.querySelector('[data-hint]').click();
- $('.prog').textContent=progText();
+ showProgress();
 }
 function render(){
  $('#dt').textContent=new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'});
- document.querySelectorAll('nav button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.tab===TAB));
+ document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.tab===TAB;b.toggleAttribute('aria-current',on);if(on)$('h1').textContent=b.textContent.trim()});
  $('#view').innerHTML=TAB==='today'?vToday():TAB==='mat'?vMat():TAB==='hist'?vHist():vSet();
  initWheels($('#view'));GymMoves.start($('#view'));
+ if(TAB==='today')showProgress();
  matTick();
 }
 
-const TICK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-const setText=x=>esc(x.w||'–')+' × '+esc(x.r||'–');
-function progText(){if(!S.draft)return'Henüz set işaretlenmedi';return doneCount()+' set tamam, '+Math.max(1,Math.round((Date.now()-S.draft.start)/6e4))+' dk'}
+// Icons in a 24 box, drawn as lines
+const ICON={
+ tick:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.7v.01"/>',
+ next:'<path d="M8.5 4.5L16 12l-7.5 7.5"/>',
+ pick:'<path d="M7 9l5-5 5 5M7 15l5 5 5-5"/>',
+ heat:'<path d="M12 3c.6 3.400 5.500 5.300 5.500 10.300a5.500 5.500 0 0 1-11 0c0-2 .9-3.300 2-4.300.3 1.300.9 2 1.700 2.300C10.100 8.300 10.500 5.300 12 3z"/>'
+};
+const icon=(k,c)=>'<svg class="'+(c||'icon')+'" viewBox="0 0 24 24" aria-hidden="true">'+ICON[k]+'</svg>';
+// The figure that stands for a day: its exercise drawing in white on the day's colour
+const FACE={gs:['p1',1,'14 2 92 92'],bacak:['b3',1,'14 36 78 78'],ok:['o1',1,'17 25 86 86'],pump:['p5',1,'12 16 98 98']}; // exercise, pose, crop
+const dayIcon=id=>'<span class="day__icon">'+(FACE[id]?GymMoves.pose(FACE[id][0],FACE[id][1]).replace('class="move"','class="glyph"').replace('0 0 120 120',FACE[id][2]):'')+'</span>';
+// A list row that opens the phone's own picker
+const pickLine=(label,attr,opts,cur)=>'<label class="line"><span>'+label+'</span><select '+attr+'>'+opts.map(o=>'<option value="'+o[0]+'"'+(String(o[0])===String(cur==null?'':cur)?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>'+icon('pick','icon line__pick')+'</label>';
+const setText=x=>esc(x.w||'–')+'\u00a0×\u00a0'+esc(x.r||'–');
+const setCount=e=>Math.max(setsFor(e)+((S.draft&&S.draft.add[e.id])||0),draftSets(e.id).length);
+// Today's ring: finished sets out of the planned ones
+function showProgress(){
+ const all=day(curDay()).ex.reduce((a,e)=>a+setCount(e),0),n=doneCount();
+ $('.sum__n').innerHTML=n+' <small>/ '+all+' set</small>';
+ $('.ring').classList.toggle('is-full',n>=all);
+ $('.ring circle:last-child').setAttribute('stroke-dasharray',n?Math.min(100,n/all*100)+' 200':'0 200');
+ $('.prog').textContent=S.draft?Math.max(1,Math.round((Date.now()-S.draft.start)/6e4))+' dakikadır antrenmandasın':S.last?'Son antrenman: '+day(S.last).name+', '+ago(S.lastDate):'Henüz kayıtlı antrenman yok';
+}
 
 function vToday(){
  const d=day(curDay()),nd=nextDay(),w=week();
- let h='<p class="last-day soft">'+(S.last?'Son antrenman: '+esc(day(S.last).name)+', '+ago(S.lastDate):'Henüz kayıtlı antrenman yok')+'</p>';
- h+='<div class="days">'+DAYS.map((x,i)=>'<button type="button" class="key day'+(x.id===nd?' day--next':'')+'" data-day="'+x.id+'" aria-pressed="'+(x.id===d.id)+'"><small>'+(x.id===nd?'Sırada':x.opt?'Opsiyonel':(i+1)+'. gün')+'</small>'+esc(x.name)+'</button>').join('')+'</div>';
- h+='<div class="block"><div class="weeks" role="img" aria-label="6 haftalık bloğun '+w+'. haftası">';
- for(let i=1;i<=6;i++)h+='<span class="'+(i===w?'is-now':i<w?'is-past':'')+'">'+i+'</span>';
- h+='</div><p><b>Hafta '+w+'.</b> '+BLOCK[w]+'</p><p><b>Isınma.</b> '+esc(d.warm)+'</p></div>';
- h+='<div class="exercises">'+d.ex.map(exCard).join('')+'</div>';
- h+='<button type="button" class="space" id="fin"><span class="prog">'+progText()+'</span><b>Antrenmanı bitir</b></button>';
+ let h='<div class="days">'+DAYS.map((x,i)=>'<button type="button" class="day'+(x.id===nd?' day--next':'')+'" data-c="'+x.id+'" data-day="'+x.id+'" aria-pressed="'+(x.id===d.id)+'">'+dayIcon(x.id)+'<span class="day__n">'+x.ex.reduce((a,e)=>a+setsFor(e),0)+' <small>set</small></span><span class="day__name">'+esc(x.name)+'<small>'+(x.id===nd?'Sırada':x.opt?'Opsiyonel':(i+1)+'. gün')+'</small></span></button>').join('')+'</div>';
+ h+='<div class="card sum" data-c="'+d.id+'"><div class="line"><svg class="ring" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="33"/><circle cx="40" cy="40" r="33" pathLength="100" stroke-dasharray="0 200"/></svg><div><b class="sum__n"></b><p class="prog"></p></div></div>'+
+  '<div class="line"><span class="badge" style="--badge:var(--deep)"><b>'+w+'</b></span><div><b>Hafta '+w+' / 6</b><p>'+BLOCK[w]+'</p></div></div>'+
+  '<div class="line"><span class="badge" style="--badge:#d70015">'+icon('heat')+'</span><div><b>Isınma</b><p>'+esc(d.warm)+'</p></div></div></div>';
+ h+='<h2 class="section">Hareketler</h2><div class="exercises" data-c="'+d.id+'">'+d.ex.map(exCard).join('')+'</div>';
+ h+='<button type="button" class="main-btn" id="fin">Antrenmanı bitir</button>';
  return h;
 }
 
 function exCard(e){
- const u=unitsOf(e),plan=setsFor(e),ds=draftSets(e.id),extra=(S.draft&&S.draft.add[e.id])||0;
- const n=Math.max(plan+extra,ds.length),last=lastFor(e.id);
+ const u=unitsOf(e),plan=setsFor(e),ds=draftSets(e.id),n=setCount(e),last=lastFor(e.id);
  let act=ACT[e.id];if(act===undefined)for(act=0;act<n&&(ds[act]||{}).k;)act++;
- let h='<section class="ex" data-ex="'+e.id+'"><div class="ex__head"><div><h2>'+esc(e.n)+'</h2><p class="ex__plan"><b>'+plan+' × '+esc(e.r)+'</b>, dinlenme '+mmss(e.rest)+'</p><button type="button" class="ex__tip" data-hint="'+e.id+'" aria-expanded="false" aria-controls="h-'+e.id+'">Form ipucu</button></div>'+GymMoves.svg(e.id)+'</div>';
+ let h='<section class="card ex" data-ex="'+e.id+'"><div class="ex__head"><div><h3>'+esc(e.n)+'</h3><p class="ex__plan"><b>'+plan+' × '+esc(e.r)+'</b>, dinlenme '+mmss(e.rest)+'</p><button type="button" class="ex__tip" data-hint="'+e.id+'" aria-expanded="false" aria-controls="h-'+e.id+'">'+icon('info')+'Form ipucu</button></div>'+GymMoves.svg(e.id)+'</div>';
  if(e.note)h+='<p class="ex__note">'+esc(e.note)+'</p>';
  if(last){
   // Only for weights: the SkiErg logs calories and seconds.
@@ -273,37 +293,38 @@ function exCard(e){
   h+='<div class="set'+(x.k?' done':'')+(open?' open':'')+'" data-i="'+s+'"><span class="set__n">'+no+'</span>'+
    (open?'<div class="set__wheels">'+wheelHTML(u[0],'w',x.w,no)+wheelHTML(u[1],'r',x.r,no)+'</div>'
         :'<button type="button" class="set__text" data-open="'+s+'" aria-label="'+no+'. seti değiştir"><b>'+esc(x.w)+'</b> '+u[0]+' × <b>'+esc(x.r)+'</b> '+u[1]+'</button>')+
-   '<button type="button" class="key chk" aria-label="'+no+'. set tamam" aria-pressed="'+!!x.k+'">'+TICK+'</button></div>';
+   '<button type="button" class="chk" aria-label="'+no+'. set tamam" aria-pressed="'+!!x.k+'"><i>'+icon('tick')+'</i></button></div>';
  }
  h+='</div><button type="button" class="add" data-add="'+e.id+'">Set ekle</button></section>';
  return h;
 }
 
 function vHist(){
- if(!S.hist.length)return'<p class="empty">Henüz kayıt yok. İlk antrenmanı bitirince burada görünecek.</p>';
+ if(!S.hist.length)return'<p class="card empty"><b>Henüz kayıt yok</b>İlk antrenmanı bitirince burada görünecek.</p>';
  const wkAgo=S.hist.filter(x=>dayDiff(x.d,today())<7);
  const count=x=>Object.values(x.sets).reduce((a,y)=>a+y.length,0);
- let h='<dl class="stats"><div><dt>antrenman, son 7 gün</dt><dd>'+wkAgo.length+'</dd></div><div><dt>set, son 7 gün</dt><dd>'+wkAgo.reduce((a,x)=>a+count(x),0)+'</dd></div><div><dt>antrenman, toplam</dt><dd>'+S.hist.length+'</dd></div></dl>';
+ let h='<dl class="stats"><div><dt><b>Antrenman</b>son 7 gün</dt><dd>'+wkAgo.length+'</dd></div><div><dt><b>Set</b>son 7 gün</dt><dd>'+wkAgo.reduce((a,x)=>a+count(x),0)+'</dd></div><div><dt><b>Antrenman</b>toplam</dt><dd>'+S.hist.length+'</dd></div></dl><h2 class="section">Antrenmanlar</h2><div class="card">';
  for(let i=S.hist.length-1;i>=0;i--){
   const x=S.hist[i];
-  h+='<details class="log"><summary><div class="row"><b>'+esc(day(x.day).name)+'</b><span class="soft">'+fmt(x.d)+'</span></div><span class="soft">'+count(x)+' set'+(x.dur?', '+esc(x.dur)+' dk':'')+'</span></summary><div class="log__body">';
+  h+='<details class="log"><summary data-c="'+esc(x.day)+'">'+dayIcon(x.day)+'<div><b>'+esc(day(x.day).name)+'</b><span class="soft">'+fmt(x.d)+', '+count(x)+' set'+(x.dur?', '+esc(x.dur)+' dk':'')+'</span></div>'+icon('next')+'</summary><div class="log__body">';
   Object.keys(x.sets).forEach(id=>{const e=EX[id];h+='<p><b>'+esc(e?e.n:id)+'</b><span class="soft">'+x.sets[id].map(setText).join(', ')+'</span></p>'});
-  h+='<button type="button" class="key key--red" data-del="'+i+'">Kaydı sil</button></div></details>';
+  h+='<button type="button" data-del="'+i+'">Kaydı sil</button></div></details>';
  }
- return h;
+ return h+'</div>';
 }
 
 function vSet(){
- return '<div class="settings"><section><div class="field"><span>Tema</span><div class="switch">'+[['auto','Otomatik'],['light','Açık'],['dark','Koyu']].map(t=>'<button type="button" data-theme-set="'+t[0]+'"'+(theme()===t[0]?' aria-current':'')+'>'+t[1]+'</button>').join('')+'</div></div>'+
-  '<label class="field"><span>Kilo kaç kilo arayla artsın</span><select id="s-step">'+[.5,1,2,2.5,5].map(x=>'<option value="'+x+'"'+(S.step===x?' selected':'')+'>'+String(x).replace('.',',')+' kg</option>').join('')+'</select></label></section>'+
-  '<section><label class="field"><span>Son yaptığım antrenman (sıradakini belirler)</span><select id="s-last"><option value="">Hiçbiri</option>'+
-  DAYS.map(d=>'<option value="'+d.id+'"'+(S.last===d.id?' selected':'')+'>'+esc(d.name)+'</option>').join('')+'</select></label>'+
-  '<label class="field field--toggle"><span>4. günü (tüm vücut pump) sıraya kat</span><input type="checkbox" id="s-inc4"'+(S.inc4?' checked':'')+'></label>'+
-  '<label class="field"><span>6 haftalık bloğun başlangıcı (şu an hafta '+week()+')</span><input type="date" id="s-block" value="'+esc(S.block)+'"></label>'+
-  '<button type="button" class="key" id="s-reblock">Bloğu bugün başlat</button></section>'+
-  '<section><p>Kayıtlar sadece bu tarayıcıda durur. Telefon değiştirirsen ya da tarayıcı verisini silersen gider, ara sıra yedek al.</p>'+
-  '<div class="keys"><button type="button" class="key" id="s-exp">Yedek indir</button><button type="button" class="key" id="s-imp">Yedek yükle</button><input type="file" id="s-file" accept="application/json,.json" hidden></div></section>'+
-  '<section><div class="keys">'+(S.draft?'<button type="button" class="key key--red" id="s-drop">Yarım antrenmanı sil</button>':'')+'<button type="button" class="key key--red" id="s-reset">Her şeyi sıfırla</button></div></section></div>';
+ const btn=(id,text,c)=>'<button type="button" class="line line--'+c+'" id="'+id+'">'+text+'</button>';
+ return '<div class="settings"><div class="card"><div class="line"><span>Tema</span><div class="switch">'+[['auto','Otomatik'],['light','Açık'],['dark','Koyu']].map(t=>'<button type="button" data-theme-set="'+t[0]+'"'+(theme()===t[0]?' aria-current':'')+'>'+t[1]+'</button>').join('')+'</div></div>'+
+  pickLine('Kilo artışı','id="s-step"',[.5,1,2,2.5,5].map(x=>[x,String(x).replace('.',',')+' kg']),S.step)+'</div>'+
+  '<div class="card">'+pickLine('Son antrenman','id="s-last"',[['','Hiçbiri']].concat(DAYS.map(d=>[d.id,esc(d.name)])),S.last)+
+  '<label class="line"><span>4. günü sıraya kat</span><input type="checkbox" class="toggle" id="s-inc4"'+(S.inc4?' checked':'')+'></label></div>'+
+  '<p class="foot">Sıradaki gün son antrenmanına göre belirlenir. 4. gün tüm vücut pump.</p>'+
+  '<div class="card"><label class="line"><span>Blok başlangıcı</span><input type="date" id="s-block" value="'+esc(S.block)+'"></label>'+btn('s-reblock','Bloğu bugün başlat','blue')+'</div>'+
+  '<p class="foot">6 haftalık bloğun '+week()+'. haftasındasın.</p>'+
+  '<div class="card">'+btn('s-exp','Yedek indir','blue')+btn('s-imp','Yedek yükle','blue')+'<input type="file" id="s-file" accept="application/json,.json" hidden></div>'+
+  '<p class="foot">Kayıtlar sadece bu tarayıcıda durur. Telefon değiştirirsen ya da tarayıcı verisini silersen gider, ara sıra yedek al.</p>'+
+  '<div class="card">'+(S.draft?btn('s-drop','Yarım antrenmanı sil','red'):'')+btn('s-reset','Her şeyi sıfırla','red')+'</div></div>';
 }
 
 /* ---------- Events ---------- */
@@ -332,7 +353,7 @@ $('#view').addEventListener('click',e=>{
  if(b.classList.contains('chk')){
   const row=b.closest('.set'),ex=b.closest('.ex').dataset.ex,i=+row.dataset.i,v=suggest(EX[ex],i),was=v.k,open=row.classList.contains('open');
   row.querySelectorAll('.wheel').forEach(w=>{readWheel(w);v[w.dataset.f]=w.dataset.v});
-  // An open finished set is only being corrected: the key closes it. Otherwise it ticks or unticks.
+  // An open finished set is only being corrected: the check closes it. Otherwise it ticks or unticks.
   v.k=was&&!open?0:1;put(ex,i,v);
   if(v.k)delete ACT[ex];else ACT[ex]=i;
   renderEx(ex);
