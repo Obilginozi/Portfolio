@@ -10,6 +10,7 @@
  *   still:  things that do not move (bench, bar, box), as an SVG path
  *   poses:  the poses, played in a loop
  *   weight: what is held ("disc", "bar", "goblet", "hip", "feet")
+ *   flow:   poses run into each other without a stop
  *   front:  seen from the front; arms and legs are mirrored
  * }
  * A limb is [x, y] (reach that point), {a, l} (straight out at angle a, l = part
@@ -148,6 +149,13 @@
       { hip: [52, 71], t: -80, arm: { u: 82, f: -42 }, leg: STAND, pulley: [106, 10] },
       { hip: [52, 71], t: -80, arm: { u: 86, f: 74 }, leg: STAND, pulley: [106, 10] }
     ] },
+    // Treadmill: a running stride, played without stops
+    run: { still: "M14 113H104M100 113V58H86", time: 210, flow: 1, poses: [
+      { hip: [54, 70], t: -80, arm: { u: 130, f: 40 }, far: { u: 50, f: -40 }, leg: [71, 105], farLeg: [33, 98] },
+      { hip: [54, 71], t: -80, arm: { u: 92, f: 0 }, far: { u: 92, f: 0 }, leg: [56, 109], farLeg: [47, 95] },
+      { hip: [54, 70], t: -80, arm: { u: 50, f: -40 }, far: { u: 130, f: 40 }, leg: [33, 98], farLeg: [71, 105] },
+      { hip: [54, 71], t: -80, arm: { u: 92, f: 0 }, far: { u: 92, f: 0 }, leg: [47, 95], farLeg: [56, 109] }
+    ] },
     p6: { still: "M106 6V112M94 112H114", pulley: [104, 12], time: 620, poses: [
       { hip: [56, 70], t: -84, arm: [74, 18], leg: STAND },
       { hip: [42, 77], t: -30, arm: [50, 82], leg: STAND }
@@ -245,12 +253,12 @@
 
   // Where the loop is at time t: each step eases over, then rests a moment
   function poseAt(m, t) {
-    var step = m.time || 1150, rest = m.time ? 90 : 260, n = m.poses.length;
+    var step = m.time || 1150, rest = m.flow ? 0 : m.time ? 90 : 260, n = m.poses.length;
     var x = t % (n * (step + rest)), i = Math.floor(x / (step + rest));
     var q = Math.min(1, (x - i * (step + rest)) / step);
     var a = m.poses[i], b = m.poses[(i + 1) % n];
     // The pulley of the superset changes at once, it does not slide
-    var pose = mix(a, b, q * q * (3 - 2 * q));
+    var pose = mix(a, b, m.flow ? q : q * q * (3 - 2 * q));
     if (a.pulley) pose.pulley = a.pulley;
     return pose;
   }

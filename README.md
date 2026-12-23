@@ -46,7 +46,7 @@ It is a plain static site: HTML, CSS and a little vanilla JavaScript. There is n
 - **Portfolio text, projects, certificates, experience:** edit `Developer/data/en.json` and `Developer/data/tr.json`. Keep both files in the same shape. Images go in `Developer/assets/images/` (WebP is preferred) and are referenced with absolute paths such as `/Developer/assets/images/example.webp`.
 - **Skills and social links:** `Developer/data/profile.json`. A skill uses one of `icon` (a [devicon](https://devicon.dev) class), `svg` (a monochrome SVG) or `image`.
 - **New devicon class:** run `python3 scripts/build_devicon.py` so the icon font includes it.
-- **Workout program:** the `DAYS` list in `assets/js/gym.js`. Each exercise's animation is a set of poses in `assets/js/gym-moves.js`. The log itself is stored only in the visitor's browser.
+- **Workout program:** the `DAYS` list in `assets/js/gym.js`. Each exercise's animation is a set of poses in `assets/js/gym-moves.js`. Calories are estimated in the same file (`LOAD`, `runKcal`); a link hands them to the owner's own iOS shortcut named "Gym", which writes them to Apple Health. The log itself is stored only in the visitor's browser.
 - **Artist pages and privacy policy:** edit the HTML directly.
 
 Light/dark theme and the EN/TR choice on the portfolio are remembered in the browser.

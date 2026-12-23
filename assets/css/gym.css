@@ -25,6 +25,8 @@
   --orange-text: #b84300;
   --purple: #af52de;
   --purple-text: #8944ab;
+  --teal: #30b0c7;
+  --teal-text: #0e7490;
   --pink: #ff2d55;
   --pink-text: #d30f45;
   --red-text: #d70015;
@@ -56,6 +58,8 @@
   --orange-text: #ffb340;
   --purple: #bf5af2;
   --purple-text: #da8fff;
+  --teal: #40c8e0;
+  --teal-text: #5de6ff;
   --pink: #ff375f;
   --pink-text: #ff7a93;
   --red-text: #ff6961;
@@ -70,6 +74,7 @@
 [data-c="gs"] { --tint: var(--blue); --tint-text: var(--blue-text); --deep: #0066d6; }
 [data-c="bacak"] { --tint: var(--orange); --tint-text: var(--orange-text); --deep: #c93400; }
 [data-c="ok"] { --tint: var(--purple); --tint-text: var(--purple-text); --deep: #8944ab; }
+[data-c="run"] { --tint: var(--teal); --tint-text: var(--teal-text); --deep: #0e7490; }
 [data-c="pump"] { --tint: var(--pink); --tint-text: var(--pink-text); --deep: #d30f45; }
 
 *,
@@ -221,6 +226,48 @@ button.line:active {
 
 .line--red {
   color: var(--red-text);
+}
+
+a.line {
+  text-decoration: none;
+}
+
+.line__end {
+  margin-left: auto;
+  font-size: 15px;
+  color: var(--soft);
+}
+
+/* A row that opens into instructions */
+.line-more {
+  position: relative;
+}
+
+.line-more::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 16px;
+  height: 0.5px;
+  background: var(--rule);
+}
+
+.line-more summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.line-more summary::-webkit-details-marker {
+  display: none;
+}
+
+.line-more ol {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 4px 16px 18px 36px;
+  font-size: 15px;
 }
 
 .line > span:first-child {
@@ -421,6 +468,10 @@ button.line:active {
 .sum .line > div {
   flex: 1;
   min-width: 0;
+}
+
+.sum a.line {
+  min-height: 52px;
 }
 
 .sum .line + .line::before {
@@ -645,6 +696,10 @@ button.line:active {
   left: 42px;
   height: 0.5px;
   background: var(--rule);
+}
+
+.set--run {
+  grid-template-columns: minmax(0, 1fr) 56px;
 }
 
 .set:first-child::before {
@@ -1054,6 +1109,15 @@ button.line:active {
 
 .log__body .soft {
   font-variant-numeric: tabular-nums;
+}
+
+.log__body .line {
+  min-height: 44px;
+  padding: 0;
+}
+
+.log__body .line::before {
+  display: none;
 }
 
 .log__body button {

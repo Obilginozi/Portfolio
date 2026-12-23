@@ -5,7 +5,7 @@
  * "gym.v1"; Ayarlar can save it to a file and load it back. To change the
  * program, edit DAYS: s = sets, r = reps, rest = seconds, iso = gets an extra
  * set in weeks 3-4, u = units of the two fields, h = form tip. Keep an
- * exercise's id: its history and its drawing (gym-moves.js) are found by it.
+ * exercise's id (and its line in LOAD, for the calories): its history and its drawing (gym-moves.js) are found by it.
  */
 (function () {
 "use strict";
@@ -64,7 +64,7 @@ const BLOCK={
 const KEY='gym.v1';
 const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
-function fresh(){return{v:1,last:null,lastDate:null,inc4:true,block:today(),step:2.5,mat:{n:6,w:90,r:25},hist:[],draft:null,cur:null}}
+function fresh(){return{v:1,last:null,lastDate:null,inc4:true,block:today(),step:2.5,kg:null,mat:{n:6,w:90,r:25},hist:[],draft:null,cur:null}}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)return Object.assign(fresh(),s)}catch(e){}return fresh()}
 let S=load();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Kaydedilemedi')}}
@@ -159,9 +159,60 @@ function vMat(){
  return h+'<div class="card">'+pick('n','Tur',range(1,12,1),v=>v)+pick('w','Çalışma',range(15,300,15),mmss)+pick('r','Dinlenme',range(5,120,5),v=>v+' sn')+'</div><p class="foot">Toplam '+mmss(n*w+(n-1)*r)+'. Her turun ilk ve son 3 saniyesinde ses çalar.</p></div>';
 }
 
+/* ---------- Calories: a rough estimate of active energy ---------- */
+// Without the resting part, because Apple Health counts that by itself.
+const KG=75; // body weight until one is chosen in Ayarlar
+const bodyKg=()=>S.kg||KG;
+// How a set moves weight: [times the written kg, share of the body lifted too,
+// metres per rep, sides]. Weights are written per dumbbell, reps per side.
+const LOAD={
+ gs1:[2,0,.45,1],gs2:[1,.95,.5,1],gs3:[2,0,.45,1],gs4:[1,0,.5,2],gs5:[2,0,.6,1],gs6:[1,0,.55,2],gs7:[1,0,.7,1],
+ b1:[2,.8,.4,2],b2:[2,.4,.5,1],b3:[1,.8,.5,1],b4:[1,.5,.3,1],b5:[2,.9,.4,2],b6:[1,1,.1,2],b7:[1,.35,.5,1],b8:[1,.2,.3,1],
+ o1:[2,0,.5,1],o2:[1,0,.6,2],o3:[2,0,.5,1],o4:[2,0,.5,1],o5:[2,0,.4,1],o6:[1,0,.5,2],o7:[1,0,.5,1],o8:[1,0,.5,1],
+ p1:[1,.95,.5,1],p2:[2,0,.45,1],p3:[1,.8,.5,1],p4:[1,0,.6,2],p5:[1,0,.5,2]
+};
+// Time on sets and rests at 2 MET above rest, plus the lifting itself: muscles
+// turn about 22% of energy into work, and lowering costs a third of lifting.
+function setsEnergy(sets){
+ let sec=0,kcal=0;
+ Object.keys(sets).forEach(id=>{const e=EX[id];if(!e)return;sets[id].forEach(x=>{
+  const w=+x.w||0,r=+x.r||0,l=LOAD[id];
+  if(!l){sec+=r+e.rest;kcal+=w+2*bodyKg()*e.rest/3600;return} // SkiErg: its own calories
+  const t=r*4*l[3]+e.rest;sec+=t;
+  kcal+=2*bodyKg()*t/3600+(w*l[0]+bodyKg()*l[1])*9.81*l[2]*r*l[3]*1.33/.22/4184;
+ })});
+ return{min:sec/60,kcal};
+}
+// ACSM treadmill equations: walking up to 6 km/h, running from 8, blended between
+function runKcal(x){
+ const v=x.v*1000/60,g=x.g/100,run=Math.min(1,Math.max(0,(x.v-6)/2));
+ const o2=(1-run)*(.1*v+1.8*v*g)+run*(.2*v+.9*v*g);
+ return o2*bodyKg()/200*x.m;
+}
+// Minutes and calories of a finished workout. The clock is used only when it is
+// believable: not ticked off all at once, not left open for hours.
+function energy(x){
+ const s=setsEnergy(x.sets),run=x.run?+x.run.m:0,est=s.min+run;
+ return{min:Math.max(1,Math.round(x.dur>=est/2&&x.dur<=Math.max(180,est*2)?x.dur:est)),kcal:Math.round(s.kcal+(x.run?runKcal(x.run):0))};
+}
+const num=n=>String(n).replace('.',',');
+const runText=x=>num(x.v)+' km/sa, %'+num(x.g)+' eğim, '+num(x.m)+' dk';
+
+/* ---------- Apple Health ---------- */
+// A web page cannot write to Health. The link starts the user's own shortcut
+// named "Gym" (Ayarlar explains it) with the minutes and calories as JSON.
+function healthLink(i){
+ const x=S.hist[i],e=energy(x);
+ return'<a class="line line--blue" data-health="'+i+'" href="shortcuts://run-shortcut?name=Gym&amp;input=text&amp;text='+encodeURIComponent(JSON.stringify({dakika:e.min,kalori:e.kcal}))+'">'+(x.h?'Sağlık\'a yeniden gönder':'Sağlık\'a ekle')+'<span class="line__end">'+e.min+' dk, ~'+e.kcal+' kcal</span></a>';
+}
+
 /* ---------- Draft ---------- */
 function ensureDraft(){if(!S.draft){S.draft={day:curDay(),start:Date.now(),sets:{},add:{}};S.cur=null;save();wake()}return S.draft}
 const draftSets=id=>(S.draft&&S.draft.sets[id])||[];
+const draftRun=()=>(S.draft&&S.draft.run)||{};
+function putRun(o){const d=ensureDraft();d.run=Object.assign(suggestRun(),o);save()}
+// What the treadmill starts from: today's entry, else last time's
+function suggestRun(){const last=S.hist.filter(x=>x.run).pop();return Object.assign({v:6,g:1,m:20,k:0},last&&last.run,draftRun())}
 function doneCount(){if(!S.draft)return 0;let n=0;Object.values(S.draft.sets).forEach(a=>a.forEach(x=>{if(x&&x.k)n++}));return n}
 
 /* ---------- Views ---------- */
@@ -180,12 +231,13 @@ function suggest(e,i){
  return{w:x.w||w||w0,r:x.r||at(i).r||(prev&&prev.r)||r0,k:x.k?1:0};
 }
 function wheelValues(unit,cur){
- const kg=unit.includes('kg'),step=kg?S.step:1,min=kg||unit==='kal'?0:1,max=Math.max(kg?100:unit==='tkr'?30:60,Math.ceil(cur)+10);
+ const mill={'km/sa':[1,20],'%':[0,15],dk:[1,120]}[unit];
+ const kg=unit.includes('kg'),step=mill?(unit==='dk'?1:.5):kg?S.step:1,min=mill?mill[0]:kg||unit==='kal'?0:1,max=mill?Math.max(mill[1],Math.ceil(cur)):Math.max(kg?100:unit==='tkr'?30:60,Math.ceil(cur)+10);
  const a=[];for(let v=min;v<=max;v+=step)a.push(v);
  if(!a.includes(cur)){a.push(cur);a.sort((x,y)=>x-y)}
  return a;
 }
-function wheelHTML(unit,f,v,n){return'<div class="wheel" data-f="'+f+'" data-unit="'+unit+'" data-v="'+esc(v)+'"><div class="wheel__track" tabindex="0" role="slider" aria-label="'+n+'. set, '+unit+'"></div><span class="wheel__unit" aria-hidden="true">'+unit+'</span></div>'}
+function wheelHTML(unit,f,v,label){return'<div class="wheel" data-f="'+f+'" data-unit="'+unit+'" data-v="'+esc(v)+'"><div class="wheel__track" tabindex="0" role="slider" aria-label="'+label+', '+unit+'"></div><span class="wheel__unit" aria-hidden="true">'+unit+'</span></div>'}
 function fillWheel(el,v){
  const t=el.firstElementChild,cur=Number(v)||0,vals=wheelValues(el.dataset.unit,cur);
  el.vals=vals;el.dataset.v=String(cur);
@@ -204,6 +256,7 @@ function readWheel(el){ // take the value in the middle; true if it changed
 }
 function keepWheel(el){ // write what the wheel shows into today's draft
  const ex=el.closest('.ex').dataset.ex,i=+el.closest('.set').dataset.i;
+ if(ex==='run'){putRun({[el.dataset.f]:+el.dataset.v});$('#run-kcal').textContent=runPlan(suggestRun());return}
  put(ex,i,{[el.dataset.f]:el.dataset.v});
 }
 function put(ex,i,o){const d=ensureDraft(),arr=d.sets[ex]||(d.sets[ex]=[]);arr[i]=Object.assign(arr[i]||{w:'',r:'',k:0},o);save()}
@@ -225,8 +278,8 @@ function initWheels(root){root.querySelectorAll('.wheel').forEach(el=>{
  t.addEventListener('click',e=>{const i=[...t.children].indexOf(e.target.closest('span'));if(i<0)return;if(i===el.idx)typeWheel(el);else goWheel(el,i)});
 })}
 function renderEx(id){ // redraw one exercise, so the other wheels stay where they are
- const old=$('[data-ex="'+id+'"]'),open=!$('#h-'+id).hidden;
- old.outerHTML=exCard(EX[id]);
+ const old=$('[data-ex="'+id+'"]'),hint=$('#h-'+id),open=hint&&!hint.hidden;
+ old.outerHTML=id==='run'?runCard():exCard(EX[id]);
  const el=$('[data-ex="'+id+'"]');initWheels(el);GymMoves.start(el);
  if(open)el.querySelector('[data-hint]').click();
  showProgress();
@@ -250,19 +303,37 @@ const ICON={
 };
 const icon=(k,c)=>'<svg class="'+(c||'icon')+'" viewBox="0 0 24 24" aria-hidden="true">'+ICON[k]+'</svg>';
 // The figure that stands for a day: its exercise drawing in white on the day's colour
-const FACE={gs:['p1',1,'14 2 92 92'],bacak:['b3',1,'14 36 78 78'],ok:['o1',1,'17 25 86 86'],pump:['p5',1,'12 16 98 98']}; // exercise, pose, crop
+const FACE={gs:['p1',1,'14 2 92 92'],bacak:['b3',1,'14 36 78 78'],ok:['o1',1,'17 25 86 86'],pump:['p5',1,'12 16 98 98'],run:['run',0,'8 20 98 98']}; // exercise, pose, crop
 const dayIcon=id=>'<span class="day__icon">'+(FACE[id]?GymMoves.pose(FACE[id][0],FACE[id][1]).replace('class="move"','class="glyph"').replace('0 0 120 120',FACE[id][2]):'')+'</span>';
 // A list row that opens the phone's own picker
 const pickLine=(label,attr,opts,cur)=>'<label class="line"><span>'+label+'</span><select '+attr+'>'+opts.map(o=>'<option value="'+o[0]+'"'+(String(o[0])===String(cur==null?'':cur)?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>'+icon('pick','icon line__pick')+'</label>';
 const setText=x=>esc(x.w||'–')+'\u00a0×\u00a0'+esc(x.r||'–');
 const setCount=e=>Math.max(setsFor(e)+((S.draft&&S.draft.add[e.id])||0),draftSets(e.id).length);
+// The finished part of today's draft, in the shape of a history entry
+function draftDone(){
+ const d=S.draft,sets={};
+ Object.keys(d.sets).forEach(id=>{const a=d.sets[id].filter(x=>x&&x.k).map(x=>({w:x.w,r:x.r}));if(a.length)sets[id]=a});
+ const o={d:today(),day:Object.keys(sets).length?d.day:'run',dur:Math.round((Date.now()-d.start)/6e4),sets};
+ if(d.run&&d.run.k)o.run={v:d.run.v,g:d.run.g,m:d.run.m};
+ return o;
+}
 // Today's ring: finished sets out of the planned ones
 function showProgress(){
  const all=day(curDay()).ex.reduce((a,e)=>a+setCount(e),0),n=doneCount();
  $('.sum__n').innerHTML=n+' <small>/ '+all+' set</small>';
  $('.ring').classList.toggle('is-full',n>=all);
  $('.ring circle:last-child').setAttribute('stroke-dasharray',n?Math.min(100,n/all*100)+' 200':'0 200');
- $('.prog').textContent=S.draft?Math.max(1,Math.round((Date.now()-S.draft.start)/6e4))+' dakikadır antrenmandasın':S.last?'Son antrenman: '+day(S.last).name+', '+ago(S.lastDate):'Henüz kayıtlı antrenman yok';
+ $('.prog').textContent=S.draft?Math.max(1,Math.round((Date.now()-S.draft.start)/6e4))+' dakikadır antrenmandasın, ~'+energy(draftDone()).kcal+' kcal':S.last?'Son antrenman: '+day(S.last).name+', '+ago(S.lastDate):'Henüz kayıtlı antrenman yok';
+}
+
+const runPlan=x=>'Yaklaşık '+Math.round(runKcal(x))+' kcal';
+function runCard(){
+ const x=suggestRun(),open=!x.k||ACT.run;
+ return'<section class="card ex" data-ex="run"><div class="ex__head"><div><h3>Koşu bandı</h3><p class="ex__plan"><b id="run-kcal">'+runPlan(x)+'</b></p><p class="ex__plan">Yaptıysan hız, eğim ve süreyi gir.</p></div>'+GymMoves.svg('run')+'</div>'+
+  '<div class="sets"><div class="set set--run'+(x.k?' done':'')+(open?' open':'')+'" data-i="0">'+
+  (open?'<div class="set__wheels">'+wheelHTML('km/sa','v',x.v,'Koşu bandı')+wheelHTML('%','g',x.g,'Koşu bandı eğimi')+wheelHTML('dk','m',x.m,'Koşu bandı')+'</div>'
+       :'<button type="button" class="set__text" data-open="1" aria-label="Koşu bandını değiştir"><b>'+runText(x)+'</b></button>')+
+  '<button type="button" class="chk" aria-label="Koşu bandı tamam" aria-pressed="'+!!x.k+'"><i>'+icon('tick')+'</i></button></div></div></section>';
 }
 
 function vToday(){
@@ -270,8 +341,9 @@ function vToday(){
  let h='<div class="days">'+DAYS.map((x,i)=>'<button type="button" class="day'+(x.id===nd?' day--next':'')+'" data-c="'+x.id+'" data-day="'+x.id+'" aria-pressed="'+(x.id===d.id)+'">'+dayIcon(x.id)+'<span class="day__n">'+x.ex.reduce((a,e)=>a+setsFor(e),0)+' <small>set</small></span><span class="day__name">'+esc(x.name)+'<small>'+(x.id===nd?'Sırada':x.opt?'Opsiyonel':(i+1)+'. gün')+'</small></span></button>').join('')+'</div>';
  h+='<div class="card sum" data-c="'+d.id+'"><div class="line"><svg class="ring" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="33"/><circle cx="40" cy="40" r="33" pathLength="100" stroke-dasharray="0 200"/></svg><div><b class="sum__n"></b><p class="prog"></p></div></div>'+
   '<div class="line"><span class="badge" style="--badge:var(--deep)"><b>'+w+'</b></span><div><b>Hafta '+w+' / 6</b><p>'+BLOCK[w]+'</p></div></div>'+
-  '<div class="line"><span class="badge" style="--badge:#d70015">'+icon('heat')+'</span><div><b>Isınma</b><p>'+esc(d.warm)+'</p></div></div></div>';
+  '<div class="line"><span class="badge" style="--badge:#d70015">'+icon('heat')+'</span><div><b>Isınma</b><p>'+esc(d.warm)+'</p></div></div>'+(!S.draft&&S.hist.length&&S.hist[S.hist.length-1].d===today()?healthLink(S.hist.length-1):'')+'</div>';
  h+='<h2 class="section">Hareketler</h2><div class="exercises" data-c="'+d.id+'">'+d.ex.map(exCard).join('')+'</div>';
+ h+='<h2 class="section">Kardiyo</h2><div class="exercises" data-c="run">'+runCard()+'</div>';
  h+='<button type="button" class="main-btn" id="fin">Antrenmanı bitir</button>';
  return h;
 }
@@ -291,7 +363,7 @@ function exCard(e){
  for(let s=0;s<n;s++){
   const x=suggest(e,s),open=s===act,no=s+1;
   h+='<div class="set'+(x.k?' done':'')+(open?' open':'')+'" data-i="'+s+'"><span class="set__n">'+no+'</span>'+
-   (open?'<div class="set__wheels">'+wheelHTML(u[0],'w',x.w,no)+wheelHTML(u[1],'r',x.r,no)+'</div>'
+   (open?'<div class="set__wheels">'+wheelHTML(u[0],'w',x.w,no+'. set')+wheelHTML(u[1],'r',x.r,no+'. set')+'</div>'
         :'<button type="button" class="set__text" data-open="'+s+'" aria-label="'+no+'. seti değiştir"><b>'+esc(x.w)+'</b> '+u[0]+' × <b>'+esc(x.r)+'</b> '+u[1]+'</button>')+
    '<button type="button" class="chk" aria-label="'+no+'. set tamam" aria-pressed="'+!!x.k+'"><i>'+icon('tick')+'</i></button></div>';
  }
@@ -306,9 +378,10 @@ function vHist(){
  let h='<dl class="stats"><div><dt><b>Antrenman</b>son 7 gün</dt><dd>'+wkAgo.length+'</dd></div><div><dt><b>Set</b>son 7 gün</dt><dd>'+wkAgo.reduce((a,x)=>a+count(x),0)+'</dd></div><div><dt><b>Antrenman</b>toplam</dt><dd>'+S.hist.length+'</dd></div></dl><h2 class="section">Antrenmanlar</h2><div class="card">';
  for(let i=S.hist.length-1;i>=0;i--){
   const x=S.hist[i];
-  h+='<details class="log"><summary data-c="'+esc(x.day)+'">'+dayIcon(x.day)+'<div><b>'+esc(day(x.day).name)+'</b><span class="soft">'+fmt(x.d)+', '+count(x)+' set'+(x.dur?', '+esc(x.dur)+' dk':'')+'</span></div>'+icon('next')+'</summary><div class="log__body">';
+  h+='<details class="log"><summary data-c="'+esc(x.day)+'">'+dayIcon(x.day)+'<div><b>'+(x.day==='run'?'Koşu bandı':esc(day(x.day).name))+'</b><span class="soft">'+fmt(x.d)+(count(x)?', '+count(x)+' set':'')+', '+energy(x).min+' dk, ~'+energy(x).kcal+' kcal</span></div>'+icon('next')+'</summary><div class="log__body">';
   Object.keys(x.sets).forEach(id=>{const e=EX[id];h+='<p><b>'+esc(e?e.n:id)+'</b><span class="soft">'+x.sets[id].map(setText).join(', ')+'</span></p>'});
-  h+='<button type="button" data-del="'+i+'">Kaydı sil</button></div></details>';
+  if(x.run)h+='<p><b>Koşu bandı</b><span class="soft">'+runText(x.run)+', ~'+Math.round(runKcal(x.run))+' kcal</span></p>';
+  h+=healthLink(i)+'<button type="button" data-del="'+i+'">Kaydı sil</button></div></details>';
  }
  return h+'</div>';
 }
@@ -322,6 +395,9 @@ function vSet(){
   '<p class="foot">Sıradaki gün son antrenmanına göre belirlenir. 4. gün tüm vücut pump.</p>'+
   '<div class="card"><label class="line"><span>Blok başlangıcı</span><input type="date" id="s-block" value="'+esc(S.block)+'"></label>'+btn('s-reblock','Bloğu bugün başlat','blue')+'</div>'+
   '<p class="foot">6 haftalık bloğun '+week()+'. haftasındasın.</p>'+
+  '<div class="card">'+pickLine('Vücut ağırlığın','id="s-kg"',[['','Seçilmedi']].concat(Array.from({length:111},(_,i)=>[i+40,(i+40)+' kg'])),S.kg)+
+  '<details class="line-more"><summary class="line line--blue">Apple Sağlık kestirmesini kur</summary><ol><li>iPhone\'da Kestirmeler\'i aç, yeni bir kestirme oluştur ve adını <b>Gym</b> koy.</li><li><b>Girişten Sözlüğü Al</b> eylemini ekle, girişi <b>Kestirme Girişi</b> yap.</li><li><b>Sözlük Değerini Al</b> ekle, anahtara <b>dakika</b> yaz.</li><li>Bir tane daha <b>Sözlük Değerini Al</b> ekle, anahtara <b>kalori</b> yaz, kaynağını 2. adımdaki <b>Sözlük</b> yap.</li><li><b>Antrenman Kaydet</b> ekle. Türü kuvvet antrenmanı seç, süreye <b>dakika</b> değerini (birimi dakika), kaloriye <b>kalori</b> değerini (birimi kcal) koy.</li><li>Antrenmanı bitirince <b>Sağlık\'a ekle</b>\'ye dokun, ilk seferde izin ver.</li></ol></details></div>'+
+  '<p class="foot">Kalori kaba bir tahmindir'+(S.kg?'':' ve ağırlığını seçene kadar '+KG+' kg\'ye göre hesaplanır')+'. Kiloyu her dumbbell için ayrı, tekrarı her taraf için ayrı yazdığını varsayar. Dinlenirken yaktığın kalori dahil değildir.</p>'+
   '<div class="card">'+btn('s-exp','Yedek indir','blue')+btn('s-imp','Yedek yükle','blue')+'<input type="file" id="s-file" accept="application/json,.json" hidden></div>'+
   '<p class="foot">Kayıtlar sadece bu tarayıcıda durur. Telefon değiştirirsen ya da tarayıcı verisini silersen gider, ara sıra yedek al.</p>'+
   '<div class="card">'+(S.draft?btn('s-drop','Yarım antrenmanı sil','red'):'')+btn('s-reset','Her şeyi sıfırla','red')+'</div></div>';
@@ -333,6 +409,7 @@ document.querySelector('nav').addEventListener('click',e=>{const b=e.target.clos
 $('#view').addEventListener('change',e=>{
  const t=e.target;
  if(t.id==='s-last'){S.last=t.value||null;S.lastDate=t.value?today():null;S.cur=null;save();toast('Sıradaki: '+day(nextDay()).name)}
+ else if(t.id==='s-kg'){S.kg=+t.value||null;save();render()}
  else if(t.id==='s-step'){S.step=+t.value;save()}
  else if(t.dataset.matSet){S.mat[t.dataset.matSet]=+t.value;save();render()}
  else if(t.id==='s-inc4'){S.inc4=t.checked;save()}
@@ -341,9 +418,11 @@ $('#view').addEventListener('change',e=>{
 });
 
 $('#view').addEventListener('click',e=>{
+ const a=e.target.closest('[data-health]');
+ if(a){S.hist[+a.dataset.health].h=1;save();return}
  const t=e.target,b=t.closest('button');if(!b)return;
  if(b.dataset.day){
-  if(S.draft&&S.draft.day!==b.dataset.day){if(doneCount()&&!confirm('Bugünkü kayıtlar silinip gün değiştirilsin mi?'))return;S.draft=null}
+  if(S.draft&&S.draft.day!==b.dataset.day){if((doneCount()||draftRun().k)&&!confirm('Bugünkü kayıtlar silinip gün değiştirilsin mi?'))return;S.draft=null}
   S.cur=b.dataset.day;save();render();return}
  if(b.dataset.hint){const h=$('#h-'+b.dataset.hint);h.hidden=!h.hidden;b.setAttribute('aria-expanded',!h.hidden);return}
  if(b.dataset.open){const ex=b.closest('.ex').dataset.ex;ACT[ex]=+b.dataset.open;renderEx(ex);return}
@@ -351,6 +430,9 @@ $('#view').addEventListener('click',e=>{
  if(b.dataset.mat){b.dataset.mat==='start'?matStart():b.dataset.mat==='hold'?matHold():matStop();return}
  if(b.dataset.add){const d=ensureDraft();d.add[b.dataset.add]=(d.add[b.dataset.add]||0)+1;save();renderEx(b.dataset.add);return}
  if(b.classList.contains('chk')){
+  if(b.closest('.ex').dataset.ex==='run'){
+   const v=suggestRun(),was=v.k,row=b.closest('.set');row.querySelectorAll('.wheel').forEach(w=>{readWheel(w);v[w.dataset.f]=+w.dataset.v});
+   v.k=was&&!row.classList.contains('open')?0:1;delete ACT.run;putRun(v);renderEx('run');return}
   const row=b.closest('.set'),ex=b.closest('.ex').dataset.ex,i=+row.dataset.i,v=suggest(EX[ex],i),was=v.k,open=row.classList.contains('open');
   row.querySelectorAll('.wheel').forEach(w=>{readWheel(w);v[w.dataset.f]=w.dataset.v});
   // An open finished set is only being corrected: the check closes it. Otherwise it ticks or unticks.
@@ -360,11 +442,10 @@ $('#view').addEventListener('click',e=>{
   if(v.k&&!was){try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}startTimer(EX[ex].rest)}
   return}
  if(b.id==='fin'){
-  if(!doneCount())return toast('Önce en az bir seti işaretle');
-  const d=S.draft,sets={};
-  Object.keys(d.sets).forEach(id=>{const a=d.sets[id].filter(x=>x&&x.k).map(x=>({w:x.w,r:x.r}));if(a.length)sets[id]=a});
-  S.hist.push({d:today(),day:d.day,dur:Math.round((Date.now()-d.start)/6e4),sets});
-  S.last=d.day;S.lastDate=today();S.draft=null;S.cur=null;save();stopTimer();Object.keys(ACT).forEach(k=>delete ACT[k]);
+  if(!doneCount()&&!draftRun().k)return toast('Önce en az bir seti işaretle');
+  const x=draftDone();S.hist.push(x);
+  if(x.day!=='run'){S.last=x.day;S.lastDate=today()} // a run alone does not use up the day
+  S.draft=null;S.cur=null;save();stopTimer();Object.keys(ACT).forEach(k=>delete ACT[k]);
   if(!M.on)try{WL&&WL.release()}catch(x){}
   render();scrollTo(0,0);toast('Kaydedildi. Sıradaki: '+day(nextDay()).name);return}
  if(b.dataset.del){if(confirm('Bu kayıt silinsin mi?')){S.hist.splice(+b.dataset.del,1);save();render()}return}
