@@ -173,7 +173,7 @@
   function tick3() { tone(440, 0.25, 0.4); }
   // The guidance is recorded (scripts/yoga_voice.py), so it sounds the same on
   // every phone. After changing a sentence of EN, record again and raise VOICE.
-  var VOICE = "1", CLIPS = {}, TALK = null;
+  var VOICE = "2", CLIPS = {}, TALK = null;
   function clip(name) {
     if (!CLIPS[name]) CLIPS[name] = fetch("/assets/audio/yoga/" + name + ".mp3?v=" + VOICE)
       .then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); })
@@ -353,6 +353,19 @@
     }
   }
   function letGo() { if (LOVE) { clearTimeout(LOVE.wait); clearInterval(LOVE.id); LOVE = null; } }
+
+  // Three quick taps on the heading "Bugün"
+  var TAPS = [], noteId = 0;
+  function loveNote() {
+    var el = $(".note"), b = $("h1").getBoundingClientRect();
+    if (!el) { el = document.createElement("p"); el.className = "note"; el.setAttribute("role", "status"); document.body.appendChild(el); }
+    el.innerHTML = HEART + "<span>Bugün de seni seviyorum</span>";
+    void el.offsetWidth; // so the first showing fades in too
+    el.classList.add("on");
+    clearTimeout(noteId);
+    noteId = setTimeout(function () { el.classList.remove("on"); }, 4000);
+    for (var i = 0; i < 6; i++) setTimeout(love, i * 160, innerWidth / 2, Math.max(b.bottom, 0) + 260);
+  }
 
   function vToday() {
     var next = nextDay(), d = dayOf(CUR || next), wk = thisWeek(), n = wk.length, last = S.hist[S.hist.length - 1];
@@ -541,6 +554,13 @@
 
   /* ---------- Events ---------- */
   $("nav").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; TAB = b.dataset.tab; render(); scrollTo(0, 0); });
+
+  $("h1").addEventListener("click", function () {
+    if (R || TAB !== "today") return;
+    var now = performance.now();
+    TAPS = TAPS.filter(function (t) { return now - t < 1200; }).concat(now);
+    if (TAPS.length === 3) { TAPS = []; loveNote(); }
+  });
 
   // Close with the button or by tapping outside the sheet
   $("#sheet").addEventListener("click", function (e) {

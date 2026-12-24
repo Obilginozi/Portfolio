@@ -609,6 +609,52 @@
   }
 }
 
+.top h1 {
+  /* Quick taps must not zoom the page or select the word */
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.note {
+  position: fixed;
+  z-index: 7;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  width: min(300px, calc(100vw - 48px));
+  padding: 26px 22px;
+  border-radius: 26px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-align: center;
+  text-wrap: balance;
+  color: #fff;
+  background: radial-gradient(circle at 50% 0, #d6457f, #8d2560);
+  box-shadow: 0 18px 50px rgb(0 0 0 / 0.35);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.9);
+  transition: opacity 0.35s, transform 0.35s, visibility 0.35s;
+}
+
+.note.on {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, -50%);
+}
+
+.note svg {
+  width: 44px;
+  fill: #ffd3e4;
+}
+
 .love {
   position: fixed;
   z-index: 8;
