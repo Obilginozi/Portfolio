@@ -176,7 +176,7 @@ main { position: relative; flex: 1; min-height: 0; }
 .intro { display: flex; flex-direction: column; height: 100%; max-width: 568px; margin: 0 auto; padding: 0 var(--margin); }
 .intro-top { display: flex; align-items: center; justify-content: space-between; flex: none; height: 44px; margin-top: 12px; }
 .intro-top .icon-button { margin-inline-start: -14px; }
-.intro-page { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 32px; padding: 7vh 0 24px; }
+.intro-page { flex: 1; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; margin-inline-end: calc(-1 * var(--margin)); display: flex; flex-direction: column; gap: 32px; padding: 7vh 0 24px; }
 .intro-page > .icon { width: 72px; height: 72px; }
 .intro-page > .icon svg { stroke-width: .6; }
 .intro-page h2 { font-size: 28px; font-weight: 300; }
@@ -206,7 +206,11 @@ dialog::backdrop { background: rgb(0 0 0 / .4); }
 .sheet-side.end { justify-content: flex-end; }
 .sheet-side .plain { padding: 0 11px; }
 .sheet-side .icon-button { color: var(--text); }
-.sheet-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+/* A scrollbar that takes up room (a mouse on macOS, Windows) must not push the content aside:
+   the content keeps the width of the sheet and the bar lies over its empty margin. */
+.sheet, .column { container-type: inline-size; }
+.sheet-body { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; }
+.sheet-body > * { width: 100cqw; }
 @media (min-width: 720px) and (min-height: 600px) {
   .sheet { height: min(820px, calc(100dvh - 64px)); margin: auto; border-radius: 14px; }
 }
@@ -300,7 +304,8 @@ hr:has(+ .samples) { display: none; }
 
 /* ---------------------------------------------------------------- habits */
 .column { display: flex; flex-direction: column; height: 100%; max-width: 840px; margin: 0 auto; padding: 0 var(--margin); }
-.habit-list { flex: 1; min-height: 0; margin: 8px -24px 0; padding: 0 24px 104px; overflow-y: auto; }
+.habit-list { flex: 1; min-height: 0; margin: 8px -24px 0; padding: 0 24px 104px; overflow: hidden auto; }
+.habit-list > * { width: 100cqw; }
 .day-head { display: flex; align-items: baseline; justify-content: space-between; margin-top: 20px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
 .habit + .day-head { margin-top: 36px; }
 .day-head h4 { font-size: 11px; font-weight: 600; letter-spacing: 1px; color: var(--soft); }
