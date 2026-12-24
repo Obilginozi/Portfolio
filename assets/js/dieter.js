@@ -124,6 +124,7 @@
     soft_pastel: theme("soft_pastel", "38 31 38", "51 43 51", "250 242 250", "191 140 242", "230 217 242", "250 242 250", "191 140 242", "250 242 250 / .5", "66 54 68", true)
   };
   var darkMode = matchMedia("(prefers-color-scheme: dark)");
+  var desktop = matchMedia("(min-width: 900px) and (min-height: 560px)"); // The same as in dieter.css.
 
   function adapted(base) {
     if (!darkMode.matches || base.dark) return base;
@@ -327,6 +328,8 @@
   var canVibrate = "vibrate" in navigator && matchMedia("(pointer: coarse)").matches;
   function vibrate(pattern) { if (canVibrate && settings.haptics) navigator.vibrate(pattern); }
 
+  /** A habit from a backup can have reminders on while this browser was never asked. */
+  function hasReminder(habit) { return habit.notificationsEnabled && Notification.permission === "granted"; }
   function askForNotifications() {
     if (!("Notification" in window)) return Promise.resolve(false);
     return Promise.resolve(Notification.requestPermission()).then(function (answer) {
@@ -574,13 +577,15 @@
 
   /** A column of numbers to scroll, drag, click or type in. */
   function wheel(label, unitText, from, to, change) {
-    var ROW = 36, value = from, settle = null, typed = "", typedAt = 0;
+    var value = from, settle = null, typed = "", typedAt = 0;
     var list = h("div.wheel-list", {
       tabIndex: 0, role: "spinbutton", "aria-label": label, "aria-valuemin": String(from), "aria-valuemax": String(to)
     });
     for (var n = from; n <= to; n++) list.append(h("div", { "data-n": String(n) }, String(n)));
     var node = h("div.wheel", null, h("div.wheel-title", null, caption(label), h("small", null, unitText || "\u00a0")), h("div.wheel-window", null, list));
 
+    /** Rows are taller on a desktop. */
+    function row() { return list.firstChild.offsetHeight || 36; }
     function mark() {
       list.setAttribute("aria-valuenow", String(value));
       var old = list.querySelector(".on");
@@ -592,14 +597,14 @@
       var changed = next !== value;
       value = next;
       mark();
-      list.scrollTo({ top: (value - from) * ROW, behavior: smooth ? "smooth" : "auto" });
+      list.scrollTo({ top: (value - from) * row(), behavior: smooth ? "smooth" : "auto" });
       if (changed) change();
     }
     list.addEventListener("scroll", function () {
       clearTimeout(settle);
       settle = setTimeout(function () {
         if (!list.offsetParent) return;
-        var next = Math.min(to, Math.max(from, Math.round(list.scrollTop / ROW) + from));
+        var next = Math.min(to, Math.max(from, Math.round(list.scrollTop / row()) + from));
         if (next !== value) { value = next; mark(); change(); }
       }, 90);
     });
@@ -635,7 +640,7 @@
       var moved = drag.moved;
       drag = null;
       list.classList.remove("drag");
-      if (moved) go(Math.round(list.scrollTop / ROW) + from, true);
+      if (moved) go(Math.round(list.scrollTop / row()) + from, true);
       else {
         var hit = document.elementFromPoint(event.clientX, event.clientY);
         if (hit && hit.dataset.n) go(Number(hit.dataset.n), true);
@@ -648,7 +653,7 @@
       value: function () { return value; },
       set: function (next) { value = Math.min(to, Math.max(from, next)); mark(); this.place(); },
       /** The position is lost while the wheel is hidden. */
-      place: function () { list.scrollTop = (value - from) * ROW; }
+      place: function () { list.scrollTop = (value - from) * row(); }
     };
   }
 
@@ -752,7 +757,7 @@
       hands = flips = null;
       face.textContent = "";
       if (settings.clockFace === "analog") {
-        face.innerHTML = dial(Math.round(Math.min(width, height) * 0.7)); // Numbers only.
+        face.innerHTML = dial(Math.round(Math.min(width, height) * (desktop.matches ? 0.88 : 0.7))); // Numbers only.
         hands = { hour: face.querySelector(".hour"), minute: face.querySelector(".minute"), second: face.querySelector(".second"), date: face.querySelector(".date") };
       } else {
         var stacked = height > width;
@@ -842,7 +847,7 @@
         var timer = timers[mode], seconds = shownSeconds(mode, now);
         var share = timer.waiting ? 0 : mode === "stopwatch" ? seconds % 60 / 60 : timer.total ? Math.min(1, L.elapsed(timer, now) / timer.total) : 0;
         var isFlip = settings.clockFace === "flip" && settings.flipOn && settings[flipKey] && L.isActive(timer);
-        var width = Math.min(node.clientWidth, 640), height = node.clientHeight - 100;
+        var width = Math.min(node.clientWidth, desktop.matches ? 1000 : 640), height = node.clientHeight - 100;
         note_.textContent = upper(text);
         plain.hidden = isFlip;
         flipHost.hidden = !isFlip;
@@ -861,7 +866,7 @@
           flips = null;
           if (digits.textContent !== shown) digits.textContent = shown;
           var colons = shown.split(":").length - 1;
-          digits.style.fontSize = Math.max(32, Math.min(112, width / ((shown.length - colons) * 0.64 + colons * 0.3), (height - 58) / 1.2)) + "px";
+          digits.style.fontSize = Math.max(32, Math.min(desktop.matches ? 240 : 112, width / ((shown.length - colons) * 0.64 + colons * 0.3), (height - 58) / 1.2)) + "px";
           digits.classList.toggle("dim", timer.waiting);
           var passed = Math.floor(share * 60);
           if (passed !== needle) {
@@ -1274,7 +1279,7 @@
 
   function buildHabits() {
     var list = h("div.habit-list"), shownDay = 0;
-    var add = h("button.add-button", { type: "button", "aria-label": t("add_habit"), title: t("add_habit"), onclick: function () { openHabitForm(); } }, icon("plus"));
+    var add = h("button.add-button", { type: "button", "aria-label": t("add_habit"), title: t("add_habit"), onclick: function () { openHabitForm(); } }, icon("plus"), h("span", null, t("add_habit")));
     var welcome = h("div.welcome");
     var node = h("section.screen.habits", { hidden: true, "aria-label": t("habits") }, h("div.column", null,
       header(t("habits"), [iconButton("chart", t("history"), openHabitHistory), iconButton("info", t("habit_building_guide"), openHabitGuide)]), list, add), welcome);
@@ -1300,8 +1305,8 @@
       if (!all.length) return fill(list, h("div.empty", null, h("h3", null, t("start_building_habits")), h("p", null, t("create_first_habit_description"))));
       var top = list.scrollTop;
       fill(list,
-        due.length > 0 && h("div.day-head", null, h("h4", null, upper(t("today"))), h("span", null, due.filter(function (x) { return L.isCompletedOn(x, now); }).length + " / " + due.length)), rows(due),
-        others.length > 0 && h("div.day-head", null, h("h4", null, upper(t("habits_other_days")))), rows(others));
+        due.length > 0 && h("div.habit-group", null, h("div.day-head", null, h("h4", null, upper(t("today"))), h("span", null, due.filter(function (x) { return L.isCompletedOn(x, now); }).length + " / " + due.length)), rows(due)),
+        others.length > 0 && h("div.habit-group", null, h("div.day-head", null, h("h4", null, upper(t("habits_other_days")))), rows(others)));
       list.scrollTop = top;
     }
     return { node: node, update: update, show: update, resize: function () {}, newDay: function () { if (shownDay !== L.startOfDay(Date.now())) { refreshStreaks(); update(); } } };
@@ -1323,7 +1328,15 @@
           h("p.note.split", null, h("span", null, L.isAutomatic(x, now) ? t("habit_is_automatic") : days < L.AUTOMATIC_DAYS ? L.AUTOMATIC_DAYS - days + " " + t("days_until_automatic") : ""), h("span", null, days + " / " + L.AUTOMATIC_DAYS))),
         h("div.block", null, caption(t("activity")), dayGrid(18, counts, L.startOfDay(x.createdAt), true)),
         texts.length > 0 && h("div.texts", null, h("hr"), texts.map(function (p) { return h("div", null, caption(t(p[0])), h("p", null, p[1])); })),
-        h("div.section", null, texts.length === 0 && h("hr"), row(t("web_calendar"), t("web_calendar_note"), icon("calendar"), { onclick: function () {
+        h("div.section", null, texts.length === 0 && h("hr"),
+          "Notification" in window && toggle(t("enable_notifications"), t("web_reminder_note"), hasReminder(x), function (on) {
+            return (on ? askForNotifications() : Promise.resolve(true)).then(function (ok) {
+              x.notificationsEnabled = on && ok;
+              saveHabits();
+              return ok;
+            });
+          }),
+          row(t("web_calendar"), t("web_calendar_note"), icon("calendar"), { onclick: function () {
           download(L.calendarFile(x, Date.now()), "text/calendar", x.title.replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "").slice(0, 40) + ".ics");
         } })));
     });
@@ -1379,19 +1392,17 @@
       field("identityStatement", "identity_statement", "identity_statement_example", "identity_based_description"),
       field("cue", "cue", "cue_example"), field("ifThenStatement", "if_then_statement", "if_then_example"),
       field("reward", "reward", "reward_example"), field("description", "why_important"));
-    var reminderNote = h("p.note", { hidden: !draft.notificationsEnabled }, t("web_reminder_note"));
 
     api = sheet(t(habit ? "edit_habit" : "new_habit"), function () {
       return h("form.page", { onsubmit: function (e) { e.preventDefault(); if (!save.disabled) submit(); } }, caption(t("habit_name")), name, h("hr"),
         h("div.block.days-block", null, caption(t("days_of_week")), days), h("hr"),
         toggle(t("set_specific_time"), null, !!at, function (on) { timeRow.hidden = !on; if (on) setTime(); else draft.scheduledTime = null; }), timeRow,
-        "Notification" in window && toggle(t("enable_notifications"), null, draft.notificationsEnabled, function (on) {
+        "Notification" in window && toggle(t("enable_notifications"), t("web_reminder_note"), hasReminder(draft), function (on) {
           return (on ? askForNotifications() : Promise.resolve(true)).then(function (ok) {
             draft.notificationsEnabled = on && ok;
-            reminderNote.hidden = !draft.notificationsEnabled;
             return ok;
           });
-        }), reminderNote, details,
+        }), details,
         habit && h("button.delete", { type: "button", onclick: function () {
           confirmDialog(t("delete_habit"), t("delete_habit_confirmation"), t("delete"), function () {
             habits = habits.filter(function (x) { return x.id !== habit.id; });
@@ -1637,7 +1648,9 @@
     screens.timer = buildTimer(); screens.focus = buildFocus(); screens.clock = buildClock(); screens.habits = buildHabits(); screens.stopwatch = buildStopwatch();
     if (!L.isActive(timers.pomodoro)) timers.pomodoro.total = phaseSeconds(timers.pomodoro.phase);
     tabButtons.forEach(function (b) { b.lastChild.textContent = t(b.dataset.tab); });
-    fill(root, h("main", null, TABS.map(function (name) { return screens[name].node; })), h("nav.tabs", { "aria-label": "Dieter Clock" }, tabButtons));
+    fill(root,
+      h("nav.tabs", { "aria-label": "Dieter Clock" }, h("span.brand", null, "Dieter Clock"), h("div.tab-list", null, tabButtons), iconButton("gear", t("settings"), function () { openSettings(); })),
+      h("main", null, TABS.map(function (name) { return screens[name].node; })));
 
     tick(); // Settles what ended while the page was closed.
     TABS.forEach(function (name) { screens[name].update(); });
