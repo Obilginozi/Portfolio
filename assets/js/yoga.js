@@ -9,7 +9,8 @@
 
   /* ---------- Poses: Turkish name, Sanskrit name, how, easier way ---------- */
   // side: done once per side. moves: keeps moving during the hold.
-  // fix: always the same length. quiet: no ticks at the end.
+  // fix: always the same length. quiet: no ticks at the end. end: says the
+  // clip "<pose>-end" shortly before the hold is over.
   var P = {
     nefes: { n: "Bağdaşta nefes", a: "Sukhasana", moves: 1, fix: 1, h: "Bağdaş kur, omurganı uzat. Burnundan yavaşça nefes al, daha uzun ver.", e: "Dizlerin havada kalıyorsa sırtını duvara yasla ya da bacaklarını uzat." },
     kedi: { n: "Kedi ve inek", a: "Marjaryasana, Bitilasana", moves: 1, fix: 1, h: "Ellerin omuz, dizlerin kalça altında. Nefes alırken belini çukurlaştır, verirken sırtını yuvarla.", e: "Bileklerin ağrırsa yumruklarının üstünde dur." },
@@ -30,6 +31,7 @@
     dortsekil: { n: "Yatarak dört", a: "Supta Kapotasana", side: "Sağ bilek üstte|Sol bilek üstte", h: "Sırtüstü yat, bir bileğini öbür dizinin üstüne koy. Alttaki uyluğunu kendine çek.", e: "Alttaki ayağını yerde bırak." },
     kopru: { n: "Köprü", a: "Setu Bandha Sarvangasana", h: "Sırtüstü yat, ayakların kalça genişliğinde. Tabanlarını bastır, kalçanı kaldır.", e: "Kalçanı daha az kaldır. Başını yana çevirme." },
     bebek: { n: "Mutlu bebek", a: "Ananda Balasana", h: "Sırtüstü yat, ayaklarının dışını tut. Dizlerini koltuk altlarına yaklaştır.", e: "Ayaklarına yetişmiyorsan baldırlarını tut." },
+    duzbebek: { n: "Düz bacaklı mutlu bebek", a: "Ananda Balasana'nın bir çeşidi", end: 1, h: "Sırtüstü yat, ayaklarını ya da baldırlarını tut. Bacaklarını yavaşça iki yana uzat.", e: "Dizlerini bükük bırak ya da baldırlarının arkasından tut." },
     yanesneme: { n: "Oturarak yana esneme", a: "Parsva Sukhasana", side: "Sağa eğil|Sola eğil", h: "Bir elin yerde, öbür kolun başının üstünden yana uzasın. İki kalçan yerde.", e: "Yerdeki dirseğini bük, daha az eğil." },
     iplik: { n: "İğneye iplik", a: "Parsva Balasana", side: "Sağ kol altta|Sol kol altta", h: "Dört ayak üstünde bir kolunu göğsünün altından geçir. Omzunu ve yanağını mata bırak.", e: "Omzun inmiyorsa başını öbür koluna yasla." },
     dag: { n: "Dağ duruşu", a: "Tadasana", moves: 1, fix: 1, h: "Ayakta dik dur. Nefes alırken kollarını yukarı uzat, verirken indir.", e: "Omzun rahatsızsa kollarını omuz hizasında bırak." },
@@ -62,6 +64,7 @@
     dortsekil: ["Lying figure four", "Lie on your back and rest one ankle on the other knee. Pull the lower thigh toward you.", "Right ankle on top|Left ankle on top"],
     kopru: ["Bridge", "Lie on your back, feet hip width apart. Press your feet down and lift your hips."],
     bebek: ["Happy baby", "Lie on your back and hold the outside of your feet. Bring your knees toward your armpits."],
+    duzbebek: ["Straight-leg happy baby", "Lie on your back and hold your feet or your calves. Slowly lengthen your legs out to the sides."],
     yanesneme: ["Seated side bend", "One hand on the floor, the other arm reaching over your head. Keep both hips down.", "Lean to the right|Lean to the left"],
     iplik: ["Thread the needle", "On all fours, slide one arm under your chest. Rest your shoulder and cheek on the mat.", "Right arm under|Left arm under"],
     dag: ["Mountain pose", "Stand tall. Breathe in and reach your arms up. Breathe out and lower them."],
@@ -77,7 +80,7 @@
   // c is the colour set of gym.css, face the drawing on the tile (pose, crop).
   // brief is the same day in about ten minutes.
   var DAYS = [
-    { id: "kalca", c: "ok", name: "Kalça ve bacak", face: ["alcak", "14 30 90 90"], ps: [["nefes", 60], ["kedi", 60], ["cocuk", 40], ["kopek", 30], ["alcak", 30], ["yarimspagat", 30], ["onegil", 30], ["basdiz", 35], ["kelebek", 60], ["dortsekil", 35], ["dizgogus", 30], ["savasana", 180]], brief: [["kedi", 60], ["kopek", 30], ["alcak", 30], ["yarimspagat", 30], ["kelebek", 60], ["dortsekil", 35], ["savasana", 90]] },
+    { id: "kalca", c: "ok", name: "Kalça ve bacak", face: ["alcak", "14 30 90 90"], ps: [["nefes", 60], ["kedi", 60], ["cocuk", 40], ["kopek", 30], ["alcak", 30], ["yarimspagat", 30], ["onegil", 30], ["basdiz", 35], ["kelebek", 60], ["dortsekil", 35], ["dizgogus", 30], ["duzbebek", 40], ["savasana", 180]], brief: [["kedi", 60], ["kopek", 30], ["alcak", 30], ["yarimspagat", 30], ["kelebek", 60], ["dortsekil", 35], ["duzbebek", 40], ["savasana", 90]] },
     { id: "sirt", c: "run", name: "Sırt ve omuz", face: ["kedi", "8 40 82 82"], ps: [["nefes", 60], ["kedi", 60], ["iplik", 30], ["yavru", 40], ["sfenks", 40], ["cocuk", 30], ["kobra", 20], ["kopek", 30], ["yanesneme", 30], ["otburgu", 30], ["kopru", 30], ["burgu", 40], ["bebek", 40], ["savasana", 180]], brief: [["kedi", 60], ["iplik", 30], ["sfenks", 40], ["cocuk", 30], ["yanesneme", 30], ["kopru", 30], ["burgu", 40], ["savasana", 90]] },
     { id: "tum", c: "bacak", name: "Tüm vücut", face: ["savasci", "10 24 98 98"], ps: [["nefes", 45], ["kedi", 45], ["dag", 45], ["onegil", 30], ["kopek", 30], ["alcak", 30], ["savasci", 25], ["ucgen", 30], ["agac", 30], ["cocuk", 40], ["genis", 40], ["oturone", 40], ["kopru", 30], ["burgu", 40], ["savasana", 180]], brief: [["kedi", 45], ["onegil", 30], ["kopek", 30], ["alcak", 30], ["savasci", 25], ["agac", 30], ["oturone", 40], ["burgu", 40], ["savasana", 90]] },
     { id: "gevse", c: "pump", opt: 1, name: "Gevşeme", face: ["nefes", "18 30 84 84"], ps: [["nefes", 90], ["yanesneme", 30], ["kedi", 60], ["cocuk", 60], ["kelebek", 75], ["oturone", 50], ["burgu", 50], ["bebek", 50], ["duvar", 180], ["savasana", 240]], brief: [["nefes", 90], ["cocuk", 60], ["kelebek", 75], ["burgu", 50], ["bebek", 50], ["savasana", 120]] }
@@ -201,7 +204,7 @@
   function preload(d) {
     if (!S.voice || !AC) return;
     var names = ["last", "switch", "done"], i = 0;
-    steps(d).forEach(function (s) { names.push(s.id, s.id + "-how"); if (s.side) names.push(s.id + (s.second ? "-2" : "-1")); });
+    steps(d).forEach(function (s) { names.push(s.id, s.id + "-how"); if (s.p.end) names.push(s.id + "-end"); if (s.side) names.push(s.id + (s.second ? "-2" : "-1")); });
     names.splice(names.length, 0, names.shift(), names.shift(), names.shift());
     function next() { if (R && i < names.length) clip(names[i++]).then(next); }
     next(); next(); next();
@@ -213,7 +216,7 @@
       WL = l; l.addEventListener("release", function () { WL = null; });
     }).catch(function () {});
   }
-  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") { wake(); run(); } });
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") { wake(); run(); if (!R && DAY !== today()) render(); } });
 
   /* ---------- The running session ---------- */
   // R: { day, plan: [{k: ready|hold, at, len, i, s}], cues: [[second, kind]], ... }
@@ -225,6 +228,7 @@
       t += S.gap;
       list.push({ k: "hold", at: t, len: s.len, i: i, s: s });
       cues.push([t, "bell"]);
+      if (s.p.end) cues.push([t + s.len - 9, s.id + "-end"]);
       if (!s.p.quiet) for (var x = 3; x > 0; x--) cues.push([t + s.len - x, "tick"]);
       t += s.len;
     });
@@ -263,7 +267,7 @@
     if (t >= R.end) { bell(); finish(); return; }
     // A sound that is already late (the phone was locked) is skipped, not played
     for (; R.held === null && R.cue < R.cues.length && R.cues[R.cue][0] <= t; R.cue++) {
-      if (t - R.cues[R.cue][0] < 0.7) { if (R.cues[R.cue][1] === "bell") bell(); else tick3(); }
+      if (t - R.cues[R.cue][0] < 0.7) { var c = R.cues[R.cue][1]; if (c === "bell") bell(); else if (c === "tick") tick3(); else say([c]); }
     }
     var p = phase(t), key = p.k + p.i;
     if (R.shown !== key) {
@@ -295,6 +299,7 @@
   }
 
   /* ---------- Views ---------- */
+  var DAY = ""; // the date on screen, a new day draws the page again
   var ICON = {
     info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.700v.01"/>',
     next: '<path d="M8.5 4.5L16 12l-7.5 7.5"/>',
@@ -314,10 +319,45 @@
     return '<label class="line"><span>' + label + "</span><select " + attr + ">" + opts.map(function (o) { return '<option value="' + o[0] + '"' + (String(o[0]) === String(cur) ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>" + icon("pick", "icon line__pick") + "</label>";
   }
 
+  /* ---------- Small surprises ---------- */
+  var HEART = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICON.heart + "</svg>";
+  var LOTUS = '<svg viewBox="-50 -52 100 58" aria-hidden="true">' + [74, -74, 38, -38, 0].map(function (a) { return '<path transform="rotate(' + a + ')" d="M0 0C-15 -12 -15 -32 0 -50C15 -32 15 -12 0 0Z"/>'; }).join("") + "</svg>";
+  function birthday() { return today().slice(5) === "02-22"; }
+  // Hearts and lotuses fall all day long, over every screen
+  function rain() {
+    var el = $(".rain");
+    if (!birthday()) { if (el) el.remove(); return; }
+    if (el) return;
+    el = document.createElement("div");
+    el.className = "rain";
+    el.setAttribute("aria-hidden", "true");
+    for (var i = 0, h = ""; i < 24; i++) {
+      var time = 10 + Math.random() * 9;
+      h += '<i class="' + (i % 2 ? "is-lotus" : "is-heart") + '" style="left:' + ((i + Math.random()) * 100 / 24).toFixed(1) + "%;--size:" + Math.round(12 + Math.random() * 12) + "px;--sway:" + Math.round(Math.random() * 80 - 40) + "px;--turn:" + Math.round(Math.random() * 120 - 60) + "deg;animation-duration:" + time.toFixed(1) + "s;animation-delay:-" + (Math.random() * time).toFixed(1) + 's">' + (i % 2 ? LOTUS : HEART) + "</i>";
+    }
+    el.innerHTML = h;
+    document.body.appendChild(el);
+  }
+  function vBirthday() { return birthday() ? '<div class="bday" data-lotus>' + LOTUS + "<h2>Doğum günün kutlu olsun.</h2><p>Seni çok seviyorum.</p></div>" : ""; }
+  // Hold a finger on the lotus: hearts rise from it until it is lifted
+  var LOVE = null;
+  function love(x, y) {
+    for (var i = 0; i < 2; i++) {
+      var el = document.createElement("i");
+      el.className = "love";
+      el.setAttribute("aria-hidden", "true");
+      el.style.cssText = "left:" + x + "px;top:" + y + "px;--size:" + Math.round(16 + Math.random() * 20) + "px;--x:" + Math.round(Math.random() * 200 - 100) + "px;--y:" + Math.round(-120 - Math.random() * 180) + "px;--turn:" + Math.round(Math.random() * 60 - 30) + "deg";
+      el.innerHTML = HEART;
+      el.addEventListener("animationend", function () { this.remove(); });
+      document.body.appendChild(el);
+    }
+  }
+  function letGo() { if (LOVE) { clearTimeout(LOVE.wait); clearInterval(LOVE.id); LOVE = null; } }
+
   function vToday() {
     var next = nextDay(), d = dayOf(CUR || next), wk = thisWeek(), n = wk.length, last = S.hist[S.hist.length - 1];
     var note = !last ? "Haftada 3 gün, aralarında birer gün boşluk bırakmaya çalış." : last.d === today() ? "Bugün yaptın. Yarın dinlenebilirsin." : n >= GOAL ? "Bu haftanın hedefi tamam. 4. gün istersen." : "Hedefe " + (GOAL - n) + " gün kaldı.";
-    var h = '<div class="days">' + DAYS.map(function (x, i) {
+    var h = vBirthday() + '<div class="days">' + DAYS.map(function (x, i) {
       return '<button type="button" class="day' + (x.id === next ? " day--next" : "") + '" data-c="' + x.c + '" data-day="' + x.id + '" aria-pressed="' + (x === d) + '">' + dayIcon(x) + '<span class="day__n">' + minutes(x) + ' <small>dk</small></span><span class="day__name">' + x.name + "<small>" + (x.id === next ? "Sırada" : x.opt ? "Opsiyonel" : i + 1 + ". gün") + "</small></span></button>";
     }).join("") + "</div>";
     h += '<div class="switch switch--len" role="group" aria-label="Seans uzunluğu">' + [["Tam seans", false], ["Kısa seans", true]].map(function (x) { return '<button type="button" data-brief="' + (x[1] ? 1 : 0) + '"' + (S.brief === x[1] ? ' aria-current="true"' : "") + ">" + x[0] + "</button>"; }).join("") + "</div>";
@@ -410,7 +450,7 @@
 
   function vPlay() {
     return '<div class="mat play" id="play" data-c="' + R.day.c + '"><div class="weeks" style="grid-template-columns:repeat(' + R.n + ',1fr)" aria-hidden="true">' + "<span></span>".repeat(R.n) + '</div><div class="card play__pose"><button type="button" class="play__info" data-play="info" aria-label="Poz hakkında bilgi">' + icon("info") + '</button><div id="p-fig"></div><p id="p-how"></p></div>' +
-      '<div class="mat__panel" id="p-panel" role="timer"><div class="bloom" aria-hidden="true"><div class="breath">' + lotus() + '</div></div><p id="t-label"></p><p class="mat__time" id="t-time"></p><p class="breath__cue" id="t-breath" aria-hidden="true"></p><div class="mat__bar"><i></i></div></div>' +
+      '<div class="mat__panel" id="p-panel" role="timer" data-lotus><div class="bloom" aria-hidden="true"><div class="breath">' + lotus() + '</div></div><p id="t-label"></p><p class="mat__time" id="t-time"></p><p class="breath__cue" id="t-breath" aria-hidden="true"></p><div class="mat__bar"><i></i></div></div>' +
       '<p class="play__next" id="p-next"></p><div class="mat__keys" id="keys"></div></div>';
   }
   function vKeys() {
@@ -481,8 +521,10 @@
 
   function render() {
     document.body.classList.toggle("is-playing", !!R);
+    rain();
     $(".dock").hidden = !!R;
     if (R) { $("#view").innerHTML = vPlay(); vKeys(); R.shown = null; run(); return; }
+    DAY = today();
     $("#dt").textContent = longDate(new Date());
     document.querySelectorAll("nav button").forEach(function (b) { var on = b.dataset.tab === TAB; b.toggleAttribute("aria-current", on); if (on) $("h1").textContent = b.textContent.trim(); });
     $("#view").innerHTML = TAB === "today" ? vToday() : TAB === "learn" ? vLearn() : TAB === "hist" ? vHist() : vSet();
@@ -509,6 +551,15 @@
     }
     if (b || e.target === this || e.target.closest(".sheet__close")) this.close();
   });
+
+  $("#view").addEventListener("pointerdown", function (e) {
+    letGo();
+    if (!e.isPrimary || !e.target.closest("[data-lotus]")) return;
+    var hold = LOVE = { x: e.clientX, y: e.clientY };
+    hold.wait = setTimeout(function () { love(hold.x, hold.y); hold.id = setInterval(function () { love(hold.x, hold.y); }, 140); }, 550);
+  });
+  ["pointerup", "pointercancel", "blur"].forEach(function (k) { window.addEventListener(k, letGo); });
+  $("#view").addEventListener("contextmenu", function (e) { if (e.target.closest("[data-lotus]")) e.preventDefault(); });
 
   $("#view").addEventListener("change", function (e) {
     var t = e.target;

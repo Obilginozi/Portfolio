@@ -86,6 +86,10 @@
       { hip: [66, 103], t: 179, arm: [58, 88], leg: { u: -108, f: -80 }, toe: [70, 63] },
       { hip: [66, 102], t: 179, arm: [48, 77], leg: { u: -152, f: -88 }, toe: [42, 71] }
     ] },
+    duzbebek: { front: 1, top: 1, still: MAT, poses: [
+      { hip: [60, 80], t: -90, arm: [82, 60], leg: [82, 60] },
+      { hip: [60, 80], t: -90, arm: [95, 55], leg: [95, 56] }
+    ] },
     yanesneme: { front: 1, poses: [
       { hip: [60, 95], t: -90, arm: [84, 90], other: [50, 40], leg: CROSS },
       { hip: [60, 95], t: -68, arm: [97, 94], other: [82, 46], leg: { u: 15, f: 172 }, armBend: 1 }

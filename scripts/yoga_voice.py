@@ -5,7 +5,8 @@ Run it again after changing a sentence of `EN` in assets/js/yoga.js.
 
 Needs ffmpeg, `pip install kokoro-onnx` (Python 3.11-3.13) and two files from
 https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0
-Usage: python scripts/yoga_voice.py <folder with kokoro-v1.0.onnx and voices-v1.0.bin>
+Usage: python scripts/yoga_voice.py <folder with kokoro-v1.0.onnx and voices-v1.0.bin> [clip ...]
+Without clip names it records all except ONCE, which may hold a hand-made ending.
 The voice is "Nicole" of Kokoro-82M (Apache 2.0).
 """
 import json
@@ -20,6 +21,7 @@ from kokoro_onnx import Kokoro
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "assets", "audio", "yoga")
 VOICE, SPEED, PAUSE = "af_nicole", 0.9, 0.55  # seconds between sentences
+ONCE = {"duzbebek-end": "You are doing so beautifully."}
 
 
 def sentences():
@@ -46,7 +48,9 @@ def main():
     model = sys.argv[1]
     kokoro = Kokoro(os.path.join(model, "kokoro-v1.0.onnx"), os.path.join(model, "voices-v1.0.bin"))
     os.makedirs(OUT, exist_ok=True)
-    for name, text in sentences().items():
+    wanted = sys.argv[2:]
+    clips = {k: v for k, v in {**sentences(), **ONCE}.items() if (k in wanted if wanted else k not in ONCE)}
+    for name, text in clips.items():
         parts = []
         for line in re.findall(r"[^.]+\.", text):
             x, rate = kokoro.create(line.strip(), voice=VOICE, speed=SPEED, lang="en-us")

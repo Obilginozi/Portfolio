@@ -523,6 +523,141 @@
   fill: var(--soft);
 }
 
+/* ---------- Small surprises ---------- */
+
+.bday {
+  /* Its words stay in front of the rain */
+  position: relative;
+  z-index: 6;
+  display: grid;
+  justify-items: center;
+  margin-bottom: 14px;
+  padding: 24px 20px 26px;
+  border-radius: 26px;
+  text-align: center;
+  color: #fff;
+  background: radial-gradient(circle at 50% 0, #d6457f, #8d2560);
+}
+
+.bday svg {
+  width: 84px;
+  margin-bottom: 12px;
+  fill: #ffd3e4;
+  stroke: #b8366f;
+  stroke-width: 2.5;
+}
+
+.bday h2 {
+  font-size: 26px;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.bday p {
+  margin-top: 6px;
+  font-size: 19px;
+}
+
+[data-lotus] {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.rain {
+  position: fixed;
+  z-index: 5;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.rain i {
+  position: absolute;
+  top: -40px;
+  width: var(--size);
+  opacity: 0.75;
+  animation: rain 12s linear infinite;
+}
+
+.rain svg,
+.love svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  fill: var(--pink);
+}
+
+.rain .is-lotus {
+  width: calc(var(--size) * 1.6);
+}
+
+.rain .is-lotus svg {
+  fill: #c07af5;
+  stroke: var(--bg);
+  stroke-width: 2;
+}
+
+@keyframes rain {
+  50% {
+    transform: translate3d(var(--sway), 52vh, 0) rotate(var(--turn));
+  }
+
+  100% {
+    transform: translate3d(0, calc(100vh + 80px), 0) rotate(calc(var(--turn) * -1));
+  }
+}
+
+.love {
+  position: fixed;
+  z-index: 8;
+  width: var(--size);
+  margin: calc(var(--size) / -2);
+  pointer-events: none;
+  animation: love 1.7s ease-out forwards;
+}
+
+.love svg {
+  fill: #ff6f95;
+}
+
+@keyframes love {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+
+  20% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--x), var(--y), 0) rotate(var(--turn));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rain {
+    display: none;
+  }
+
+  .love {
+    animation-name: love-still;
+  }
+
+  @keyframes love-still {
+    50% {
+      opacity: 1;
+    }
+
+    100% {
+      opacity: 0;
+    }
+  }
+}
+
 /* ---------- Weekly streak ---------- */
 
 .streak {

@@ -47,6 +47,7 @@
     dortsekil: { s: ["kalca"], w: [], y: "Kalçanın derinindeki döndürücü kaslara, örneğin piriformise ulaşır. Dizi güvercin pozundan daha az yorar.", m: "Üstteki ayağı gevşek bırakmak. Ayak bileğini hafif bük, dizin korunsun." },
     kopru: { s: ["kalcaon", "gogus"], w: ["kalca", "ark", "bel"], y: "Kalçayı güçlendirirken kalça önünü açar. Uzun oturmanın iyi bir karşılığıdır.", m: "Dizlerin yana açılması. Dizlerin kalça genişliğinde kalsın." },
     bebek: { s: ["ic", "kalca", "bel"], w: [], y: "Kalçayı ve beli yerde, yük bindirmeden gevşetir.", m: "Kuyruk sokumunu havaya kaldırmak. Belin yere yayılsın." },
+    duzbebek: { s: ["ic", "ark", "baldir"], w: [], y: "İç ve arka uyluğu, sırtına yük bindirmeden aynı anda uzatır.", m: "Bacakları çekip kuyruk sokumunu havaya kaldırmak. Belin yerde kalsın, bacakların gerekirse bükülsün." },
     yanesneme: { s: ["yan", "kanat"], w: [], y: "Kaburga aralarını açar, nefesin yanlara genişlemesine yardım eder.", m: "Öne kapanmak. Göğsün karşıya baksın, iki kalçan yerde kalsın." },
     iplik: { s: ["sirt", "omuz"], w: [], y: "Kürek kemiklerinin arasını ve omuz arkasını gevşetir.", m: "Ağırlığı boyna vermek. Yük omzunda olsun." },
     dag: { s: ["kanat"], w: ["onuyluk", "kalca", "bel"], y: "Bütün ayakta pozların temeli. Dengeli ve uzun durmayı öğretir.", m: "Dizleri kilitlemek ve beli çukurlaştırmak." },
@@ -88,7 +89,7 @@
     { c: "run", t: "Nasıl artırılır?", lead: "Belirleyici olan toplam süre, zorlamak değil.", art: ART_DOSE, body: [
       ["Ne kadar esnemeli?", "Kazanç, bir kas grubu haftada toplam 10 dakika kadar esnediğinde en yüksek düzeye çıkıyor. Daha fazlası ek esneklik getirmemiş."],
       ["Ne o kadar önemli değil?", "Süreyi kaç güne böldüğün, ne kadar sert esnediğin, yaşın ve cinsiyetin sonucu belirgin değiştirmemiş. Başta daha az esnek olanlar ise daha çok ilerlemiş."],
-      ["Bu programda", "Üç günü tam yaparsan bacak arkan haftada yaklaşık 5,5 dakika esner. Tutuşlar uzadıkça bu 8 dakikaya çıkar."],
+      ["Bu programda", "Üç günü tam yaparsan bacak arkan haftada yaklaşık 6 dakika esner. Tutuşlar uzadıkça bu 9 dakikaya çıkar."],
       ["Güç çalışması da sayılır", "Ağırlıkla yapılan güç çalışması, hareket açıklığını esneme kadar artırmış. Sadece vücut ağırlığıyla yapılanlarda bu etki görülmemiş."]
     ], sure: "189 çalışma ve 6.654 yetişkin. 10 dakika bir ortalamadır, sende biraz farklı olabilir.", src: [["Ingram ve ark. 2025, esneme dozu", "https://pubmed.ncbi.nlm.nih.gov/39614059/"], ["Alizadeh ve ark. 2023, güç çalışması", "https://pubmed.ncbi.nlm.nih.gov/36622555/"]] },
     { c: "bacak", t: "Nasıl korunur?", lead: "Ara verince hepsi gitmez, ama azalır.", art: ART_KEEP, body: [
