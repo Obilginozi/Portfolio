@@ -75,11 +75,12 @@
 
   /* ---------- Programme: [pose, seconds (per side)] ---------- */
   // c is the colour set of gym.css, face the drawing on the tile (pose, crop).
+  // brief is the same day in about ten minutes.
   var DAYS = [
-    { id: "kalca", c: "ok", name: "Kalça ve bacak", face: ["alcak", "14 30 90 90"], ps: [["nefes", 60], ["kedi", 60], ["cocuk", 40], ["kopek", 30], ["alcak", 30], ["yarimspagat", 30], ["onegil", 30], ["basdiz", 35], ["kelebek", 60], ["dortsekil", 35], ["dizgogus", 30], ["savasana", 180]] },
-    { id: "sirt", c: "run", name: "Sırt ve omuz", face: ["kedi", "8 40 82 82"], ps: [["nefes", 60], ["kedi", 60], ["iplik", 30], ["yavru", 40], ["sfenks", 40], ["cocuk", 30], ["kobra", 20], ["kopek", 30], ["yanesneme", 30], ["otburgu", 30], ["kopru", 30], ["burgu", 40], ["bebek", 40], ["savasana", 180]] },
-    { id: "tum", c: "bacak", name: "Tüm vücut", face: ["savasci", "10 24 98 98"], ps: [["nefes", 45], ["kedi", 45], ["dag", 45], ["onegil", 30], ["kopek", 30], ["alcak", 30], ["savasci", 25], ["ucgen", 30], ["agac", 30], ["cocuk", 40], ["genis", 40], ["oturone", 40], ["kopru", 30], ["burgu", 40], ["savasana", 180]] },
-    { id: "gevse", c: "pump", opt: 1, name: "Gevşeme", face: ["nefes", "18 30 84 84"], ps: [["nefes", 90], ["yanesneme", 30], ["kedi", 60], ["cocuk", 60], ["kelebek", 75], ["oturone", 50], ["burgu", 50], ["bebek", 50], ["duvar", 180], ["savasana", 240]] }
+    { id: "kalca", c: "ok", name: "Kalça ve bacak", face: ["alcak", "14 30 90 90"], ps: [["nefes", 60], ["kedi", 60], ["cocuk", 40], ["kopek", 30], ["alcak", 30], ["yarimspagat", 30], ["onegil", 30], ["basdiz", 35], ["kelebek", 60], ["dortsekil", 35], ["dizgogus", 30], ["savasana", 180]], brief: [["kedi", 60], ["kopek", 30], ["alcak", 30], ["yarimspagat", 30], ["kelebek", 60], ["dortsekil", 35], ["savasana", 90]] },
+    { id: "sirt", c: "run", name: "Sırt ve omuz", face: ["kedi", "8 40 82 82"], ps: [["nefes", 60], ["kedi", 60], ["iplik", 30], ["yavru", 40], ["sfenks", 40], ["cocuk", 30], ["kobra", 20], ["kopek", 30], ["yanesneme", 30], ["otburgu", 30], ["kopru", 30], ["burgu", 40], ["bebek", 40], ["savasana", 180]], brief: [["kedi", 60], ["iplik", 30], ["sfenks", 40], ["cocuk", 30], ["yanesneme", 30], ["kopru", 30], ["burgu", 40], ["savasana", 90]] },
+    { id: "tum", c: "bacak", name: "Tüm vücut", face: ["savasci", "10 24 98 98"], ps: [["nefes", 45], ["kedi", 45], ["dag", 45], ["onegil", 30], ["kopek", 30], ["alcak", 30], ["savasci", 25], ["ucgen", 30], ["agac", 30], ["cocuk", 40], ["genis", 40], ["oturone", 40], ["kopru", 30], ["burgu", 40], ["savasana", 180]], brief: [["kedi", 45], ["onegil", 30], ["kopek", 30], ["alcak", 30], ["savasci", 25], ["agac", 30], ["oturone", 40], ["burgu", 40], ["savasana", 90]] },
+    { id: "gevse", c: "pump", opt: 1, name: "Gevşeme", face: ["nefes", "18 30 84 84"], ps: [["nefes", 90], ["yanesneme", 30], ["kedi", 60], ["cocuk", 60], ["kelebek", 75], ["oturone", 50], ["burgu", 50], ["bebek", 50], ["duvar", 180], ["savasana", 240]], brief: [["nefes", 90], ["cocuk", 60], ["kelebek", 75], ["burgu", 50], ["bebek", 50], ["savasana", 120]] }
   ];
   var MAIN = DAYS.filter(function (d) { return !d.opt; });
   var GOAL = 3; // sessions a week
@@ -102,8 +103,8 @@
 
   /* ---------- Storage ---------- */
   var KEY = "yoga.v1", THEME = "yoga.theme";
-  function fresh() { return { v: 1, level: "auto", gap: 10, sound: true, voice: true, hist: [] }; }
-  function valid(o) { return o && o.v === 1 && Array.isArray(o.hist) && o.hist.every(function (x) { return x && /^\d{4}-\d\d-\d\d$/.test(x.d) && P_DAY[x.day] && x.min >= 0; }); }
+  function fresh() { return { v: 1, level: "auto", gap: 10, sound: true, voice: true, brief: false, skip: [], hist: [] }; }
+  function valid(o) { return o && o.v === 1 && Array.isArray(o.hist) && o.hist.every(function (x) { return x && /^\d{4}-\d\d-\d\d$/.test(x.d) && P_DAY[x.day] && x.min >= 0; }) && (o.skip === undefined || Array.isArray(o.skip)); }
   var P_DAY = {}; DAYS.forEach(function (d) { P_DAY[d.id] = 1; });
   function load() { try { var o = JSON.parse(localStorage.getItem(KEY)); if (valid(o)) return Object.assign(fresh(), o); } catch (e) {} return fresh(); }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast("Kaydedilemedi"); } }
@@ -122,6 +123,9 @@
   applyTheme();
 
   /* ---------- Which day, how long ---------- */
+  function weekOf(back) { var a = date(monday()), b; a.setDate(a.getDate() - 7 * back); b = new Date(a); b.setDate(b.getDate() + 7); a = iso(a); b = iso(b); return S.hist.filter(function (x) { return x.d >= a && x.d < b; }); }
+  // Weeks in a row with the goal reached; the running week can only add to it
+  function streak() { var n = weekOf(0).length >= GOAL ? 1 : 0, i = 1; while (weekOf(i).length >= GOAL) { n++; i++; } return n; }
   function thisWeek() { var m = monday(); return S.hist.filter(function (x) { return x.d >= m; }); }
   // The three days take turns. Once three are done this week, the optional one is next.
   function nextDay() {
@@ -133,12 +137,15 @@
   }
   function level() { return S.level === "auto" ? LEVELS[Math.min(LEVELS.length - 1, Math.floor(S.hist.length / STEP_UP))] : LEVELS.find(function (l) { return l[0] === S.level; }) || LEVELS[0]; }
   function secs(x) { return P[x[0]].fix ? x[1] : Math.round(x[1] * level()[2] / 5) * 5; }
-  // One entry per hold: a pose with two sides gives two
+  function poses(d) { return S.brief ? d.brief : d.ps; }
+  function skipped(id) { return S.skip.indexOf(id) >= 0; }
+  // One entry per hold: a pose with two sides gives two. Skipped poses are left out.
   function steps(d) {
     var out = [];
-    d.ps.forEach(function (x) {
+    poses(d).forEach(function (x) {
+      if (skipped(x[0])) return;
       var p = P[x[0]];
-      (p.side ? p.side.split("|") : [""]).forEach(function (side, i) { out.push({ id: x[0], p: p, side: side, en: (EN[x[0]][2] || "").split("|")[i], second: i === 1, len: secs(x) }); });
+      (p.side ? p.side.split("|") : [""]).forEach(function (side, i) { out.push({ id: x[0], p: p, side: side, second: i === 1, len: secs(x) }); });
     });
     return out;
   }
@@ -161,10 +168,43 @@
   }
   function bell() { tone(528, 2.4, 0.45); tone(1056, 1.4, 0.12); }
   function tick3() { tone(440, 0.25, 0.4); }
-  function hush() { try { speechSynthesis.cancel(); } catch (e) {} }
-  function say(text) {
-    if (!S.voice || !("speechSynthesis" in window)) return;
-    try { hush(); var u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = 0.92; speechSynthesis.speak(u); } catch (e) {}
+  // The guidance is recorded (scripts/yoga_voice.py), so it sounds the same on
+  // every phone. After changing a sentence of EN, record again and raise VOICE.
+  var VOICE = "1", CLIPS = {}, TALK = null;
+  function clip(name) {
+    if (!CLIPS[name]) CLIPS[name] = fetch("/assets/audio/yoga/" + name + ".mp3?v=" + VOICE)
+      .then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); })
+      .then(function (d) { return new Promise(function (ok, no) { AC.decodeAudioData(d, ok, no); }); })
+      .catch(function () { delete CLIPS[name]; return null; });
+    return CLIPS[name];
+  }
+  function hush() { if (TALK) TALK.forEach(function (s) { try { s.stop(); } catch (e) {} }); TALK = null; }
+  // Plays the clips one after another; a newer call or hush() stops them
+  function say(names) {
+    hush();
+    if (!S.voice || !AC) return;
+    var mine = TALK = [], asked = Date.now();
+    Promise.all(names.map(clip)).then(function (list) {
+      // Loaded too late (slow connection): better silent than out of step
+      if (TALK !== mine || Date.now() - asked > 3000) return;
+      var at = AC.currentTime + 0.05;
+      list.forEach(function (b) {
+        if (!b) return;
+        var s = AC.createBufferSource();
+        s.buffer = b; s.connect(AC.destination); s.start(at);
+        at += b.duration + 0.45;
+        mine.push(s);
+      });
+    });
+  }
+  // Fetch the session's clips in order, a few at a time, before they are needed
+  function preload(d) {
+    if (!S.voice || !AC) return;
+    var names = ["last", "switch", "done"], i = 0;
+    steps(d).forEach(function (s) { names.push(s.id, s.id + "-how"); if (s.side) names.push(s.id + (s.second ? "-2" : "-1")); });
+    names.splice(names.length, 0, names.shift(), names.shift(), names.shift());
+    function next() { if (R && i < names.length) clip(names[i++]).then(next); }
+    next(); next(); next();
   }
   function wake() {
     if (!("wakeLock" in navigator) || WL || !R) return;
@@ -195,6 +235,7 @@
     unlock();
     R = Object.assign(plan(dayOf(id)), { t0: Date.now(), held: null, cue: 0, shown: null, spent: 0, last: Date.now() });
     R.id = setInterval(run, 100);
+    preload(R.day);
     wake(); render(); scrollTo(0, 0);
   }
   function hold() {
@@ -229,12 +270,13 @@
       R.shown = key;
       show(p);
       if (R.held === null) {
-        if (p.k === "ready") say((p.i === R.n - 1 ? "Last pose. " : "") + (p.s.second ? "Switch sides. " : EN[p.s.id][0] + ". ") + p.s.en);
-        else if (!p.s.second) { var r = R; setTimeout(function () { if (R === r && R.shown === key && R.held === null) say(EN[p.s.id][1]); }, 1200); }
+        if (p.k === "ready") say((p.i === R.n - 1 ? ["last"] : []).concat(p.s.second ? "switch" : p.s.id, p.s.side ? p.s.id + (p.s.second ? "-2" : "-1") : []));
+        else if (!p.s.second) { var r = R; setTimeout(function () { if (R === r && R.shown === key && R.held === null) say([p.s.id + "-how"]); }, 1200); }
       }
     }
     $("#t-time").textContent = mmss(Math.ceil(p.at + p.len - t));
     $("#t-label").textContent = R.held !== null ? "Durdu" : p.k === "ready" ? (p.s.second ? "Taraf değiştir" : "Hazırlan") : p.s.side || (p.s.p.moves ? "Nefesinle hareket et" : "Pozda kal");
+    breathe(p, t);
     $("#play").style.setProperty("--done", Math.min(1, (t - p.at) / p.len).toFixed(4));
   }
   function stop() { clearInterval(R.id); R = null; hush(); try { if (WL) WL.release(); } catch (e) {} }
@@ -246,7 +288,7 @@
       S.hist.push({ d: today(), day: r.day.id, min: Math.max(1, Math.round(r.spent / 60)) });
       CUR = null; save();
       var longer = level()[0] !== before;
-      say("All done. Well done.");
+      say(["done"]);
       toast(longer ? "Kaydedildi. Artık pozlar biraz daha uzun" : "Kaydedildi, eline sağlık");
     } else toast("5 dakikadan kısa olduğu için kaydedilmedi");
     render(); scrollTo(0, 0);
@@ -259,6 +301,11 @@
     back: '<path d="M15.5 4.5L8 12l7.500 7.500"/>',
     pick: '<path d="M7 9l5-5 5 5M7 15l5 5 5-5"/>',
     time: '<circle cx="12" cy="13.500" r="7.500"/><path d="M12 9.500v4l2.500 1.500M9.500 2.500h5"/>',
+    close: '<path d="M7 7l10 10M17 7L7 17"/>',
+    good: '<path d="M12 3.500l2.600 5.400 5.900.800-4.300 4.100 1.100 5.900L12 16.900l-5.300 2.800 1.100-5.900L3.500 9.700l5.900-.800z"/>',
+    warn: '<path d="M12 4l9 16H3zM12 10v4.500M12 17.200v.01"/>',
+    easy: '<path d="M4 8h16M4 16h16M9 5v6M15 13v6"/>',
+    done: '<path d="M5 12.500l4.500 4.500L19 7.500"/>',
     heart: '<path d="M12 20C5 15.500 3 12 3 8.800 3 6 5.200 4 7.600 4c1.900 0 3.500 1 4.400 2.700C12.900 5 14.500 4 16.400 4 18.800 4 21 6 21 8.800 21 12 19 15.500 12 20z"/>'
   };
   function icon(k, c) { return '<svg class="' + (c || "icon") + '" viewBox="0 0 24 24" aria-hidden="true">' + ICON[k] + "</svg>"; }
@@ -273,29 +320,97 @@
     var h = '<div class="days">' + DAYS.map(function (x, i) {
       return '<button type="button" class="day' + (x.id === next ? " day--next" : "") + '" data-c="' + x.c + '" data-day="' + x.id + '" aria-pressed="' + (x === d) + '">' + dayIcon(x) + '<span class="day__n">' + minutes(x) + ' <small>dk</small></span><span class="day__name">' + x.name + "<small>" + (x.id === next ? "Sırada" : x.opt ? "Opsiyonel" : i + 1 + ". gün") + "</small></span></button>";
     }).join("") + "</div>";
+    h += '<div class="switch switch--len" role="group" aria-label="Seans uzunluğu">' + [["Tam seans", false], ["Kısa seans", true]].map(function (x) { return '<button type="button" data-brief="' + (x[1] ? 1 : 0) + '"' + (S.brief === x[1] ? ' aria-current="true"' : "") + ">" + x[0] + "</button>"; }).join("") + "</div>";
     h += '<button type="button" class="main-btn main-btn--start" id="go">Başlat</button>';
     h += '<div class="card sum" data-c="' + d.c + '"><div class="line"><svg class="ring' + (n >= GOAL ? " is-full" : "") + '" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="33"/><circle cx="40" cy="40" r="33" pathLength="100" stroke-dasharray="' + (n ? Math.min(100, n / GOAL * 100) : 0) + ' 200"' + (n ? "" : ' stroke="none"') + '/></svg><div><b class="sum__n">' + n + " <small>/ " + GOAL + " gün bu hafta</small></b><p>" + note + "</p></div></div>" +
       '<div class="line"><span class="badge" style="--badge:var(--deep)">' + icon("time") + "</span><div><b>" + level()[1] + " tutuş</b><p>" + levelText() + "</p></div></div>" +
       '<div class="line"><span class="badge" style="--badge:#d70015">' + icon("heart") + "</span><div><b>Acı değil, gerginlik</b><p>Hafif çekme normal. Keskin acı, uyuşma ya da baş dönmesi olursa pozdan çık.</p></div></div></div>";
-    h += '<h2 class="section">Pozlar</h2><div class="card">' + d.ps.map(function (x) {
-      var p = P[x[0]], s = secs(x);
-      return '<details class="log pose" data-c="' + d.c + '"><summary>' + GymMoves.pose(x[0], 1) + "<div><b>" + EN[x[0]][0] + '</b><span class="soft">' + (p.side ? "Her taraf " : "") + (s >= 60 ? mmss(s) + " dk" : s + " sn") + "</span></div>" + icon("next") + '</summary><div class="pose__body">' + GymMoves.svg(x[0]) + "<div><p>" + p.h + "</p><p><b>Zorlanırsan:</b> " + p.e + "</p></div></div>" + YogaInfo.card(x[0]) + otherNames(p) + "</details>";
-    }).join("") + "</div>";
-    h += '<h2 class="section">Bilgi kartları</h2><div class="card">' + YogaInfo.learn.map(function (x) {
-      return '<details class="log learn"><summary><div><b>' + x[0] + "</b></div>" + icon("next") + "</summary><p>" + x[1] + "</p></details>";
+    h += '<h2 class="section">Pozlar</h2><div class="card" data-c="' + d.c + '">' + poses(d).map(function (x) {
+      var s = secs(x);
+      return row(x[0], EN[x[0]][0], skipped(x[0]) ? "Atlanıyor" : (P[x[0]].side ? "Her taraf " : "") + (s >= 60 ? mmss(s) + " dk" : s + " sn"), 'data-pose="' + x[0] + '"', skipped(x[0]) ? " row--off" : "");
     }).join("") + "</div>";
     return h;
   }
-  function otherNames(p) { return '<p class="info__names">Türkçesi: ' + p.n + "<br>Sanskritçesi: " + p.a + "</p>"; }
+  // Crop a small figure to itself, so lying poses are not tiny
+  function fit(el) {
+    var x0 = 120, y0 = 120, x1 = 0, y1 = 0;
+    [].slice.call(el.children, 2).forEach(function (c) {
+      if (!c.getAttribute("d")) return;
+      var b = c.getBBox();
+      x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.width); y1 = Math.max(y1, b.y + b.height);
+    });
+    var size = Math.max(64, x1 - x0 + 18, y1 - y0 + 18);
+    el.setAttribute("viewBox", [(x0 + x1 - size) / 2, (y0 + y1 - size) / 2, size, size].map(Math.round).join(" "));
+  }
+  function row(pose, title, note, attr, cls) {
+    return '<button type="button" class="row' + (cls || "") + '" ' + attr + '><span class="row__fig">' + GymMoves.pose(pose, 1) + "</span><span><b>" + title + "</b>" + (note ? "<small>" + note + "</small>" : "") + "</span>" + icon("next") + "</button>";
+  }
+
+  /* ---------- Learn: the guide, tips, every pose ---------- */
+  function vLearn() {
+    return '<h2 class="section section--first">Esneklik rehberi</h2><div class="guide">' + YogaInfo.guide.map(function (g, i) {
+      return '<button type="button" class="guide__card" data-c="' + g.c + '" data-guide="' + i + '">' + g.art + "<b>" + g.t + "</b><span>" + g.lead + "</span></button>";
+    }).join("") + '</div><h2 class="section">Kısa bilgiler</h2><div class="card">' + YogaInfo.tips.map(function (x, i) {
+      return row(x[2], x[1], "", 'data-c="' + x[0] + '" data-tip="' + i + '"');
+    }).join("") + '</div><h2 class="section">Bütün pozlar</h2><div class="library">' + YogaInfo.ids.map(function (id) {
+      return '<button type="button" class="tile" data-c="' + colorOf(id) + '" data-pose="' + id + '">' + GymMoves.pose(id, 1) + "<b>" + EN[id][0] + "</b></button>";
+    }).join("") + '</div><p class="foot">Bu kartlar genel bilgi verir, doktorun ya da fizyoterapistin yerini tutmaz.</p>';
+  }
+  function colorOf(id) { return DAYS.find(function (d) { return d.ps.some(function (x) { return x[0] === id; }); }).c; }
+
+  /* ---------- Cards on the sheet from the bottom ---------- */
+  function openSheet(c, label, html, closed) {
+    var sheet = $("#sheet");
+    sheet.dataset.c = c;
+    sheet.setAttribute("aria-label", label);
+    sheet.innerHTML = '<div class="sheet__bar"><button type="button" class="sheet__close" aria-label="Kapat">' + icon("close") + "</button></div>" + html;
+    sheet.onclose = closed || null;
+    if (!sheet.open) sheet.showModal();
+    sheet.scrollTop = 0;
+    GymMoves.start(sheet);
+  }
+  function hero(pose, title) { return '<div class="hero">' + GymMoves.svg(pose) + "<h2>" + title + "</h2></div>"; }
+  function point(k, title, text) { return '<div class="point">' + icon(k) + "<div><h3>" + title + "</h3><p>" + text + "</p></div></div>"; }
+  function poseSheet(id, c, closed) {
+    var p = P[id], x = YogaInfo.info[id], m = YogaInfo.muscles(id);
+    openSheet(c, EN[id][0], hero(id, EN[id][0]) + '<div class="sheet__body"><p class="lead">' + p.h + "</p>" +
+      (m ? '<details class="panel fold"><summary><h3>Esneyen ve çalışan kaslar</h3>' + icon("next") + "</summary>" + m + "</details>" : "") +
+      '<div class="points">' + point("good", "Neye yarar?", x.y) + point("warn", "Sık yapılan hata", x.m) + point("easy", "Zorlanırsan", p.e) + "</div>" +
+      (closed || id === "savasana" ? "" : '<button type="button" class="sheet__btn" data-skip="' + id + '">' + (skipped(id) ? "Programa geri ekle" : "Bu pozu programda atla") + "</button>") +
+      '<p class="names">Türkçesi: ' + p.n + "<br>Sanskritçesi: " + p.a + "</p></div>", closed);
+  }
+  function guideSheet(g) {
+    openSheet(g.c, g.t, '<div class="hero hero--deep">' + g.art + "<h2>" + g.t + '</h2></div><div class="sheet__body"><p class="lead">' + g.lead + "</p>" +
+      g.body.map(function (x) { return '<div class="text"><h3>' + x[0] + "</h3><p>" + x[1] + "</p></div>"; }).join("") +
+      '<div class="panel panel--src"><h3>Ne kadar kesin?</h3><p>' + g.sure + "</p>" + g.src.map(function (s) { return '<a href="' + s[1] + '" target="_blank" rel="noopener noreferrer">' + s[0] + "</a>"; }).join("") + "</div></div>");
+  }
+  function tipSheet(x) { openSheet(x[0], x[1], hero(x[2], x[1]) + '<div class="sheet__body"><p class="lead">' + x[3] + "</p></div>"); }
+
   function levelText() {
     if (S.level !== "auto") return "Süreyi Ayarlar'dan seçtin.";
     var i = LEVELS.indexOf(level());
     return i === LEVELS.length - 1 ? "En uzun süredesin." : STEP_UP * (i + 1) - S.hist.length + " seans sonra pozlar biraz uzar.";
   }
 
+  // The flower behind the clock, seen from above: closed while getting ready,
+  // breathing in the hold, and one more petal lights up for every twelfth done.
+  var PETALS = 12, IN = 4, OUT = 6; // seconds to breathe in and out
+  function lotus() {
+    function ring(turn, d) { for (var i = 0, h = ""; i < PETALS; i++) h += '<g transform="rotate(' + (i * 360 / PETALS + turn) + ')"><path d="' + d + '"/><path class="is-lit" data-petal="' + i + '" d="' + d + '"/></g>'; return h; }
+    return '<svg viewBox="-100 -100 200 200">' + ring(15, "M0 0C-30 -34 -25 -74 0 -98C25 -74 30 -34 0 0Z") + ring(0, "M0 0C-24 -26 -20 -54 0 -74C20 -54 24 -26 0 0Z") + "</svg>";
+  }
+  function breathe(p, t) {
+    var on = p.k === "hold", at = t - p.at, move = $(".breath").getAnimations ? $(".breath").getAnimations()[0] : null;
+    document.querySelectorAll("[data-petal]").forEach(function (x) { x.style.opacity = on ? Math.max(0, Math.min(1, at / p.len * PETALS - x.dataset.petal)).toFixed(2) : 0; });
+    // The flower follows the session clock, also after a pause or a locked phone
+    if (on && move && Math.abs(move.currentTime - at * 1000) > 150) move.currentTime = at * 1000;
+    $("#p-panel").classList.toggle("is-held", R.held !== null);
+    $("#t-breath").textContent = !on || p.s.p.quiet || R.held !== null ? "" : at % (IN + OUT) < IN ? "Nefes al" : "Nefes ver";
+  }
+
   function vPlay() {
     return '<div class="mat play" id="play" data-c="' + R.day.c + '"><div class="weeks" style="grid-template-columns:repeat(' + R.n + ',1fr)" aria-hidden="true">' + "<span></span>".repeat(R.n) + '</div><div class="card play__pose"><button type="button" class="play__info" data-play="info" aria-label="Poz hakkında bilgi">' + icon("info") + '</button><div id="p-fig"></div><p id="p-how"></p></div>' +
-      '<div class="mat__panel" id="p-panel" role="timer"><div class="mat__fill"></div><p id="t-label"></p><p class="mat__time" id="t-time"></p><div class="mat__bar"><i></i></div></div>' +
+      '<div class="mat__panel" id="p-panel" role="timer"><div class="bloom" aria-hidden="true"><div class="breath">' + lotus() + '</div></div><p id="t-label"></p><p class="mat__time" id="t-time"></p><p class="breath__cue" id="t-breath" aria-hidden="true"></p><div class="mat__bar"><i></i></div></div>' +
       '<p class="play__next" id="p-next"></p><div class="mat__keys" id="keys"></div></div>';
   }
   function vKeys() {
@@ -318,17 +433,31 @@
 
   // The card of the running pose, on a sheet. The session waits while it is open.
   function openInfo() {
-    var s = phase(now()).s, wait = R.held === null, sheet = $("#sheet");
+    var s = phase(now()).s, wait = R.held === null;
     if (wait) hold();
-    sheet.innerHTML = '<div class="sheet__head"><h2>' + EN[s.id][0] + '</h2><button type="button" class="sheet__close">Kapat</button></div><p class="sheet__easy"><b>Zorlanırsan:</b> ' + s.p.e + "</p>" + YogaInfo.card(s.id) + otherNames(s.p);
-    sheet.onclose = function () { if (wait && R && R.held !== null) hold(); };
-    sheet.showModal(); sheet.scrollTop = 0;
+    poseSheet(s.id, R.day.c, function () { if (wait && R && R.held !== null) hold(); });
+  }
+
+  // The last five weeks, a week with the goal reached gets a check
+  function calendar() {
+    var n = streak(), left = GOAL - thisWeek().length, first = date(monday()), now = today(), h = "";
+    first.setDate(first.getDate() - 28);
+    for (var w = 4; w >= 0; w--) {
+      for (var i = 0; i < 7; i++) {
+        var k = iso(first), x = S.hist.filter(function (s) { return s.d === k; }).pop();
+        h += "<span" + (x ? ' class="is-on" data-c="' + dayOf(x.day).c + '"' : k > now ? ' class="is-later"' : k === now ? ' class="is-today"' : "") + ">" + first.getDate() + "</span>";
+        first.setDate(first.getDate() + 1);
+      }
+      h += "<span>" + (weekOf(w).length >= GOAL ? icon("done", "icon cal__done") : "") + "</span>";
+    }
+    var head = n ? n + " hafta üst üste" : "Yeni bir seri başlat", note = left > 0 ? "Bu haftanın hedefine " + left + " gün kaldı." : "Bu haftanın hedefi tamam.";
+    return '<h2 class="section">Haftalık seri</h2><div class="card streak"><b>' + head + "</b><p>" + note + '</p><div class="cal" role="img" aria-label="Son beş haftanın takvimi">' + ["P", "S", "Ç", "P", "C", "C", "P", ""].map(function (d) { return "<i>" + d + "</i>"; }).join("") + h + "</div></div>";
   }
 
   function vHist() {
     if (!S.hist.length) return '<p class="card empty"><b>Henüz kayıt yok</b>İlk seansını bitirince burada görünecek.</p>';
     var total = S.hist.reduce(function (a, x) { return a + x.min; }, 0);
-    var h = '<dl class="stats"><div><dt><b>Seans</b>bu hafta</dt><dd>' + thisWeek().length + "</dd></div><div><dt><b>Seans</b>toplam</dt><dd>" + S.hist.length + "</dd></div><div><dt><b>Dakika</b>toplam</dt><dd>" + total + '</dd></div></dl><h2 class="section">Seanslar</h2><div class="card">';
+    var h = '<dl class="stats"><div><dt><b>Seans</b>bu hafta</dt><dd>' + thisWeek().length + "</dd></div><div><dt><b>Seans</b>toplam</dt><dd>" + S.hist.length + "</dd></div><div><dt><b>Dakika</b>toplam</dt><dd>" + total + '</dd></div></dl>' + calendar() + '<h2 class="section">Seanslar</h2><div class="card">';
     for (var i = S.hist.length - 1; i >= 0; i--) {
       var x = S.hist[i], d = dayOf(x.day);
       h += '<details class="log"><summary data-c="' + d.c + '">' + dayIcon(d) + "<div><b>" + d.name + '</b><span class="soft">' + longDate(date(x.d)) + ", " + x.min + " dk</span></div>" + icon("next") + '</summary><div class="log__body"><button type="button" data-del="' + i + '">Kaydı sil</button></div></details>';
@@ -343,7 +472,7 @@
       '<div class="card">' + pickLine("Tutma süresi", 'id="s-level"', [["auto", "Otomatik"]].concat(LEVELS), S.level) + pickLine("Pozlar arası", 'id="s-gap"', [5, 10, 15, 20].map(function (x) { return [x, x + " sn"]; }), S.gap) + "</div>" +
       '<p class="foot">Otomatikte pozlar kısa başlar, her ' + STEP_UP + " seansta bir uzar.</p>" +
       '<div class="card">' + toggle("s-voice", "Sesli anlatım (İngilizce)", S.voice) + toggle("s-sound", "Zil ve geri sayım", S.sound) + "</div>" +
-      '<p class="foot">Zil her pozun başında, geri sayım son 3 saniyede çalar. iPhone sessizdeyken zil duyulmayabilir.</p>' +
+      '<p class="foot">Zil her pozun başında, geri sayım son 3 saniyede çalar. iPhone sessiz moddayken ses ve zil duyulmayabilir.</p>' +
       '<div class="card">' + btn("s-exp", "Yedek indir", "blue") + btn("s-imp", "Yedek yükle", "blue") + '<input type="file" id="s-file" accept="application/json,.json" hidden></div>' +
       '<p class="foot">Kayıtlar sadece bu tarayıcıda durur. Telefon değiştirirsen ya da tarayıcı verisini silersen gider.</p>' +
       '<div class="card">' + btn("s-reset", "Her şeyi sıfırla", "red") + "</div>" +
@@ -356,8 +485,8 @@
     if (R) { $("#view").innerHTML = vPlay(); vKeys(); R.shown = null; run(); return; }
     $("#dt").textContent = longDate(new Date());
     document.querySelectorAll("nav button").forEach(function (b) { var on = b.dataset.tab === TAB; b.toggleAttribute("aria-current", on); if (on) $("h1").textContent = b.textContent.trim(); });
-    $("#view").innerHTML = TAB === "today" ? vToday() : TAB === "hist" ? vHist() : vSet();
-    GymMoves.start({ querySelectorAll: function () { return document.querySelectorAll(".pose__body .move"); } });
+    $("#view").innerHTML = TAB === "today" ? vToday() : TAB === "learn" ? vLearn() : TAB === "hist" ? vHist() : vSet();
+    document.querySelectorAll(".row .move, .tile .move").forEach(fit);
   }
 
   // On the phone the share sheet saves the file, elsewhere it is a download
@@ -372,7 +501,14 @@
   $("nav").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; TAB = b.dataset.tab; render(); scrollTo(0, 0); });
 
   // Close with the button or by tapping outside the sheet
-  $("#sheet").addEventListener("click", function (e) { if (e.target === this || e.target.closest(".sheet__close")) this.close(); });
+  $("#sheet").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-skip]"), id = b && b.dataset.skip;
+    if (b) {
+      if (skipped(id)) S.skip = S.skip.filter(function (x) { return x !== id; }); else S.skip.push(id);
+      save(); render(); toast(skipped(id) ? "Artık seanslarda atlanacak" : "Programa geri eklendi");
+    }
+    if (b || e.target === this || e.target.closest(".sheet__close")) this.close();
+  });
 
   $("#view").addEventListener("change", function (e) {
     var t = e.target;
@@ -396,6 +532,10 @@
     var b = e.target.closest("button");
     if (!b) return;
     if (b.dataset.day) { CUR = b.dataset.day; render(); }
+    else if (b.dataset.brief) { S.brief = b.dataset.brief === "1"; save(); render(); }
+    else if (b.dataset.pose) poseSheet(b.dataset.pose, b.closest("[data-c]").dataset.c);
+    else if (b.dataset.guide) guideSheet(YogaInfo.guide[b.dataset.guide]);
+    else if (b.dataset.tip) tipSheet(YogaInfo.tips[b.dataset.tip]);
     else if (b.id === "go") start(CUR || nextDay());
     else if (b.dataset.play === "hold") hold();
     else if (b.dataset.play === "back") jump(-1);

@@ -1,6 +1,7 @@
 /*
  * What /yoga/ teaches: the muscles of every pose on a small body map, what the
- * pose is good for, the usual mistake, and a few general cards. Plain Turkish.
+ * pose is good for, the usual mistake, a researched guide to flexibility with
+ * its sources, and a few short tips. Plain Turkish.
  */
 (function () {
   "use strict";
@@ -57,14 +58,59 @@
     savasana: { s: [], w: [], y: "Hiçbir kas çalışmaz. Beden gevşer, nefes ve nabız yavaşlar. Seansın bir parçası, atlama.", m: "Hemen kalkmak. Önce yana dön, sonra ellerinle destek alıp otur." }
   };
 
-  // General cards: title, text
-  var LEARN = [
-    ["Esneklik nasıl artar?", "İlk haftalardaki ilerlemenin çoğu, sinir sisteminin gerilmeye alışmasından gelir. Bu yüzden sık ve yumuşak esnemek, arada bir zorlamaktan daha çok işe yarar."],
-    ["Doğru esneme nasıl hissedilir?", "Kasın ortasında, 10 üzerinden 4-6 şiddetinde bir çekme ara. Eklemde batma, sinir gibi yanma ya da uyuşma varsa pozu küçült."],
-    ["Nefes neden önemli?", "Nefesini tutuyorsan fazla zorluyorsun demektir. Nefes verirken kasların gevşemesi kolaylaşır, pozu o anda biraz derinleştir."],
-    ["Kalçadan katlanmak ne demek?", "Öne eğilirken bel değil, uyluğun gövdeyle birleştiği yer bükülür. Göbeğini uyluğuna yaklaştırdığını düşün. Dizleri bükmek bunu kolaylaştırır."],
-    ["Esneyen ve çalışan kas farkı", "Bir taraf uzarken karşı taraf çoğu zaman çalışır. Örneğin köprüde kalçan çalışır, kalça önün uzar. İyi esneklik ikisini de ister."],
-    ["Sağ ve sol neden farklı?", "Neredeyse herkesin bir tarafı daha esnektir. İki tarafı aynı derinliğe zorlama, aynı süre kal yeter."]
+  /* ---------- Flexibility guide ---------- */
+  // The drawings carry real numbers; the text of each card says where from.
+  function text(x, y, s, more) { return '<text x="' + x + '" y="' + y + '"' + (more || "") + ">" + s + "</text>"; }
+  function art(label, body) { return '<svg class="art" viewBox="0 0 320 150" role="img" aria-label="' + label + '">' + body + "</svg>"; }
+  function bar(y, name, w, note) {
+    return text(0, y, name) + text(320, y, note, ' text-anchor="end" class="art__soft"') + '<rect class="art__dim" x="0" y="' + (y + 9) + '" width="320" height="12" rx="6"/>' + (w ? '<rect x="0" y="' + (y + 9) + '" width="' + w + '" height="12" rx="6"/>' : "");
+  }
+  // Effect sizes 0.74 and 0.37 on a scale that ends at 1
+  var ART_GAIN = art("Gerilmeye dayanma orta düzeyde artar, kas sertliği biraz azalır, lif boyu belirgin değişmez", bar(16, "Gerilmeye dayanma", 237, "belirgin artış") + bar(68, "Kas sertliği", 118, "biraz azalma") + bar(120, "Kas lifinin boyu", 0, "belirgin değişim yok"));
+  var ART_DOSE = art("Her kas grubu için haftada toplam 10 dakika", text(0, 58, "10", ' class="art__big"') + text(82, 34, "dakika") + text(82, 56, "her kas grubu, haftada", ' class="art__soft"') +
+    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (i) { return '<rect x="' + i * 32.4 + '" y="84" width="28" height="42" rx="8"/>'; }).join(""));
+  // Gain against the start: 0.93 after the programme, 0.55 after the break
+  var ART_KEEP = art("Esneklik program sonunda en yüksekte, 2-6 hafta aradan sonra biraz düşer ama başlangıcın üstünde kalır",
+    '<path class="art__rule" d="M0 118H320"/><path class="art__line" d="M24 118C80 118 100 28 160 28C210 28 240 65 296 65"/><circle cx="24" cy="118" r="8"/><circle cx="160" cy="28" r="8"/><circle cx="296" cy="65" r="8"/>' +
+    text(0, 144, "Başlangıç") + text(160, 144, "Program sonu", ' text-anchor="middle"') + text(320, 144, "2-6 hafta ara", ' text-anchor="end"'));
+  function week(y, name, on) {
+    return text(0, y + 14, name) + [0, 1, 2, 3, 4, 5, 6].map(function (i) { return '<rect' + (on.indexOf(i) < 0 ? ' class="art__dim"' : "") + ' x="' + (94 + i * 32.6) + '" y="' + y + '" width="26" height="20" rx="7"/>'; }).join("");
+  }
+  var ART_WEEK = art("Örnek hafta: 3 gün yoga, 5 gün yürüyüş, 2 gün güç", ["P", "S", "Ç", "P", "C", "C", "P"].map(function (d, i) { return text(107 + i * 32.6, 18, d, ' text-anchor="middle" class="art__soft"'); }).join("") + week(34, "Yoga", [0, 2, 4]) + week(74, "Yürüyüş", [0, 1, 3, 5, 6]) + week(114, "Güç", [1, 5]));
+
+  // c: colour, t: title, lead, art, body: [heading, text], sure: how certain, src: [name, link]
+  var GUIDE = [
+    { c: "ok", t: "Esneklik nasıl kazanılır?", lead: "Önce kasın uzamaz, gerilmeye alışırsın.", art: ART_GAIN, body: [
+      ["Bedende ne değişiyor?", "Haftalarca esneyen kişiler daha güçlü bir gerilmeye dayanabiliyor. Kasları da biraz yumuşuyor. Kas liflerinin boyunda ise belirgin bir değişim ölçülmemiş."],
+      ["Ne zaman fark edersin?", "Yeni başlayanlarla yapılan yoga çalışmalarında ölçülebilir fark 6-10 haftada görülmüş. Seans biter bitmez hissettiğin açıklığın bir kısmı geçicidir, kalıcı olan haftalar içinde birikir."],
+      ["Sen ne yapmalısın?", "Her seansta rekor deneme. Rahat nefes alabildiğin yerde kal ve haftaları kaçırmamaya çalış."]
+    ], sure: "65 çalışmanın ortak sonucu. Katılanların çoğu genç ve erkekti.", src: [["Ingram ve ark. 2025, Sports Medicine", "https://pubmed.ncbi.nlm.nih.gov/40180774/"], ["Yeni başlayanlarda hatha yoga çalışması", "https://pmc.ncbi.nlm.nih.gov/articles/PMC8023443/"]] },
+    { c: "run", t: "Nasıl artırılır?", lead: "Belirleyici olan toplam süre, zorlamak değil.", art: ART_DOSE, body: [
+      ["Ne kadar esnemeli?", "Kazanç, bir kas grubu haftada toplam 10 dakika kadar esnediğinde en yüksek düzeye çıkıyor. Daha fazlası ek esneklik getirmemiş."],
+      ["Ne o kadar önemli değil?", "Süreyi kaç güne böldüğün, ne kadar sert esnediğin, yaşın ve cinsiyetin sonucu belirgin değiştirmemiş. Başta daha az esnek olanlar ise daha çok ilerlemiş."],
+      ["Bu programda", "Üç günü tam yaparsan bacak arkan haftada yaklaşık 5,5 dakika esner. Tutuşlar uzadıkça bu 8 dakikaya çıkar."],
+      ["Güç çalışması da sayılır", "Ağırlıkla yapılan güç çalışması, hareket açıklığını esneme kadar artırmış. Sadece vücut ağırlığıyla yapılanlarda bu etki görülmemiş."]
+    ], sure: "189 çalışma ve 6.654 yetişkin. 10 dakika bir ortalamadır, sende biraz farklı olabilir.", src: [["Ingram ve ark. 2025, esneme dozu", "https://pubmed.ncbi.nlm.nih.gov/39614059/"], ["Alizadeh ve ark. 2023, güç çalışması", "https://pubmed.ncbi.nlm.nih.gov/36622555/"]] },
+    { c: "bacak", t: "Nasıl korunur?", lead: "Ara verince hepsi gitmez, ama azalır.", art: ART_KEEP, body: [
+      ["Ara verince ne olur?", "Esnemeyi 2-6 hafta bırakanlar kazandıklarının bir kısmını kaybetmiş, yine de başladıkları yerin üstünde kalmış. Bu arada hareketli olanlar kazandıklarını korumuş."],
+      ["Korumak daha az emek ister", "Okul çocuklarında, haftada iki kez yalnızca 1 dakika esnemek bacak arkasındaki kazancı 11 hafta korumaya yetmiş. Yetişkinler için kesin bir süre henüz bilinmiyor."],
+      ["Yoğun haftalarda", "Programı bırakmak yerine iki kısa seans yap. Uzun bir aradan sonra bir seviye kısa tutuşla dön."]
+    ], sure: "Ara verme üzerine 13 çalışma var, araştırmacılar bu kısmın kanıtını düşük güvenilirlikte buluyor.", src: [["Konrad ve ark. 2025, ara vermenin etkisi", "https://pmc.ncbi.nlm.nih.gov/articles/PMC12638565/"], ["Mayorga-Vega ve ark. 2016, koruma programı", "https://pubmed.ncbi.nlm.nih.gov/26957928/"]] },
+    { c: "pump", t: "Uzun vadede formda kalmak", lead: "Esneklik, hareket ve güç birlikte yürür.", art: ART_WEEK, body: [
+      ["Haftalık hedef", "Dünya Sağlık Örgütü yetişkinlere haftada en az 150 dakika orta tempolu hareket ve en az 2 gün kas güçlendirme öneriyor."],
+      ["Yoga bunun neresinde?", "Buradaki seanslar sakin ve ağırlıklı olarak esneme. Yanına konuşabildiğin ama şarkı söyleyemediğin tempoda yürüyüş ve iki gün güç çalışması ekle."],
+      ["Yaş ilerledikçe", "55-86 yaş arasındaki 436 kişide, her 10 yaş için kalça bükülmesi 6-7 derece daha azmış. Omuz ve kalçayı düzenli hareket ettirmek bu yüzden önemli."],
+      ["Örnek hafta", "Pazartesi, çarşamba ve cuma yoga. Beş gün yarım saat yürüyüş. Salı ve cumartesi çömelme, şınav ya da ağırlık."]
+    ], sure: "Haftalık hedef resmî bir öneridir. Örnek hafta ona göre hazırlanmış bir fikirdir, sana uyana çevir.", src: [["Dünya Sağlık Örgütü 2020 kılavuzu", "https://pmc.ncbi.nlm.nih.gov/articles/PMC7719906/"], ["Stathokostas ve ark. 2013, yaş ve esneklik", "https://pmc.ncbi.nlm.nih.gov/articles/PMC3703899/"]] }
+  ];
+
+  // Short tips: colour, title, the pose that shows it, text
+  var TIPS = [
+    ["run", "Doğru esneme nasıl hissedilir?", "oturone", "Kasın ortasında, 10 üzerinden 4-6 şiddetinde bir çekme ara. Eklemde batma, sinir gibi yanma ya da uyuşma varsa pozu küçült."],
+    ["pump", "Nefes neden önemli?", "nefes", "Nefesini tutuyorsan fazla zorluyorsun demektir. Nefes verirken kasların gevşemesi kolaylaşır, pozu o anda biraz derinleştir."],
+    ["ok", "Kalçadan katlanmak ne demek?", "onegil", "Öne eğilirken bel değil, uyluğun gövdeyle birleştiği yer bükülür. Göbeğini uyluğuna yaklaştırdığını düşün. Dizleri bükmek bunu kolaylaştırır."],
+    ["bacak", "Esneyen ve çalışan kas farkı", "kopru", "Bir taraf uzarken karşı taraf çoğu zaman çalışır. Örneğin köprüde kalçan çalışır, kalça önün uzar. İyi esneklik ikisini de ister."],
+    ["run", "Sağ ve sol neden farklı?", "yarimspagat", "Neredeyse herkesin bir tarafı daha esnektir. İki tarafı aynı derinliğe zorlama, aynı süre kal yeter."]
   ];
 
   // Front and back of the body; stretching and working areas in two colours
@@ -76,16 +122,18 @@
     }
     return '<svg class="bodymap" viewBox="20 0 132 140" aria-hidden="true">' + side("f", 0) + side("b", 72) + "</svg>";
   }
-  function names(list) { var t = list.map(function (a) { return AREAS[a].n; }).join(", "); return t.charAt(0).toLocaleUpperCase("tr") + t.slice(1); }
-
-  function card(id) {
+  // "Kalça önü (iliopsoas)" becomes a chip with the everyday name first
+  function chips(list, cls, title) {
+    if (!list.length) return "";
+    return '<div class="muscles ' + cls + '"><h3>' + title + "</h3><ul>" + list.map(function (a) {
+      var n = AREAS[a].n.split(" (");
+      return "<li>" + n[0].charAt(0).toLocaleUpperCase("tr") + n[0].slice(1) + (n[1] ? " <small>" + n[1].replace(")", "") + "</small>" : "") + "</li>";
+    }).join("") + "</ul></div>";
+  }
+  function muscles(id) {
     var x = INFO[id];
-    return '<div class="info"><div class="info__top">' + map(id) + "<div>" +
-      (x.s.length ? '<p class="info__s"><b>Esneyen</b>' + names(x.s) + "</p>" : "") +
-      (x.w.length ? '<p class="info__w"><b>Çalışan</b>' + names(x.w) + "</p>" : "") +
-      (x.s.length || x.w.length ? "" : "<p><b>Kaslar</b>Hepsi dinleniyor</p>") +
-      "</div></div><p><b>Neye yarar?</b>" + x.y + "</p><p><b>Sık yapılan hata</b>" + x.m + "</p></div>";
+    return x.s.length || x.w.length ? map(id) + '<div class="muscles__list">' + chips(x.s, "muscles--s", "Esneyen") + chips(x.w, "muscles--w", "Çalışan") + "</div>" : "";
   }
 
-  window.YogaInfo = { card: card, learn: LEARN, ids: Object.keys(INFO) };
+  window.YogaInfo = { ids: Object.keys(INFO), info: INFO, muscles: muscles, guide: GUIDE, tips: TIPS };
 })();

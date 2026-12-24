@@ -4,90 +4,494 @@
   margin-top: 16px;
 }
 
-/* ---------- Pose list ---------- */
-
-.pose summary {
-  padding: 6px 16px 6px 12px;
+.switch--len {
+  max-width: 420px;
+  margin: 16px auto 0;
 }
 
-.pose summary .move {
-  width: 64px;
-  height: 64px;
-  margin: -6px 0 4px;
-}
+/* ---------- Rows with a figure: poses and tips ---------- */
 
-.pose + .pose::before {
-  left: 88px;
-}
-
-.pose__body {
+.row {
+  position: relative;
   display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 0 16px 16px 12px;
-  font-size: 15px;
-}
-
-.pose__body > div {
-  display: grid;
-  gap: 8px;
-}
-
-/* ---------- Info card: body map, muscles, what for, mistake ---------- */
-
-.info {
-  display: grid;
-  gap: 12px;
-  margin: 0 16px;
-  padding: 14px;
-  border-radius: 16px;
-  font-size: 15px;
-  background: var(--fill);
-}
-
-.info__top {
-  display: grid;
-  grid-template-columns: 132px minmax(0, 1fr);
   align-items: center;
   gap: 14px;
+  width: 100%;
+  min-height: 76px;
+  padding: 8px 16px 8px 12px;
+  text-align: left;
 }
 
-.info__top > div {
-  display: grid;
-  gap: 10px;
+.row + .row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 86px;
+  height: 0.5px;
+  background: var(--rule);
 }
 
-.info b {
-  display: block;
+.row:active {
+  background: var(--press);
+}
+
+.row > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+
+.row b {
   font-weight: 600;
 }
 
-.info__s b::before,
-.info__w b::before {
+.row small {
+  display: block;
+  font-size: 15px;
+  color: var(--soft);
+}
+
+.row > .icon {
+  width: 16px;
+  height: 16px;
+  color: var(--empty);
+}
+
+.row__fig,
+.tile,
+.hero {
+  --card: color-mix(in srgb, var(--tint) 15%, var(--paper));
+  background: var(--card);
+}
+
+:root {
+  --paper: #fff;
+}
+
+[data-theme="dark"] {
+  --paper: #2c2c2e;
+}
+
+.row__fig {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+}
+
+.row__fig .move {
+  width: 52px;
+  height: 52px;
+  margin: 0;
+}
+
+.row .mv-floor,
+.tile .mv-floor {
+  display: none;
+}
+
+.row--off .row__fig,
+.row--off b {
+  opacity: 0.4;
+}
+
+/* ---------- Learn ---------- */
+
+.section--first {
+  margin-top: 4px;
+}
+
+.guide {
+  display: flex;
+  gap: 12px;
+  margin: 0 -16px;
+  padding: 0 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 16px;
+  scrollbar-width: none;
+}
+
+.guide::-webkit-scrollbar {
+  display: none;
+}
+
+.guide__card {
+  display: flex;
+  flex: 0 0 min(86%, 360px);
+  flex-direction: column;
+  padding: 22px 20px 20px;
+  border-radius: 26px;
+  text-align: left;
+  color: #fff;
+  background: var(--deep);
+  scroll-snap-align: start;
+}
+
+.guide__card:active {
+  opacity: 0.8;
+}
+
+.guide__card b {
+  margin-top: 22px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.guide__card > span {
+  margin-top: 6px;
+  font-size: 16px;
+}
+
+.art {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  fill: #fff;
+}
+
+.art text {
+  font: 600 14px var(--sans);
+}
+
+.art .art__soft {
+  font-weight: 500;
+}
+
+.art .art__big {
+  font: 700 62px var(--round);
+}
+
+.art__dim {
+  fill: rgba(255, 255, 255, 0.24);
+}
+
+.art__rule,
+.art__line {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.4);
+  stroke-width: 1.5;
+}
+
+.art__line {
+  stroke: #fff;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.library {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(98px, 1fr));
+  gap: 10px;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 6px 12px;
+  border-radius: 20px;
+  text-align: center;
+}
+
+.tile:active {
+  opacity: 0.7;
+}
+
+.tile .move {
+  width: 80px;
+  height: 80px;
+  margin: 0 0 4px;
+}
+
+.tile b {
+  display: grid;
+  flex: 1;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* ---------- Cards on a sheet from the bottom ---------- */
+
+#sheet {
+  width: 100%;
+  max-width: 620px;
+  max-height: 90dvh;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: 30px 30px 0 0;
+  overscroll-behavior: contain;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+#sheet[open] {
+  animation: sheet-in 0.36s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+#sheet::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #sheet[open] {
+    animation: none;
+  }
+}
+
+/* Stays in the corner while the card scrolls */
+.sheet__bar {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  height: 0;
+}
+
+.sheet__close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+}
+
+.sheet__close .icon {
+  width: 34px;
+  height: 34px;
+  padding: 6px;
+  border-radius: 50%;
+  stroke-width: 2.4;
+  background: var(--press);
+}
+
+.hero {
+  display: grid;
+  justify-items: center;
+  padding: 18px 20px 22px;
+  text-align: center;
+}
+
+.hero .move {
+  width: 190px;
+  height: 190px;
+  margin: 0;
+}
+
+.hero h2 {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.hero--deep {
+  justify-items: stretch;
+  padding: 64px 24px 26px;
+  text-align: left;
+  color: #fff;
+  background: var(--deep);
+}
+
+.hero--deep h2 {
+  margin-top: 26px;
+}
+
+.sheet__body {
+  display: grid;
+  gap: 22px;
+  padding: 22px 20px calc(28px + env(safe-area-inset-bottom));
+}
+
+.sheet__body h3 {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.lead {
+  font-size: 20px;
+  line-height: 1.35;
+}
+
+.text p {
+  margin-top: 4px;
+}
+
+.panel {
+  padding: 18px 16px;
+  border-radius: 22px;
+  background: var(--fill);
+}
+
+.panel .bodymap {
+  display: block;
+  width: min(100%, 270px);
+  margin: 0 auto 16px;
+}
+
+/* The muscle map stays closed until it is tapped */
+.fold {
+  padding: 0;
+}
+
+.fold summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 16px;
+  border-radius: 22px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.fold summary::-webkit-details-marker {
+  display: none;
+}
+
+.fold summary .icon {
+  width: 18px;
+  height: 18px;
+  color: var(--soft);
+  transition: transform 0.2s ease;
+}
+
+.fold[open] summary .icon {
+  transform: rotate(90deg);
+}
+
+.fold .bodymap {
+  margin-top: 6px;
+}
+
+.fold .muscles__list {
+  padding: 0 16px 18px;
+}
+
+.muscles__list {
+  display: grid;
+  gap: 14px;
+}
+
+.muscles h3::before {
   content: "";
   display: inline-block;
-  width: 10px;
-  height: 10px;
-  margin-right: 6px;
+  width: 11px;
+  height: 11px;
+  margin-right: 7px;
   border-radius: 50%;
   background: var(--teal);
 }
 
-.info__w b::before {
+.muscles--w h3::before {
   background: var(--orange);
 }
 
-.info__names {
-  padding: 10px 16px 16px 30px;
+.muscles ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.muscles li {
+  padding: 6px 12px;
+  border-radius: 99px;
+  font-size: 15px;
+  font-weight: 500;
+  background: var(--paper);
+}
+
+.muscles small {
   font-size: 13px;
-  letter-spacing: 0;
+  font-weight: 400;
   color: var(--soft);
 }
 
-.bodymap {
-  width: 100%;
+.points {
+  display: grid;
+  gap: 20px;
 }
 
+.point {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 14px;
+}
+
+.point .icon {
+  width: 28px;
+  height: 28px;
+  color: var(--tint-text);
+}
+
+.point p {
+  margin-top: 2px;
+}
+
+.panel--src {
+  font-size: 15px;
+}
+
+.panel--src h3 {
+  font-size: 15px;
+}
+
+.panel--src p {
+  margin: 2px 0 8px;
+}
+
+.panel--src a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  border-top: 0.5px solid var(--rule);
+  text-decoration: none;
+  color: var(--blue-text);
+}
+
+.panel--src a:last-child {
+  margin-bottom: -10px;
+}
+
+.sheet__btn {
+  min-height: 50px;
+  border-radius: 99px;
+  font-weight: 600;
+  color: var(--blue-text);
+  background: var(--fill);
+}
+
+.sheet__btn:active {
+  opacity: 0.7;
+}
+
+.names {
+  font-size: 13px;
+  letter-spacing: 0;
+  text-align: center;
+  color: var(--soft);
+}
+
+/* Body map */
 .bm-base {
   fill: var(--gear);
   stroke: var(--gear);
@@ -114,65 +518,97 @@
 }
 
 .bodymap text {
-  font: 600 10px var(--sans);
+  font: 600 7px var(--sans);
   text-anchor: middle;
   fill: var(--soft);
 }
 
-.learn summary {
-  min-height: 52px;
+/* ---------- Weekly streak ---------- */
+
+.streak {
+  padding: 16px;
 }
 
-.learn + .learn::before {
-  left: 16px;
+.streak > b {
+  font: 700 24px/1.2 var(--round);
 }
 
-.learn p {
-  padding: 0 16px 16px;
+.streak p {
   font-size: 15px;
   color: var(--soft);
 }
 
-/* The same card during a session, on a sheet from the bottom */
-#sheet {
-  width: 100%;
-  max-width: 620px;
-  max-height: 88vh;
-  margin: auto auto 0;
-  padding: 0 0 env(safe-area-inset-bottom);
-  border: 0;
-  border-radius: 28px 28px 0 0;
-  color: var(--ink);
-  background: var(--card);
+.cal {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr) 24px;
+  place-items: center;
+  gap: 6px 2px;
+  margin-top: 14px;
 }
 
-#sheet::backdrop {
-  background: rgba(0, 0, 0, 0.4);
-}
-
-.sheet__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 16px 6px;
-}
-
-.sheet__head h2 {
-  font-size: 22px;
-  font-weight: 700;
-}
-
-.sheet__close {
-  min-height: 44px;
-  padding: 0 4px;
+.cal i {
+  font-size: 13px;
+  font-style: normal;
   font-weight: 600;
-  color: var(--blue-text);
+  color: var(--soft);
 }
 
-.sheet__easy {
-  padding: 0 16px 14px;
+.cal span {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
   font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cal span:nth-child(8n) {
+  width: 24px;
+}
+
+.cal .is-on {
+  font-weight: 600;
+  color: #fff;
+  background: var(--deep);
+}
+
+.cal .is-today {
+  box-shadow: inset 0 0 0 2px var(--blue);
+}
+
+.cal .is-later {
+  color: var(--soft);
+  opacity: 0.5;
+}
+
+.cal__done {
+  width: 20px;
+  height: 20px;
+  stroke-width: 3;
+  color: var(--green-text);
+}
+
+@media (min-width: 760px) {
+  .guide {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+  }
+
+  .library {
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  }
+
+  .streak {
+    max-width: 460px;
+  }
+
+  #sheet {
+    margin: auto;
+    border-radius: 30px;
+  }
 }
 
 /* ---------- Running session ---------- */
@@ -205,7 +641,7 @@
 .play__pose .move {
   display: block;
   /* What the rest of the screen leaves, so the buttons stay in view */
-  --size: clamp(96px, calc(100svh - 535px - env(safe-area-inset-top) - env(safe-area-inset-bottom)), 250px);
+  --size: clamp(96px, calc(100svh - 366px - var(--panel) - env(safe-area-inset-top) - env(safe-area-inset-bottom)), 250px);
   width: var(--size);
   height: var(--size);
   margin: 0;
@@ -225,12 +661,100 @@
   line-height: 21px;
 }
 
+.play {
+  --panel: clamp(169px, 26svh, 250px);
+}
+
+/* The clock: a lotus at night, in the colour of the day */
 .play .mat__panel {
-  padding: 16px 12px 20px;
+  display: grid;
+  align-content: center;
+  min-height: var(--panel);
+  padding: 8px 12px;
+  color: #fff;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.35);
+  background: radial-gradient(circle, color-mix(in srgb, var(--deep) 62%, #000), color-mix(in srgb, var(--deep) 36%, #000) 75%);
+}
+
+.play .mat__panel p {
+  font-size: 17px;
 }
 
 .play .mat__panel .mat__time {
-  font-size: clamp(76px, 25vw, 140px);
+  font-size: clamp(76px, 24vw, 120px);
+  font-weight: 600;
+  line-height: 1.02;
+}
+
+.play .mat__panel .breath__cue {
+  min-height: 23px;
+  font-weight: 500;
+}
+
+.bloom {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--panel);
+  height: var(--panel);
+  margin: calc(var(--panel) / -2) 0 0 calc(var(--panel) / -2);
+  opacity: 0.6;
+  transform: scale(0.42) rotate(-40deg);
+  transition: transform 1.6s cubic-bezier(0.3, 0.8, 0.3, 1), opacity 1.6s ease;
+}
+
+[data-k="work"] .bloom {
+  opacity: 1;
+  transform: none;
+}
+
+/* Four seconds in, six seconds out, the same as IN and OUT in yoga.js */
+[data-k="work"] .breath {
+  animation: breath 10s ease-in-out infinite;
+}
+
+.is-held .breath {
+  animation-play-state: paused;
+}
+
+@keyframes breath {
+  0%,
+  100% {
+    transform: scale(0.9);
+  }
+
+  40% {
+    transform: scale(1.3) rotate(15deg);
+  }
+}
+
+.bloom svg {
+  display: block;
+  overflow: visible;
+  fill: rgba(255, 255, 255, 0.06);
+  stroke: rgba(255, 255, 255, 0.22);
+  stroke-width: 0.8;
+}
+
+.bloom .is-lit {
+  opacity: 0;
+  fill: var(--deep);
+  fill-opacity: 0.72;
+  stroke: rgba(255, 255, 255, 0.55);
+}
+
+.play .mat__bar {
+  height: 5px;
+}
+
+.play .mat__bar i {
+  background: rgba(255, 255, 255, 0.7);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-k="work"] .breath {
+    animation: none;
+  }
 }
 
 .play__next {
@@ -259,6 +783,10 @@
 }
 
 @media (max-height: 640px) {
+  .play {
+    --panel: 122px;
+  }
+
   .is-playing .top {
     padding: 6px 4px 8px;
   }
@@ -268,10 +796,18 @@
   }
 
   .play .mat__panel {
-    padding: 8px 12px 10px;
+    padding: 4px 12px;
+  }
+
+  .play .mat__panel p {
+    font-size: 15px;
   }
 
   .play .mat__panel .mat__time {
-    font-size: 64px;
+    font-size: 62px;
+  }
+
+  .play .mat__panel .breath__cue {
+    min-height: 20px;
   }
 }
