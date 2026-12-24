@@ -1,0 +1,2 @@
+/* Made by scripts/dieter_i18n.py: the built-in presets in every language. */
+window.DIETER_NAMES = {"default": ["default", "padrão", "par défaut", "predefinito", "predeterminado", "standaard", "standard", "varsayılan", "по умолчанию", "افتراضي", "デフォルト", "預設", "默认", "기본"], "custom": ["aangepast", "benutzerdefiniert", "custom", "personalizado", "personalizzato", "personnalisé", "özel", "пользовательская", "مخصص", "カスタム", "自定义", "自訂", "사용자 정의"]};

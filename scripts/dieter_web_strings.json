@@ -1,0 +1,110 @@
+{
+  "web_language": {
+    "en": "Language", "tr": "Dil", "de": "Sprache", "es": "Idioma", "fr": "Langue", "it": "Lingua", "nl": "Taal", "pt-BR": "Idioma", "ru": "Язык", "ar": "اللغة", "ja": "言語", "ko": "언어", "zh-Hans": "语言", "zh-Hant": "語言"
+  },
+  "web_full_screen": {
+    "en": "Full Screen", "tr": "Tam Ekran", "de": "Vollbild", "es": "Pantalla completa", "fr": "Plein écran", "it": "Schermo intero", "nl": "Volledig scherm", "pt-BR": "Tela cheia", "ru": "Во весь экран", "ar": "ملء الشاشة", "ja": "フルスクリーン", "ko": "전체 화면", "zh-Hans": "全屏", "zh-Hant": "全螢幕"
+  },
+  "web_notifications_note": {
+    "en": "When a timer ends and this page is in the background. The page has to stay open.",
+    "tr": "Süre dolduğunda ve bu sayfa arka plandayken. Sayfanın açık kalması gerekir.",
+    "de": "Wenn ein Timer endet und diese Seite im Hintergrund ist. Die Seite muss geöffnet bleiben.",
+    "es": "Cuando termina un temporizador y esta página está en segundo plano. La página debe seguir abierta.",
+    "fr": "Quand un minuteur se termine et que cette page est en arrière-plan. La page doit rester ouverte.",
+    "it": "Quando un timer termina e questa pagina è in background. La pagina deve restare aperta.",
+    "nl": "Als een timer afloopt en deze pagina op de achtergrond staat. De pagina moet open blijven.",
+    "pt-BR": "Quando um timer termina e esta página está em segundo plano. A página precisa ficar aberta.",
+    "ru": "Когда таймер закончился, а эта страница в фоне. Страница должна оставаться открытой.",
+    "ar": "عند انتهاء المؤقت وهذه الصفحة في الخلفية. يجب أن تبقى الصفحة مفتوحة.",
+    "ja": "タイマーが終了し、このページがバックグラウンドにあるとき。ページは開いたままにしてください。",
+    "ko": "타이머가 끝났을 때 이 페이지가 백그라운드에 있으면 알립니다. 페이지를 열어 두어야 합니다.",
+    "zh-Hans": "计时结束且此页面在后台时通知。页面需要保持打开。",
+    "zh-Hant": "計時結束且此頁面在背景時通知。頁面需要保持開啟。"
+  },
+  "web_notifications_blocked": {
+    "en": "Notifications are blocked. You can allow them in the browser settings of this site.",
+    "tr": "Bildirimler engellenmiş. Tarayıcının bu siteye ait ayarlarından izin verebilirsin.",
+    "de": "Mitteilungen sind blockiert. Du kannst sie in den Browser-Einstellungen dieser Website erlauben.",
+    "es": "Las notificaciones están bloqueadas. Puedes permitirlas en los ajustes del navegador para este sitio.",
+    "fr": "Les notifications sont bloquées. Vous pouvez les autoriser dans les réglages du navigateur pour ce site.",
+    "it": "Le notifiche sono bloccate. Puoi consentirle nelle impostazioni del browser per questo sito.",
+    "nl": "Meldingen zijn geblokkeerd. Je kunt ze toestaan in de browserinstellingen van deze site.",
+    "pt-BR": "As notificações estão bloqueadas. Você pode permiti-las nas configurações do navegador para este site.",
+    "ru": "Уведомления заблокированы. Их можно разрешить в настройках браузера для этого сайта.",
+    "ar": "الإشعارات محظورة. يمكنك السماح بها من إعدادات المتصفح لهذا الموقع.",
+    "ja": "通知がブロックされています。ブラウザのこのサイトの設定で許可できます。",
+    "ko": "알림이 차단되어 있습니다. 브라우저의 이 사이트 설정에서 허용할 수 있습니다.",
+    "zh-Hans": "通知已被阻止。你可以在浏览器的此网站设置中允许通知。",
+    "zh-Hant": "通知已被封鎖。你可以在瀏覽器的此網站設定中允許通知。"
+  },
+  "web_reminder_note": {
+    "en": "Reminders appear while this page is open. For a reminder at any time, add the habit to your calendar from its page. Without a time, it is 10:00.",
+    "tr": "Hatırlatıcılar bu sayfa açıkken gelir. Her zaman hatırlatılması için alışkanlığı kendi sayfasından takvimine ekle. Saat seçilmezse 10:00 kabul edilir.",
+    "de": "Erinnerungen erscheinen, solange diese Seite geöffnet ist. Für Erinnerungen zu jeder Zeit füge die Gewohnheit auf ihrer Seite deinem Kalender hinzu. Ohne Uhrzeit gilt 10:00.",
+    "es": "Los recordatorios aparecen mientras esta página está abierta. Para recibirlos siempre, añade el hábito a tu calendario desde su página. Sin hora, será a las 10:00.",
+    "fr": "Les rappels s’affichent tant que cette page est ouverte. Pour un rappel à tout moment, ajoutez l’habitude à votre calendrier depuis sa page. Sans heure, ce sera 10:00.",
+    "it": "I promemoria compaiono mentre questa pagina è aperta. Per riceverli sempre, aggiungi l’abitudine al calendario dalla sua pagina. Senza orario vale 10:00.",
+    "nl": "Herinneringen verschijnen zolang deze pagina open is. Voeg de gewoonte via haar pagina toe aan je agenda voor een herinnering op elk moment. Zonder tijd is het 10:00.",
+    "pt-BR": "Os lembretes aparecem enquanto esta página está aberta. Para ser lembrado sempre, adicione o hábito ao seu calendário na página dele. Sem horário, será às 10:00.",
+    "ru": "Напоминания приходят, пока открыта эта страница. Чтобы получать их всегда, добавьте привычку в календарь на её странице. Без указанного времени — 10:00.",
+    "ar": "تظهر التذكيرات أثناء فتح هذه الصفحة. للتذكير في أي وقت، أضف العادة إلى تقويمك من صفحتها. إذا لم تحدد وقتًا فسيكون 10:00.",
+    "ja": "リマインダーはこのページを開いている間に表示されます。いつでも通知を受けるには、習慣のページからカレンダーに追加してください。時刻がない場合は10:00です。",
+    "ko": "알림은 이 페이지가 열려 있는 동안 표시됩니다. 언제든 알림을 받으려면 습관 페이지에서 캘린더에 추가하세요. 시간을 정하지 않으면 10:00입니다.",
+    "zh-Hans": "提醒仅在此页面打开时出现。如需随时提醒，请在习惯页面将其添加到日历。未设置时间时为 10:00。",
+    "zh-Hant": "提醒僅在此頁面開啟時出現。如需隨時提醒，請在習慣頁面將其加入行事曆。未設定時間時為 10:00。"
+  },
+  "web_calendar": {
+    "en": "Add to Calendar", "tr": "Takvime Ekle", "de": "Zum Kalender hinzufügen", "es": "Añadir al calendario", "fr": "Ajouter au calendrier", "it": "Aggiungi al calendario", "nl": "Toevoegen aan agenda", "pt-BR": "Adicionar ao calendário", "ru": "Добавить в календарь", "ar": "إضافة إلى التقويم", "ja": "カレンダーに追加", "ko": "캘린더에 추가", "zh-Hans": "添加到日历", "zh-Hant": "加入行事曆"
+  },
+  "web_calendar_note": {
+    "en": "A file with reminders for the next 66 days, for Apple, Google and Outlook calendars",
+    "tr": "Önümüzdeki 66 gün için hatırlatıcılı dosya; Apple, Google ve Outlook takvimlerinde açılır",
+    "de": "Eine Datei mit Erinnerungen für die nächsten 66 Tage, für Apple-, Google- und Outlook-Kalender",
+    "es": "Un archivo con recordatorios para los próximos 66 días, para los calendarios de Apple, Google y Outlook",
+    "fr": "Un fichier avec des rappels pour les 66 prochains jours, pour les calendriers Apple, Google et Outlook",
+    "it": "Un file con promemoria per i prossimi 66 giorni, per i calendari Apple, Google e Outlook",
+    "nl": "Een bestand met herinneringen voor de komende 66 dagen, voor de agenda’s van Apple, Google en Outlook",
+    "pt-BR": "Um arquivo com lembretes para os próximos 66 dias, para os calendários da Apple, do Google e do Outlook",
+    "ru": "Файл с напоминаниями на ближайшие 66 дней для календарей Apple, Google и Outlook",
+    "ar": "ملف بتذكيرات للأيام الـ66 القادمة، لتقويمات Apple وGoogle وOutlook",
+    "ja": "今後66日間のリマインダー付きファイル（Apple、Google、Outlookのカレンダー用）",
+    "ko": "앞으로 66일간의 알림이 담긴 파일 (Apple, Google, Outlook 캘린더용)",
+    "zh-Hans": "包含未来 66 天提醒的文件，适用于 Apple、Google 和 Outlook 日历",
+    "zh-Hant": "包含未來 66 天提醒的檔案，適用於 Apple、Google 和 Outlook 行事曆"
+  },
+  "web_data_note": {
+    "en": "Everything stays in this browser and is not sent anywhere. Clearing the browser’s data deletes it too, so save a backup now and then.",
+    "tr": "Her şey bu tarayıcıda kalır, hiçbir yere gönderilmez. Tarayıcı verilerini silersen bunlar da silinir; arada bir yedek al.",
+    "de": "Alles bleibt in diesem Browser und wird nirgendwohin gesendet. Wenn du die Browserdaten löschst, ist es weg. Sichere es deshalb ab und zu.",
+    "es": "Todo se queda en este navegador y no se envía a ninguna parte. Si borras los datos del navegador, también se borra: guarda una copia de vez en cuando.",
+    "fr": "Tout reste dans ce navigateur et rien n’est envoyé. Effacer les données du navigateur l’efface aussi : enregistrez une sauvegarde de temps en temps.",
+    "it": "Tutto resta in questo browser e non viene inviato da nessuna parte. Cancellando i dati del browser si cancella anche questo: salva un backup ogni tanto.",
+    "nl": "Alles blijft in deze browser en wordt nergens heen gestuurd. Als je de browsergegevens wist, is het ook weg. Maak dus af en toe een back-up.",
+    "pt-BR": "Tudo fica neste navegador e nada é enviado. Limpar os dados do navegador também apaga isto, então salve um backup de vez em quando.",
+    "ru": "Всё хранится в этом браузере и никуда не отправляется. При очистке данных браузера всё удалится, поэтому иногда сохраняйте резервную копию.",
+    "ar": "يبقى كل شيء في هذا المتصفح ولا يُرسل إلى أي مكان. مسح بيانات المتصفح يحذفه أيضًا، لذا احفظ نسخة احتياطية من حين لآخر.",
+    "ja": "すべてこのブラウザ内に保存され、どこにも送信されません。ブラウザのデータを消去すると削除されるため、ときどきバックアップを保存してください。",
+    "ko": "모든 데이터는 이 브라우저에만 저장되며 어디로도 전송되지 않습니다. 브라우저 데이터를 지우면 함께 삭제되니 가끔 백업하세요.",
+    "zh-Hans": "所有内容都保存在此浏览器中，不会发送到任何地方。清除浏览器数据会一并删除，请不时保存备份。",
+    "zh-Hant": "所有內容都儲存在此瀏覽器中，不會傳送到任何地方。清除瀏覽器資料會一併刪除，請不時儲存備份。"
+  },
+  "web_backup_note": {
+    "en": "The Dieter Clock apps for iPhone, iPad, Mac and Android use the same file. Restoring replaces what is here.",
+    "tr": "iPhone, iPad, Mac ve Android’deki Dieter Clock uygulamaları aynı dosyayı kullanır. Geri yükleme buradakilerin yerine geçer.",
+    "de": "Die Dieter-Clock-Apps für iPhone, iPad, Mac und Android verwenden dieselbe Datei. Beim Wiederherstellen wird ersetzt, was hier ist.",
+    "es": "Las apps Dieter Clock para iPhone, iPad, Mac y Android usan el mismo archivo. Al restaurar se reemplaza lo que hay aquí.",
+    "fr": "Les apps Dieter Clock pour iPhone, iPad, Mac et Android utilisent le même fichier. La restauration remplace ce qui est ici.",
+    "it": "Le app Dieter Clock per iPhone, iPad, Mac e Android usano lo stesso file. Il ripristino sostituisce ciò che c’è qui.",
+    "nl": "De Dieter Clock-apps voor iPhone, iPad, Mac en Android gebruiken hetzelfde bestand. Terugzetten vervangt wat hier staat.",
+    "pt-BR": "Os apps Dieter Clock para iPhone, iPad, Mac e Android usam o mesmo arquivo. Restaurar substitui o que está aqui.",
+    "ru": "Приложения Dieter Clock для iPhone, iPad, Mac и Android используют тот же файл. Восстановление заменит текущие данные.",
+    "ar": "تستخدم تطبيقات Dieter Clock على iPhone وiPad وMac وAndroid الملف نفسه. الاستعادة تستبدل ما هو موجود هنا.",
+    "ja": "iPhone、iPad、Mac、Android版のDieter Clockも同じファイルを使います。復元すると、ここにあるデータは置き換えられます。",
+    "ko": "iPhone, iPad, Mac, Android용 Dieter Clock 앱도 같은 파일을 사용합니다. 복원하면 여기 있는 데이터가 대체됩니다.",
+    "zh-Hans": "iPhone、iPad、Mac 和 Android 版 Dieter Clock 使用相同的文件。恢复会替换此处的内容。",
+    "zh-Hant": "iPhone、iPad、Mac 和 Android 版 Dieter Clock 使用相同的檔案。還原會取代此處的內容。"
+  },
+  "backup_invalid_file": {
+    "en": "This file is not a valid Dieter Clock backup.", "tr": "Bu dosya geçerli bir Dieter Clock yedeği değil.", "de": "Diese Datei ist kein gültiges Dieter-Clock-Backup.", "es": "Este archivo no es una copia válida de Dieter Clock.", "fr": "Ce fichier n’est pas une sauvegarde Dieter Clock valide.", "it": "Questo file non è un backup valido di Dieter Clock.", "nl": "Dit bestand is geen geldige back-up van Dieter Clock.", "pt-BR": "Este arquivo não é um backup válido do Dieter Clock.", "ru": "Этот файл не является резервной копией Dieter Clock.", "ar": "هذا الملف ليس نسخة احتياطية صالحة من Dieter Clock.", "ja": "このファイルは有効なDieter Clockのバックアップではありません。", "ko": "이 파일은 올바른 Dieter Clock 백업이 아닙니다.", "zh-Hans": "此文件不是有效的 Dieter Clock 备份。", "zh-Hant": "此檔案不是有效的 Dieter Clock 備份。"
+  }
+}
