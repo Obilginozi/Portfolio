@@ -1,11 +1,11 @@
 /*
- * Developer portfolio — renders /Developer/data/*.json into the page.
+ * Developer portfolio — renders /engineer/data/*.json into the page.
  * No dependencies. Icons come from icons.js (window.ICONS).
  */
 (function () {
   "use strict";
 
-  var DATA_URL = "/Developer/data/";
+  var DATA_URL = "/engineer/data/";
   var LANGS = ["en", "tr"];
   var STORE = { lang: "portfolio.lang", theme: "portfolio.theme" };
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

@@ -1,6 +1,6 @@
 {
   "name": "Oğuzhan Alfred Bilgin",
-  "photo": "/Developer/assets/images/profilepicture.webp",
+  "photo": "/engineer/assets/images/profilepicture.webp",
   "social": [
     {
       "label": "GitHub",
@@ -26,11 +26,11 @@
   "skills": [
     {
       "name": "Claude",
-      "svg": "/Developer/assets/images/skills/claude.svg"
+      "svg": "/engineer/assets/images/skills/claude.svg"
     },
     {
       "name": "Cursor",
-      "image": "/Developer/assets/images/skills/cursor-ai.png"
+      "image": "/engineer/assets/images/skills/cursor-ai.png"
     },
     {
       "name": "Firebase",
@@ -38,7 +38,7 @@
     },
     {
       "name": "AWS",
-      "svg": "/Developer/assets/images/skills/aws.svg"
+      "svg": "/engineer/assets/images/skills/aws.svg"
     },
     {
       "name": "Google Cloud",

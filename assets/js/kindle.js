@@ -1,6 +1,6 @@
 /*
  * /kindle/: language buttons. Loaded in <head> without defer, so the saved theme and language
- * apply before first paint. Uses the same localStorage keys as /Developer/.
+ * apply before first paint. Uses the same localStorage keys as /engineer/.
  * Kindle browsers open this page too, so it stays with old, simple JavaScript.
  */
 (function () {

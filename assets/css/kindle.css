@@ -1,6 +1,6 @@
 /*
  * /kindle/ — same look as the portfolio: system font (Inter as fallback), white and light
- * grey, blue links. Theme and language follow the choice saved by /Developer/ (see
+ * grey, blue links. Theme and language follow the choice saved by /engineer/ (see
  * assets/js/kindle.js). Kindle browsers don't know clamp(), min() and max(), so every
  * size that uses them comes after a plain one.
  */

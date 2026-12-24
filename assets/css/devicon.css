@@ -1,7 +1,7 @@
 /*
  * Devicon 2.17.0 (MIT) — only the icons this site uses.
  * The font is a subset: scripts/build_devicon.py regenerates this file and the font
- * after a new devicon class is added to Developer/data/*.json.
+ * after a new devicon class is added to engineer/data/*.json.
  */
 @font-face {
   font-family: "devicon";

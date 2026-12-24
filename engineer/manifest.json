@@ -3,8 +3,8 @@
   "short_name": "Oğuzhan Bilgin",
   "description": "Software Engineer portfolio – Java, Spring Boot, PostgreSQL, AWS",
   "lang": "en",
-  "start_url": "/Developer/",
-  "scope": "/Developer/",
+  "start_url": "/engineer/",
+  "scope": "/engineer/",
   "display": "standalone",
   "theme_color": "#ffffff",
   "background_color": "#ffffff",
@@ -15,7 +15,7 @@
       "type": "image/x-icon"
     },
     {
-      "src": "/Developer/assets/images/profilepicture.png",
+      "src": "/engineer/assets/images/profilepicture.png",
       "sizes": "800x800",
       "type": "image/png",
       "purpose": "any"

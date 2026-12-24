@@ -9,7 +9,7 @@ It is a plain static site: HTML, CSS and a little vanilla JavaScript. There is n
 | URL | File |
 |-----|------|
 | `/` | `index.html` — landing page (“I'm not a robot”) |
-| `/Developer/` | `Developer/index.html` — portfolio, rendered from `Developer/data/*.json` |
+| `/engineer/` | `engineer/index.html` — portfolio, rendered from `engineer/data/*.json` |
 | `/IvyMontgomery/` | `IvyMontgomery/index.html` — artist page |
 | `/AtletikBezelye/` | `AtletikBezelye/index.html` — artist page |
 | `/gym/` | `gym/index.html` — personal workout log in Turkish, designed like an iOS app (not indexed, not linked from the other pages) |
@@ -19,7 +19,7 @@ It is a plain static site: HTML, CSS and a little vanilla JavaScript. There is n
 | `/DieterClock/` | `DieterClock/index.html` — Dieter Clock for the web: clock, focus timer, countdown, stopwatch, habits |
 | `/DieterClock/Privacy_Policy/` | `DieterClock/Privacy_Policy/index.html` |
 
-`DieterClock/Privacy_Policy.html` and `404.html` redirect old or mistyped addresses (for example `/developer`) to these pages.
+`Developer/index.html` (the old address of the portfolio), `DieterClock/Privacy_Policy.html` and `404.html` redirect old or mistyped addresses (for example `/developer`) to these pages.
 
 `service-worker.js` (at the root and in `Developer/`, `IvyMontgomery/`, `AtletikBezelye/`) is a kill switch: older versions of the site installed a service worker that kept serving cached pages. These files remove it from visitors' browsers. Keep them.
 
@@ -35,13 +35,14 @@ The games and Dieter Clock each have their own `sw.js`, which only covers their 
 │   ├── audio/yoga/            recorded guidance of /yoga/ (made with scripts/yoga_voice.py)
 │   ├── fonts/                 self-hosted variable fonts + devicon subset (OFL / MIT)
 │   └── images/                landing page images, music icon sprite
-├── Developer/
+├── engineer/
 │   ├── index.html
 │   ├── data/
 │   │   ├── profile.json       name, photo, social links, skills (shared by both languages)
 │   │   ├── en.json            English: hero, about, projects, certificates, experience
 │   │   └── tr.json            Turkish: same shape as en.json
 │   └── assets/                portfolio.css, portfolio.js, icons.js, images
+├── Developer/                 redirect to engineer/ and the kill switch
 ├── IvyMontgomery/, AtletikBezelye/   page + manifest + images (styles in assets/css/music.css, scroll scenes in assets/js/music.js)
 ├── gym/                       page + manifest + icon (style in assets/css/gym.css, program and logic in assets/js/gym.js)
 ├── yoga/                      page + manifest + icon (logic in assets/js/yoga.js)
@@ -52,8 +53,8 @@ The games and Dieter Clock each have their own `sw.js`, which only covers their 
 
 ## Editing content
 
-- **Portfolio text, projects, certificates, experience:** edit `Developer/data/en.json` and `Developer/data/tr.json`. Keep both files in the same shape. Images go in `Developer/assets/images/` (WebP is preferred) and are referenced with absolute paths such as `/Developer/assets/images/example.webp`.
-- **Skills and social links:** `Developer/data/profile.json`. A skill uses one of `icon` (a [devicon](https://devicon.dev) class), `svg` (a monochrome SVG) or `image`.
+- **Portfolio text, projects, certificates, experience:** edit `engineer/data/en.json` and `engineer/data/tr.json`. Keep both files in the same shape. Images go in `engineer/assets/images/` (WebP is preferred) and are referenced with absolute paths such as `/engineer/assets/images/example.webp`.
+- **Skills and social links:** `engineer/data/profile.json`. A skill uses one of `icon` (a [devicon](https://devicon.dev) class), `svg` (a monochrome SVG) or `image`.
 - **New devicon class:** run `python3 scripts/build_devicon.py` so the icon font includes it.
 - **Yoga programme:** the poses `P` and the `DAYS` list in `assets/js/yoga.js`, ten-minute versions in `brief`, info cards and the flexibility guide in `assets/js/yoga-info.js`, drawings in `assets/js/yoga-moves.js` (drawn by `gym-moves.js`, so a change there affects both pages). The English guidance is recorded in `assets/audio/yoga/`: after changing a sentence of `EN`, run `scripts/yoga_voice.py` and raise `VOICE` in `yoga.js`.
 - **Workout program:** the `DAYS` list in `assets/js/gym.js`. Each exercise's animation is a set of poses in `assets/js/gym-moves.js`. Calories are estimated in the same file (`LOAD`, `runKcal`); a link hands them to the owner's own iOS shortcut named "Gym", which writes them to Apple Health. The log itself is stored only in the visitor's browser.

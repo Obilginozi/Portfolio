@@ -39,7 +39,7 @@
       "title": "Dieter Clock",
       "date": "2025",
       "images": [
-        "/Developer/assets/images/dieter_clock_project.webp"
+        "/engineer/assets/images/dieter_clock_project.webp"
       ],
       "description": "Beautiful minimalism meets powerful timers. A productivity app inspired by Dieter Rams' 'Less but Better' principle, available on iOS, macOS and Android. Features analog clock, Pomodoro timer with Live Activities, countdown timer, stopwatch, habit building system, and real-time sync across iPhone, iPad, Mac and Apple Watch. No ads, no clutter—just beautiful, purposeful design.",
       "url": "https://apps.apple.com/ie/app/dieter-clock/id6754521171",
@@ -72,7 +72,7 @@
       "title": "Init SE",
       "date": "2024",
       "images": [
-        "/Developer/assets/images/initse.webp"
+        "/engineer/assets/images/initse.webp"
       ],
       "description": "Intermodal Transport Control System (ITCS) at INIT: the real-time operations platform that public transport agencies use to run their bus and rail networks in 30+ countries.\n\n• Build and maintain real-time backend services for vehicle tracking, delay prediction and live operational updates\n• Design scalable REST APIs with Java, Spring Boot and Hibernate that handle concurrent requests and continuous event streams under heavy load\n• Own PostgreSQL persistence for high-volume real-time data: schema design, query tuning and indexing strategy\n• Shape system design for new backend components, weighing service boundaries, data flow and scalability before a line of code is written\n• Work with a cross-functional team on a distributed architecture with strict uptime and availability targets\n• Cut regressions by expanding unit and integration test coverage (JUnit, Mockito) and keep releases repeatable with GitHub Actions CI/CD pipelines\n\nINIT's ITCS platform speaks open industry standards such as VDV and SIRI and applies machine learning to departure-time predictions, so every service is built for interoperability, reliability and accuracy that passengers feel on every trip.",
       "url": "https://www.initse.com",
@@ -111,7 +111,7 @@
       "title": "Turk Telekom",
       "date": "2022",
       "images": [
-        "/Developer/assets/images/turktelekom.webp"
+        "/engineer/assets/images/turktelekom.webp"
       ],
       "description": "Online İşlemler Merkezi: Türk Telekom's self-service web portal, where more than 1 million active customers pay bills, manage their lines and complete transactions online.\n\n• Developed the payment, SMS and registration microservices with Java, Spring Boot, Hibernate and Oracle DB, raising the transaction success rate by 0.5%\n• Proposed and delivered architectural improvements that cut system performance bottlenecks by about 5%\n• Designed API contracts and service boundaries for new microservices integrated with Oracle-backed transaction flows\n• Built customer-facing features of the transaction portal with HTML5, JavaScript and JSP\n• Covered services with JUnit tests and took part in every stage of delivery, from requirements and technical design to testing and release",
       "url": "https://onlineislemler.turktelekom.com.tr/",
@@ -142,8 +142,8 @@
       "title": "jltwinsshop.com",
       "date": "2022",
       "images": [
-        "/Developer/assets/images/jl_logo.webp",
-        "/Developer/assets/images/jl_cover.webp"
+        "/engineer/assets/images/jl_logo.webp",
+        "/engineer/assets/images/jl_cover.webp"
       ],
       "description": "E-commerce website for www.jltwinsshop.com",
       "url": "https://www.jltwinsshop.com",
@@ -174,7 +174,7 @@
       "title": "Fotoğrafcım",
       "date": "2021",
       "images": [
-        "/Developer/assets/images/fotografcim_logo.webp"
+        "/engineer/assets/images/fotografcim_logo.webp"
       ],
       "description": "Graduation project - It brings together local photographers and customers and exchanges data through the system.",
       "technologies": [
@@ -204,8 +204,8 @@
       "title": "U-ETDS",
       "date": "2020",
       "images": [
-        "/Developer/assets/images/uetds_logo.webp",
-        "/Developer/assets/images/ulastirma_logo.webp"
+        "/engineer/assets/images/uetds_logo.webp",
+        "/engineer/assets/images/ulastirma_logo.webp"
       ],
       "description": "A reporting platform that connects logistics companies to U-ETDS (Electronic Transport Tracking and Inspection System), the Republic of Türkiye Ministry of Transport and Infrastructure system where carriers are required by law to report the goods they transport.\n\n• Built the platform that lets logistics companies submit their shipment data to the Ministry, integrating the Ministry's SOAP web services alongside REST APIs\n• Developed the backend with Java, Spring Boot, Hibernate and Thymeleaf on MySQL, and the frontend with HTML5, JavaScript and Bootstrap\n• Built the user management and online sales modules that turned the platform into a product companies could sign up for and buy\n• Set up monitoring with Prometheus and Grafana, cutting incident detection time by about 40%",
       "technologies": [
@@ -255,7 +255,7 @@
       "title": "OverCatch",
       "date": "2020",
       "images": [
-        "/Developer/assets/images/overcatch_logo.webp"
+        "/engineer/assets/images/overcatch_logo.webp"
       ],
       "description": "An accounting platform for a UK client, built together with the company's London office.\n\n• Developed backend services with Java, Spring Boot, Hibernate and MySQL\n• Built frontend features with React and TypeScript\n• Implemented processing for the many different file types UK customers upload, turning their documents into data the accounting system can work with",
       "technologies": [
@@ -291,7 +291,7 @@
       "title": "SCRUMstudy — Scrum Fundamentals(SODFC)",
       "date": "June 2025",
       "images": [
-        "/Developer/assets/images/Scrum_Sertificate.webp"
+        "/engineer/assets/images/Scrum_Sertificate.webp"
       ],
       "url": "https://www.scrumstudy.com"
     },
@@ -299,33 +299,33 @@
       "title": "Amazon Web Servers - Lambda",
       "date": "December 2023",
       "images": [
-        "/Developer/assets/images/aws_completion.webp"
+        "/engineer/assets/images/aws_completion.webp"
       ]
     },
     {
       "title": "Amazon Web Servers - Technical Essentials",
       "date": "April 2022",
       "images": [
-        "/Developer/assets/images/aws_technical_essentials.webp"
+        "/engineer/assets/images/aws_technical_essentials.webp"
       ]
     },
     {
       "title": "Kafein - Multiple Certificates",
       "date": "November 2022",
       "images": [
-        "/Developer/assets/images/iso_27001_1.webp",
-        "/Developer/assets/images/yoneticilige_ilk_adim_1.webp",
-        "/Developer/assets/images/inovasyon_kulturu_1.webp",
-        "/Developer/assets/images/is_dunyasinda_inovasyon_1.webp",
-        "/Developer/assets/images/sporda_ve_is_hayatinda_liderlik_1.webp",
-        "/Developer/assets/images/yaratici_dusunme_ve_inovasyon_1.webp"
+        "/engineer/assets/images/iso_27001_1.webp",
+        "/engineer/assets/images/yoneticilige_ilk_adim_1.webp",
+        "/engineer/assets/images/inovasyon_kulturu_1.webp",
+        "/engineer/assets/images/is_dunyasinda_inovasyon_1.webp",
+        "/engineer/assets/images/sporda_ve_is_hayatinda_liderlik_1.webp",
+        "/engineer/assets/images/yaratici_dusunme_ve_inovasyon_1.webp"
       ]
     },
     {
       "title": "Turkcell - Java 101 (1/3)",
       "date": "August 2021",
       "images": [
-        "/Developer/assets/images/turkcell_java101.webp"
+        "/engineer/assets/images/turkcell_java101.webp"
       ],
       "url": "https://gelecegiyazanlar.turkcell.com.tr/kisi/obilginozi"
     },
@@ -333,7 +333,7 @@
       "title": "Turkcell - Java 201 (2/3)",
       "date": "November 2021",
       "images": [
-        "/Developer/assets/images/turkcell_java201.webp"
+        "/engineer/assets/images/turkcell_java201.webp"
       ],
       "url": "https://gelecegiyazanlar.turkcell.com.tr/kisi/obilginozi"
     },
@@ -341,7 +341,7 @@
       "title": "Turkcell - Java 301 (3/3)",
       "date": "December 2021",
       "images": [
-        "/Developer/assets/images/turkcell_java301.webp"
+        "/engineer/assets/images/turkcell_java301.webp"
       ],
       "url": "https://gelecegiyazanlar.turkcell.com.tr/kisi/obilginozi"
     },
@@ -349,49 +349,49 @@
       "title": "BTK Academy - Advanced JAVA",
       "date": "January 2022",
       "images": [
-        "/Developer/assets/images/ileri_java.webp"
+        "/engineer/assets/images/ileri_java.webp"
       ]
     },
     {
       "title": "BTK Academy - Web Programing with React",
       "date": "February 2022",
       "images": [
-        "/Developer/assets/images/react.webp"
+        "/engineer/assets/images/react.webp"
       ]
     },
     {
       "title": "BTK Academy - Advanced Network Technologies",
       "date": "March 2022",
       "images": [
-        "/Developer/assets/images/agtekno.webp"
+        "/engineer/assets/images/agtekno.webp"
       ]
     },
     {
       "title": "KOÇ Academy - MySql Database Management",
       "date": "February 2022",
       "images": [
-        "/Developer/assets/images/sertifika_n0ad1644149473m0ebm6d_1.webp"
+        "/engineer/assets/images/sertifika_n0ad1644149473m0ebm6d_1.webp"
       ]
     },
     {
       "title": "KOÇ Academy - Work with NodeJs",
       "date": "February 2022",
       "images": [
-        "/Developer/assets/images/sertifika_m2n3v164501351804_1.webp"
+        "/engineer/assets/images/sertifika_m2n3v164501351804_1.webp"
       ]
     },
     {
       "title": "KOÇ Academy - MongoDb and Mongoose with NodeJs",
       "date": "February 2022",
       "images": [
-        "/Developer/assets/images/sertifika_add638316452848634ba70_1.webp"
+        "/engineer/assets/images/sertifika_add638316452848634ba70_1.webp"
       ]
     },
     {
       "title": "Global IA Hub - Data Visualization with Python",
       "date": "January 2022",
       "images": [
-        "/Developer/assets/images/ai_hub_data.webp"
+        "/engineer/assets/images/ai_hub_data.webp"
       ],
       "url": "https://globalaihub.com/members/obilginozi/"
     },
@@ -399,7 +399,7 @@
       "title": "Global IA Hub - Introduction to Machine Learning",
       "date": "August 2021",
       "images": [
-        "/Developer/assets/images/ai_hub_mak.webp"
+        "/engineer/assets/images/ai_hub_mak.webp"
       ],
       "url": "https://globalaihub.com/members/obilginozi/"
     },
@@ -407,7 +407,7 @@
       "title": "Global IA Hub - Introduction to Deep Learning",
       "date": "September 2021",
       "images": [
-        "/Developer/assets/images/ai_hub_deep.webp"
+        "/engineer/assets/images/ai_hub_deep.webp"
       ],
       "url": "https://globalaihub.com/members/obilginozi/"
     },
@@ -415,7 +415,7 @@
       "title": "Global IA Hub - Introduction to AI, Robotics and Data",
       "date": "November 2021",
       "images": [
-        "/Developer/assets/images/ai_hub_ai.webp"
+        "/engineer/assets/images/ai_hub_ai.webp"
       ],
       "url": "https://globalaihub.com/members/obilginozi/"
     },
@@ -423,7 +423,7 @@
       "title": "Global IA Hub - Hyperautomation For Everyone and RPA",
       "date": "November 2021",
       "images": [
-        "/Developer/assets/images/ai_hub_hyper.webp"
+        "/engineer/assets/images/ai_hub_hyper.webp"
       ],
       "url": "https://globalaihub.com/members/obilginozi/"
     },
@@ -431,7 +431,7 @@
       "title": "Global IA Hub - Git / Version Control Systems",
       "date": "September 2021",
       "images": [
-        "/Developer/assets/images/ai_hub_git.webp"
+        "/engineer/assets/images/ai_hub_git.webp"
       ],
       "url": "https://globalaihub.com/members/obilginozi/"
     },
@@ -439,7 +439,7 @@
       "title": "Turkcell - Web Programming 101",
       "date": "September 2021",
       "images": [
-        "/Developer/assets/images/turkcell_web_programlama_101.webp"
+        "/engineer/assets/images/turkcell_web_programlama_101.webp"
       ],
       "url": "https://gelecegiyazanlar.turkcell.com.tr/kisi/obilginozi"
     },
@@ -447,7 +447,7 @@
       "title": "Turkcell - Web Programming 201",
       "date": "September 2021",
       "images": [
-        "/Developer/assets/images/turkcell_web_programlama_201.webp"
+        "/engineer/assets/images/turkcell_web_programlama_201.webp"
       ],
       "url": "https://gelecegiyazanlar.turkcell.com.tr/kisi/obilginozi"
     },
@@ -455,7 +455,7 @@
       "title": "Turkcell - Web Programming 301",
       "date": "October 2021",
       "images": [
-        "/Developer/assets/images/turkcell_web_programlama_301.webp"
+        "/engineer/assets/images/turkcell_web_programlama_301.webp"
       ],
       "url": "https://gelecegiyazanlar.turkcell.com.tr/kisi/obilginozi"
     },
@@ -463,49 +463,49 @@
       "title": "IEEE & Google - Artificial intelligence in automation",
       "date": "May 2021",
       "images": [
-        "/Developer/assets/images/l4aambv4.webp"
+        "/engineer/assets/images/l4aambv4.webp"
       ]
     },
     {
       "title": "IEEE & Google - Artificial intelligence in quality control",
       "date": "May 2021",
       "images": [
-        "/Developer/assets/images/eyondmr5.webp"
+        "/engineer/assets/images/eyondmr5.webp"
       ]
     },
     {
       "title": "IEEE & Google - Artificial intelligence in the defense industry",
       "date": "May 2021",
       "images": [
-        "/Developer/assets/images/myae7moy.webp"
+        "/engineer/assets/images/myae7moy.webp"
       ]
     },
     {
       "title": "KOÇ Academy - C# and Object-Oriented Programing",
       "date": "February 2022",
       "images": [
-        "/Developer/assets/images/sertifika_1na06vd16444426532vvm5_1.webp"
+        "/engineer/assets/images/sertifika_1na06vd16444426532vvm5_1.webp"
       ]
     },
     {
       "title": "BBC - English Pronunciation",
       "date": "November 2020",
       "images": [
-        "/Developer/assets/images/bbc_pronunciation.webp"
+        "/engineer/assets/images/bbc_pronunciation.webp"
       ]
     },
     {
       "title": "Leadership - Motivation - Time Management - Body Language and Diction",
       "date": "October 2012",
       "images": [
-        "/Developer/assets/images/bursatso.webp"
+        "/engineer/assets/images/bursatso.webp"
       ]
     },
     {
       "title": "EKAD - Monitoring and Protecting Sea Turtles",
       "date": "August 2014",
       "images": [
-        "/Developer/assets/images/ekad.webp"
+        "/engineer/assets/images/ekad.webp"
       ]
     }
   ],

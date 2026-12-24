@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Rebuild assets/css/devicon.css and assets/fonts/devicon.woff2 with only the
-devicon classes used in Developer/data/*.json.
+devicon classes used in engineer/data/*.json.
 
 Needs npm (to download devicon) and fonttools + brotli:
     pip install fonttools brotli
@@ -19,7 +19,7 @@ VERSION = "2.17.0"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 used = set()
-for path in glob.glob(os.path.join(ROOT, "Developer", "data", "*.json")):
+for path in glob.glob(os.path.join(ROOT, "engineer", "data", "*.json")):
     used |= set(re.findall(r"devicon-[a-z0-9]+-[a-z0-9-]+", open(path, encoding="utf-8").read()))
 
 with tempfile.TemporaryDirectory() as tmp:

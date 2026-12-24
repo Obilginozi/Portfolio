@@ -39,7 +39,7 @@
       "title": "Dieter Clock",
       "date": "2025",
       "images": [
-        "/Developer/assets/images/dieter_clock_project.webp"
+        "/engineer/assets/images/dieter_clock_project.webp"
       ],
       "description": "Güçlü zamanlayıcılarla buluşan zarif minimalizm. Dieter Rams'ın 'Daha Az Ama Daha İyi' prensibinden ilham alan; iOS, macOS ve Android'de yayında olan bir üretkenlik uygulaması. Analog saat, Live Activities ile Pomodoro zamanlayıcı, geri sayım zamanlayıcı, kronometre, alışkanlık oluşturma sistemi ve iPhone, iPad, Mac ve Apple Watch arasında gerçek zamanlı senkronizasyon özelliklerine sahip. Reklam yok, karmaşa yok—sadece güzel, amaçlı tasarım.",
       "url": "https://apps.apple.com/ie/app/dieter-clock/id6754521171",
@@ -72,7 +72,7 @@
       "title": "Init SE",
       "date": "2024",
       "images": [
-        "/Developer/assets/images/initse.webp"
+        "/engineer/assets/images/initse.webp"
       ],
       "description": "INIT'te Intermodal Transport Control System (ITCS): toplu taşıma işletmelerinin 30'dan fazla ülkede otobüs ve raylı sistem ağlarını yönettiği gerçek zamanlı operasyon platformu.\n\n• Araç takibi, gecikme tahmini ve anlık operasyon güncellemeleri için gerçek zamanlı backend servisleri geliştiriyor ve sürdürüyorum\n• Java, Spring Boot ve Hibernate ile yoğun yük altında eşzamanlı istekleri ve kesintisiz olay akışlarını karşılayan ölçeklenebilir REST API'ler tasarlıyorum\n• Yüksek hacimli gerçek zamanlı veriler için PostgreSQL tarafını üstleniyorum: şema tasarımı, sorgu optimizasyonu ve indeksleme stratejisi\n• Yeni backend bileşenlerinin sistem tasarımına, daha tek satır kod yazılmadan servis sınırları, veri akışı ve ölçeklenebilirlik değerlendirmeleriyle katkı veriyorum\n• Sıkı erişilebilirlik ve çalışma süresi hedefleri olan dağıtık bir mimaride çok disiplinli bir ekiple çalışıyorum\n• Birim ve entegrasyon testlerini (JUnit, Mockito) genişleterek regresyonları azalttım; GitHub Actions CI/CD hatlarıyla sürümleri tekrarlanabilir kılıyorum\n\nINIT'in ITCS platformu VDV ve SIRI gibi açık sektör standartlarını konuşuyor ve kalkış saati tahminlerinde makine öğrenmesi kullanıyor; bu yüzden her servis birlikte çalışabilirlik, güvenilirlik ve yolcunun her yolculukta hissettiği doğruluk için tasarlanıyor.",
       "url": "https://www.initse.com",
@@ -111,7 +111,7 @@
       "title": "Turk Telekom",
       "date": "2022",
       "images": [
-        "/Developer/assets/images/turktelekom.webp"
+        "/engineer/assets/images/turktelekom.webp"
       ],
       "description": "Online İşlemler Merkezi: Türk Telekom'un 1 milyonu aşkın aktif müşterisinin fatura ödediği, hatlarını yönettiği ve işlemlerini çevrimiçi tamamladığı self-servis web portalı.\n\n• Java, Spring Boot, Hibernate ve Oracle DB ile ödeme, SMS ve kayıt mikroservislerini geliştirdim; işlem başarı oranını %0,5 artırdım\n• Önerip hayata geçirdiğim mimari iyileştirmelerle sistemdeki performans darboğazlarını yaklaşık %5 azalttım\n• Oracle tabanlı işlem akışlarıyla entegre yeni mikroservislerin API sözleşmelerini ve servis sınırlarını tasarladım\n• İşlem portalının müşteriye dönük özelliklerini HTML5, JavaScript ve JSP ile geliştirdim\n• Servisleri JUnit testleriyle güvenceye aldım; gereksinim analizinden teknik tasarıma, testten sürüme kadar tüm süreçlerde yer aldım",
       "url": "https://onlineislemler.turktelekom.com.tr/",
@@ -142,8 +142,8 @@
       "title": "jltwinsshop.com",
       "date": "2022",
       "images": [
-        "/Developer/assets/images/jl_logo.webp",
-        "/Developer/assets/images/jl_cover.webp"
+        "/engineer/assets/images/jl_logo.webp",
+        "/engineer/assets/images/jl_cover.webp"
       ],
       "description": "E-ticaret sitesi - www.jltwinsshop.com",
       "url": "https://www.jltwinsshop.com",
@@ -174,7 +174,7 @@
       "title": "Fotoğrafcım",
       "date": "2021",
       "images": [
-        "/Developer/assets/images/fotografcim_logo.webp"
+        "/engineer/assets/images/fotografcim_logo.webp"
       ],
       "description": "Mezuniyet projesi - Yerel fotoğrafçılar ile müşterileri buluşturup sistem üzerinden veri alış-verişi sağlar",
       "technologies": [
@@ -204,8 +204,8 @@
       "title": "U-ETDS",
       "date": "2020",
       "images": [
-        "/Developer/assets/images/uetds_logo.webp",
-        "/Developer/assets/images/ulastirma_logo.webp"
+        "/engineer/assets/images/uetds_logo.webp",
+        "/engineer/assets/images/ulastirma_logo.webp"
       ],
       "description": "Lojistik firmalarını, taşımacıların taşıdıkları yükleri yasal olarak bildirmek zorunda olduğu T.C. Ulaştırma ve Altyapı Bakanlığı sistemi U-ETDS'ye (Ulaştırma Elektronik Takip ve Denetim Sistemi) bağlayan raporlama platformu.\n\n• Lojistik firmalarının taşıma verilerini Bakanlığa iletmesini sağlayan platformu, Bakanlığın SOAP web servisleri ve REST API'lerle entegre ederek geliştirdim\n• Backend'i Java, Spring Boot, Hibernate ve Thymeleaf ile MySQL üzerinde; ön yüzü HTML5, JavaScript ve Bootstrap ile geliştirdim\n• Platformu firmaların kaydolup satın alabildiği bir ürüne dönüştüren kullanıcı yönetimi ve online satış modüllerini kurdum\n• Prometheus ve Grafana ile izleme altyapısı kurarak hata tespit süresini yaklaşık %40 kısalttım",
       "technologies": [
@@ -255,7 +255,7 @@
       "title": "OverCatch",
       "date": "2020",
       "images": [
-        "/Developer/assets/images/overcatch_logo.webp"
+        "/engineer/assets/images/overcatch_logo.webp"
       ],
       "description": "İngiltere'deki bir müşteri için, şirketin Londra ofisiyle birlikte geliştirilen muhasebe platformu.\n\n• Java, Spring Boot, Hibernate ve MySQL ile backend servisleri geliştirdim\n• React ve TypeScript ile ön yüz özellikleri geliştirdim\n• İngiliz müşterilerin yüklediği çok sayıda farklı dosya türünü işleyip muhasebe sisteminin kullanabileceği veriye dönüştüren işleme akışını geliştirdim",
       "technologies": [
@@ -291,7 +291,7 @@
       "title": "SCRUMstudy — Scrum Temelleri Sertifikası(SODFC)",
       "date": "Haziran 2025",
       "images": [
-        "/Developer/assets/images/Scrum_Sertificate.webp"
+        "/engineer/assets/images/Scrum_Sertificate.webp"
       ],
       "url": "https://www.scrumstudy.com"
     },
@@ -299,33 +299,33 @@
       "title": "Amazon Web Servers - Lambda Tamamlama",
       "date": "Aralık 2023",
       "images": [
-        "/Developer/assets/images/aws_completion.webp"
+        "/engineer/assets/images/aws_completion.webp"
       ]
     },
     {
       "title": "Amazon Web Servers - Teknik Temeller",
       "date": "Nisan 2022",
       "images": [
-        "/Developer/assets/images/aws_technical_essentials.webp"
+        "/engineer/assets/images/aws_technical_essentials.webp"
       ]
     },
     {
       "title": "Kafein Teknoloji",
       "date": "Kasım 2022",
       "images": [
-        "/Developer/assets/images/iso_27001_1.webp",
-        "/Developer/assets/images/yoneticilige_ilk_adim_1.webp",
-        "/Developer/assets/images/inovasyon_kulturu_1.webp",
-        "/Developer/assets/images/is_dunyasinda_inovasyon_1.webp",
-        "/Developer/assets/images/yaratici_dusunme_ve_inovasyon_1.webp",
-        "/Developer/assets/images/sporda_ve_is_hayatinda_liderlik_1.webp"
+        "/engineer/assets/images/iso_27001_1.webp",
+        "/engineer/assets/images/yoneticilige_ilk_adim_1.webp",
+        "/engineer/assets/images/inovasyon_kulturu_1.webp",
+        "/engineer/assets/images/is_dunyasinda_inovasyon_1.webp",
+        "/engineer/assets/images/yaratici_dusunme_ve_inovasyon_1.webp",
+        "/engineer/assets/images/sporda_ve_is_hayatinda_liderlik_1.webp"
       ]
     },
     {
       "title": "Turkcell - Java 101 (1/3)",
       "date": "Ağustos 2021",
       "images": [
-        "/Developer/assets/images/turkcell_java101.webp"
+        "/engineer/assets/images/turkcell_java101.webp"
       ],
       "url": "https://gelecegiyazanlar.turkcell.com.tr/kisi/obilginozi"
     },
@@ -333,7 +333,7 @@
       "title": "Turkcell - Java 201 (2/3)",
       "date": "Kasım 2021",
       "images": [
-        "/Developer/assets/images/turkcell_java201.webp"
+        "/engineer/assets/images/turkcell_java201.webp"
       ],
       "url": "https://gelecegiyazanlar.turkcell.com.tr/kisi/obilginozi"
     },
@@ -341,7 +341,7 @@
       "title": "Turkcell - Java 301 (3/3)",
       "date": "Aralık 2021",
       "images": [
-        "/Developer/assets/images/turkcell_java301.webp"
+        "/engineer/assets/images/turkcell_java301.webp"
       ],
       "url": "https://gelecegiyazanlar.turkcell.com.tr/kisi/obilginozi"
     },
@@ -349,49 +349,49 @@
       "title": "BTK Akademi - Ileri seviye JAVA",
       "date": "Ocak 2022",
       "images": [
-        "/Developer/assets/images/ileri_java.webp"
+        "/engineer/assets/images/ileri_java.webp"
       ]
     },
     {
       "title": "BTK Akademi - React ile Web Programcılığı",
       "date": "Şubat 2022",
       "images": [
-        "/Developer/assets/images/react.webp"
+        "/engineer/assets/images/react.webp"
       ]
     },
     {
       "title": "BTK Akademi - Ileri Ağ Teknolojileri",
       "date": "Mart 2022",
       "images": [
-        "/Developer/assets/images/agtekno.webp"
+        "/engineer/assets/images/agtekno.webp"
       ]
     },
     {
       "title": "KOÇ Akademi - MySql Veritabanı Yönetimi",
       "date": "Şubat 2022",
       "images": [
-        "/Developer/assets/images/sertifika_n0ad1644149473m0ebm6d_1.webp"
+        "/engineer/assets/images/sertifika_n0ad1644149473m0ebm6d_1.webp"
       ]
     },
     {
       "title": "KOÇ Akademi - NodeJs ile Çalışmak",
       "date": "Şubat 2022",
       "images": [
-        "/Developer/assets/images/sertifika_m2n3v164501351804_1.webp"
+        "/engineer/assets/images/sertifika_m2n3v164501351804_1.webp"
       ]
     },
     {
       "title": "KOÇ Akademi - NodeJs ile MongoDb ve Mongoose",
       "date": "Şubat 2022",
       "images": [
-        "/Developer/assets/images/sertifika_add638316452848634ba70_1.webp"
+        "/engineer/assets/images/sertifika_add638316452848634ba70_1.webp"
       ]
     },
     {
       "title": "Global IA Hub - Python ile Veri Görselleştirme",
       "date": "Ocak 2022",
       "images": [
-        "/Developer/assets/images/ai_hub_data.webp"
+        "/engineer/assets/images/ai_hub_data.webp"
       ],
       "url": "https://globalaihub.com/members/obilginozi/"
     },
@@ -399,7 +399,7 @@
       "title": "Global IA Hub - Makine Öğrenmesine Giriş",
       "date": "Ağustos 2021",
       "images": [
-        "/Developer/assets/images/ai_hub_mak.webp"
+        "/engineer/assets/images/ai_hub_mak.webp"
       ],
       "url": "https://globalaihub.com/members/obilginozi/"
     },
@@ -407,7 +407,7 @@
       "title": "Global IA Hub - Derin Öğrenmeye Giriş",
       "date": "Eylül 2021",
       "images": [
-        "/Developer/assets/images/ai_hub_deep.webp"
+        "/engineer/assets/images/ai_hub_deep.webp"
       ],
       "url": "https://globalaihub.com/members/obilginozi/"
     },
@@ -415,7 +415,7 @@
       "title": "Global IA Hub - Yapay Zekaya Giriş - Robotik ve Veri",
       "date": "Kasım 2021",
       "images": [
-        "/Developer/assets/images/ai_hub_ai.webp"
+        "/engineer/assets/images/ai_hub_ai.webp"
       ],
       "url": "https://globalaihub.com/members/obilginozi/"
     },
@@ -423,7 +423,7 @@
       "title": "Global IA Hub - Herkes İçin Hiperotomasyon ve RPA",
       "date": "Kasım 2021",
       "images": [
-        "/Developer/assets/images/ai_hub_hyper.webp"
+        "/engineer/assets/images/ai_hub_hyper.webp"
       ],
       "url": "https://globalaihub.com/members/obilginozi/"
     },
@@ -431,7 +431,7 @@
       "title": "Global IA Hub - Git / Versiyon Kontrol Sistemi",
       "date": "Eylül 2021",
       "images": [
-        "/Developer/assets/images/ai_hub_git.webp"
+        "/engineer/assets/images/ai_hub_git.webp"
       ],
       "url": "https://globalaihub.com/members/obilginozi/"
     },
@@ -439,7 +439,7 @@
       "title": "Turkcell - Web Programlama 101",
       "date": "Eylül 2021",
       "images": [
-        "/Developer/assets/images/turkcell_web_programlama_101.webp"
+        "/engineer/assets/images/turkcell_web_programlama_101.webp"
       ],
       "url": "https://gelecegiyazanlar.turkcell.com.tr/kisi/obilginozi"
     },
@@ -447,7 +447,7 @@
       "title": "Turkcell - Web Programlama 201",
       "date": "Eylül 2021",
       "images": [
-        "/Developer/assets/images/turkcell_web_programlama_201.webp"
+        "/engineer/assets/images/turkcell_web_programlama_201.webp"
       ],
       "url": "https://gelecegiyazanlar.turkcell.com.tr/kisi/obilginozi"
     },
@@ -455,7 +455,7 @@
       "title": "Turkcell - Web Programlama 301",
       "date": "Ekim 2021",
       "images": [
-        "/Developer/assets/images/turkcell_web_programlama_301.webp"
+        "/engineer/assets/images/turkcell_web_programlama_301.webp"
       ],
       "url": "https://gelecegiyazanlar.turkcell.com.tr/kisi/obilginozi"
     },
@@ -463,49 +463,49 @@
       "title": "IEEE & Google - Otomativde Yapay Zeka",
       "date": "Mayıs 2021",
       "images": [
-        "/Developer/assets/images/l4aambv4.webp"
+        "/engineer/assets/images/l4aambv4.webp"
       ]
     },
     {
       "title": "IEEE & Google - Kalite Kontrolde Yapay Zeka",
       "date": "Mayıs 2021",
       "images": [
-        "/Developer/assets/images/eyondmr5.webp"
+        "/engineer/assets/images/eyondmr5.webp"
       ]
     },
     {
       "title": "IEEE & Google - Savunma Sanayinde Yapay Zeka",
       "date": "Mayıs 2021",
       "images": [
-        "/Developer/assets/images/myae7moy.webp"
+        "/engineer/assets/images/myae7moy.webp"
       ]
     },
     {
       "title": "KOÇ Akademi - C# ve Nesne Yönelimli Programlama",
       "date": "Şubat 2022",
       "images": [
-        "/Developer/assets/images/sertifika_1na06vd16444426532vvm5_1.webp"
+        "/engineer/assets/images/sertifika_1na06vd16444426532vvm5_1.webp"
       ]
     },
     {
       "title": "BBC - İngilizce Telaffuzu",
       "date": "Kasım 2020",
       "images": [
-        "/Developer/assets/images/bbc_pronunciation.webp"
+        "/engineer/assets/images/bbc_pronunciation.webp"
       ]
     },
     {
       "title": "Liderlik - Motivasyon - Zaman Yönetimi - Beden Dili ve Diksiyon",
       "date": "Ekim 2012",
       "images": [
-        "/Developer/assets/images/bursatso.webp"
+        "/engineer/assets/images/bursatso.webp"
       ]
     },
     {
       "title": "EKAD - Deniz Kaplumbağalarını Izlenme ve Korunma",
       "date": "Ağustos 2014",
       "images": [
-        "/Developer/assets/images/ekad.webp"
+        "/engineer/assets/images/ekad.webp"
       ]
     }
   ],

@@ -35,7 +35,7 @@ for path in files(".json"):
     except ValueError as err:
         problems.append(f"{rel(path)}: invalid JSON ({err})")
 
-data_dir = os.path.join(ROOT, "Developer", "data")
+data_dir = os.path.join(ROOT, "engineer", "data")
 profile = json.load(open(os.path.join(data_dir, "profile.json"), encoding="utf-8"))
 for key in ("name", "photo", "social", "skills"):
     if key not in profile:
@@ -52,7 +52,7 @@ for lang in ("en", "tr"):
                     problems.append(f"{lang}.json: {kind} item without '{key}': {item.get('title')}")
 
 # 2. Local references (absolute "/..." paths, and relative url(...) in CSS)
-ref = re.compile(r'(?:src|href|content)="(/[^"#?]*)|"(?:image|photo|svg|src|url)":\s*"(/[^"]+)"|"(/Developer/assets/[^"]+)"|url\("?(\.\./[^")]+|/[^")]+)"?\)')
+ref = re.compile(r'(?:src|href|content)="(/[^"#?]*)|"(?:image|photo|svg|src|url)":\s*"(/[^"]+)"|"(/engineer/assets/[^"]+)"|url\("?(\.\./[^")]+|/[^")]+)"?\)')
 for path in files(".html", ".css", ".json", ".js"):
     text = open(path, encoding="utf-8", errors="ignore").read()
     for match in ref.finditer(text):

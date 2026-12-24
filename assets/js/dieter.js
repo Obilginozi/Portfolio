@@ -1589,7 +1589,7 @@
       tripleTap(name, function () { greeting("heart", "DSK'ya sevgilerle..."); });
       tripleTap(idea, function () { greeting("location", "Üreğil bir gün sen de Londra olacaksın :)"); });
       return [h("div", null, name, h("p.lead", null, t("by_developer"))), idea,
-        section(null, h("hr"), link(t("website"), "oguzhanbilgin.com", "/Developer/"), link(t("privacy_policy"), null, "/DieterClock/Privacy_Policy/")),
+        section(null, h("hr"), link(t("website"), "oguzhanbilgin.com", "/engineer/"), link(t("privacy_policy"), null, "/DieterClock/Privacy_Policy/")),
         h("a.pill", { href: "https://buymeacoffee.com/obilginozi", target: "_blank", rel: "noopener" }, icon("cup"), t("buy_me_a_coffee"))];
     }
 
