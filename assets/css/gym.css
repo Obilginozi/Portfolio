@@ -789,14 +789,14 @@ a.line {
 
 /* Yellow in both themes, so every colour on it is set for yellow */
 .ex--ss {
-  --card: #ffdc33;
-  --fill: #fff3b0;
-  --press: #f2c800;
+  --card: #ffcd5e;
+  --fill: #ffebc0;
+  --press: #f2b840;
   --ink: #000;
-  --soft: #5e4d00;
-  --rule: rgba(94, 77, 0, 0.3);
-  --gear: #b39a1f;
-  --empty: #a38a10;
+  --soft: #5e4300;
+  --rule: rgba(94, 67, 0, 0.3);
+  --gear: #b08a35;
+  --empty: #9c7620;
   --blue: #0058d0;
   --blue-text: #0049b0;
   --green: #1c8a3a;
@@ -807,8 +807,8 @@ a.line {
 }
 
 [data-theme="dark"] .ex--ss {
-  --card: #f5c800;
-  --press: #e0b600;
+  --card: #f0b849;
+  --press: #dca436;
 }
 
 [data-theme="dark"] .ex--ss .set.done .chk i {
