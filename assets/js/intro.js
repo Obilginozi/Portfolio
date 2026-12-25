@@ -34,15 +34,20 @@
         link.insertAdjacentHTML("afterbegin", ROOF);
       }
       dialog.append(link);
+      // The roof brings its own animation; without it, it is a link like the others.
+      if (page[2] === 2) import(page[1] + "assets/roof.js?v=1").then(function (roof) {
+        if (link.isConnected) roof.default(link, link.parentNode);
+      }).catch(function () {});
     });
     // Letting go of the key can count as a tap on what just opened under the finger. Only a press
-    // that starts in the list counts; a click from the keyboard has detail 0.
+    // that starts in the list counts; a click from the keyboard has detail 0. This runs before the
+    // keys hear the click.
     var pressed = false;
     dialog.addEventListener("pointerdown", function () { pressed = true; });
     dialog.addEventListener("click", function (event) {
       if (!pressed && event.detail) event.preventDefault();
       else if (event.target === dialog) dialog.close();
-    });
+    }, true);
     dialog.addEventListener("close", function () {
       dialog.remove();
       dialog = null;
