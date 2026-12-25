@@ -9,7 +9,7 @@
 import * as T from "./three.min.js";
 
 const BASE = "/HomeSweetHome/";
-const VERSION = "?v=3";
+const VERSION = "?v=4";
 const $ = (id) => document.getElementById(id);
 const body = document.body;
 const turkish = (navigator.languages || [navigator.language]).some((l) => /^tr\b/i.test(l));
@@ -209,16 +209,17 @@ const OUTPUT = /* glsl */ `
   }
 `;
 
+// Values that are the same across a surface are not marked "flat": on Apple chips that makes every draw many times slower
 const LIT_VERTEX = /* glsl */ `
   ${COMMON}
   uniform vec3 uScale, uOrigin;
   in vec3 p; in vec4 n; in vec4 c;
   #ifdef LIGHTMAP
-    in vec2 l; in vec4 m; out vec2 vL; flat out vec2 vK;
+    in vec2 l; in vec4 m; out vec2 vL; out vec2 vK;
   #else
     in vec2 m; in vec4 d; in vec4 e; out vec3 vLight;
   #endif
-  out vec3 vP, vN, vColor; flat out vec3 vM;
+  out vec3 vP, vN, vColor; out vec3 vM;
   void main() {
     vP = p * uScale + uOrigin;
     vN = n.xyz;
@@ -250,7 +251,7 @@ const LIT_FRAGMENT = /* glsl */ `
   ${REFLECT}
   uniform sampler2DArray uTex;
   uniform vec3 uStyles[STYLES]; // layer, size in metres, grain: 0 along x, 1 level, 2 upright
-  in vec3 vP, vN, vColor; flat in vec3 vM;
+  in vec3 vP, vN, vColor; in vec3 vM;
   // The picture is laid on from the side that faces the surface most
   vec3 pattern(int style) {
     vec3 s = uStyles[style], a = abs(vN), q = vP / s.y, dx = dFdx(q), dy = dFdy(q);
@@ -262,7 +263,7 @@ const LIT_FRAGMENT = /* glsl */ `
     return textureGrad(uTex, vec3(uv, s.x), ux, uy).rgb;
   }
   #ifdef LIGHTMAP
-    uniform sampler2D uDay, uDusk; in vec2 vL; flat in vec2 vK;
+    uniform sampler2D uDay, uDusk; in vec2 vL; in vec2 vK;
   #else
     in vec3 vLight;
   #endif
@@ -276,7 +277,7 @@ const LIT_FRAGMENT = /* glsl */ `
     } else {
       float rough = vM.y, gloss = vM.z;
       if (vM.x < 200.0) {
-        vec3 tex = toLinear(pattern(int(vM.x))) * 2.0;
+        vec3 tex = toLinear(pattern(int(vM.x + 0.5))) * 2.0;
         base *= tex;
         rough *= 1.25 - 0.25 * tex.g;
       }
@@ -304,7 +305,7 @@ const GLASS_VERTEX = /* glsl */ `
   ${COMMON}
   uniform vec3 uScale, uOrigin;
   in vec3 p; in vec4 n; in vec4 c;
-  out vec3 vP, vN; flat out vec4 vC;
+  out vec3 vP, vN; out vec4 vC;
   void main() { vP = p * uScale + uOrigin; vN = n.xyz; vC = c; gl_Position = projectionMatrix * viewMatrix * vec4(vP.x, vP.z, -vP.y, 1.0); }
 `;
 
@@ -312,7 +313,7 @@ const GLASS_VERTEX = /* glsl */ `
 const GLASS_FRAGMENT = /* glsl */ `
   ${COMMON}
   ${REFLECT}
-  in vec3 vP, vN; flat in vec4 vC;
+  in vec3 vP, vN; in vec4 vC;
   ${OUTPUT}
   void main() {
     vec3 V = normalize(uEye - vP), N = normalize(vN);
