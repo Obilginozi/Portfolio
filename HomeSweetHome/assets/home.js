@@ -9,7 +9,7 @@
 import * as T from "./three.min.js";
 
 const BASE = "/HomeSweetHome/";
-const VERSION = "?v=2";
+const VERSION = "?v=3";
 const $ = (id) => document.getElementById(id);
 const body = document.body;
 const turkish = (navigator.languages || [navigator.language]).some((l) => /^tr\b/i.test(l));
@@ -455,6 +455,15 @@ function envFor(zone) {
   return env[house.nz + ((zone - house.nz) % 3 === 0 ? 1 : 0)];
 }
 
+// Graphics chips want every vertex to start on a multiple of 4 bytes, or the browser converts it again and again
+function aligned(array, size, normalized) {
+  const wide = array.BYTES_PER_ELEMENT * size % 4 ? 4 : size, n = array.length / size;
+  if (wide === size) return new T.BufferAttribute(array, size, normalized);
+  const out = new array.constructor(n * wide);
+  for (let i = 0; i < n; i++) for (let k = 0; k < size; k++) out[i * wide + k] = array[i * size + k];
+  return new T.BufferAttribute(out, wide, normalized);
+}
+
 function buildHouse(buffer) {
   const bytes = new Uint8Array(buffer);
   let at = 0;
@@ -464,13 +473,13 @@ function buildHouse(buffer) {
     set.a.forEach(([name, type, size]) => {
       const [array, next] = readArray(bytes, at, type, set.n, size);
       at = next;
-      attributes[name] = new T.BufferAttribute(array, size, name === "l" || name === "n" || type === "u1");
+      attributes[name] = aligned(array, size, name === "l" || name === "n" || type === "u1");
     });
     const [index, next] = readArray(bytes, at, "u4", set.ni, 3);
     at = next;
     const indexAttribute = new T.BufferAttribute(index, 1);
     if (set.name === "glass") { buildGlass(attributes, indexAttribute); return; }
-    const P = attributes.p.array;
+    const P = attributes.p.array, wide = attributes.p.itemSize;
     set.groups.forEach(([zone, start, count]) => {
       const geometry = new T.BufferGeometry(), low = [1e9, 1e9, 1e9], high = [-1e9, -1e9, -1e9];
       for (const name in attributes) geometry.setAttribute(name, attributes[name]);
@@ -478,7 +487,7 @@ function buildHouse(buffer) {
       geometry.setDrawRange(start, count);
       for (let i = start; i < start + count; i++) {
         for (let k = 0; k < 3; k++) {
-          const v = P[index[i] * 3 + k] * house.q[k] + house.q0[k];
+          const v = P[index[i] * wide + k] * house.q[k] + house.q0[k];
           if (v < low[k]) low[k] = v;
           if (v > high[k]) high[k] = v;
         }
