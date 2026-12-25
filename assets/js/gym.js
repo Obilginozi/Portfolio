@@ -208,6 +208,7 @@ const runText=x=>num(x.v)+' km/sa, %'+num(x.g)+' eğim, '+num(x.m)+' dk';
 /* ---------- Apple Health ---------- */
 // A web page cannot write to Health. The link starts the user's own shortcut
 // named "Gym" (Ayarlar explains it) with minutes, calories and start as JSON.
+// Log Workout fails when its Distance is left empty, so it has to be 0.
 // PROMPT makes that shortcut in "Describe a Shortcut" of iOS 27.
 const PROMPT=`Create a shortcut named "Gym" that saves one workout to Apple Health.
 
@@ -219,7 +220,7 @@ Use these actions in this order:
 2. Get Dictionary Value for the key "dakika" from that dictionary. This is the duration in minutes.
 3. Get Dictionary Value for the key "kalori" from the same dictionary. This is the active energy in kcal.
 4. Get Dictionary Value for the key "baslangic" from the same dictionary, then Get Dates from Input to turn it into a date. This is the start time.
-5. Log Workout with type Traditional Strength Training, Date set to the date from step 4, Duration set to the "dakika" value with the unit minutes, and Calories set to the "kalori" value with the unit kcal. Leave Distance empty.
+5. Log Workout with type Traditional Strength Training, Date set to the date from step 4, Duration set to the "dakika" value with the unit minutes, and Calories set to the "kalori" value with the unit kcal. Set Distance to the number 0 with the unit km. Distance must not be left empty, because an empty Distance makes the action fail.
 6. Show Notification with the text "Workout saved to Health".
 
 Do not ask me for any input, do not use fixed example values, do not create an automation, and do not add any other actions.`;
@@ -472,7 +473,7 @@ function vSet(){
   '<div class="card"><label class="line"><span>Blok başlangıcı</span><input type="date" id="s-block" value="'+esc(S.block)+'"></label>'+btn('s-reblock','Bloğu bugün başlat','blue')+'</div>'+
   '<p class="foot">6 haftalık bloğun '+week()+'. haftasındasın.</p>'+
   '<div class="card">'+pickLine('Vücut ağırlığın','id="s-kg"',[['','Seçilmedi']].concat(Array.from({length:111},(_,i)=>[i+40,(i+40)+' kg'])),S.kg)+
-  btn('s-prompt','Apple Sağlık promptunu kopyala','blue')+'<details class="line-more"><summary class="line line--blue">Apple Sağlık kestirmesini kur</summary><ol><li>iOS 27 ve Apple Intelligence varsa: promptu kopyala, Kestirmeler\'de yeni kestirme açıp kutuya yapıştır, adının <b>Gym</b> olduğuna bak. Yoksa aşağıdaki adımlarla elle kur.</li><li>iPhone\'da Kestirmeler\'i aç, yeni bir kestirme oluştur ve adını <b>Gym</b> koy.</li><li><b>Girişten Sözlüğü Al</b> eylemini ekle, girişi <b>Kestirme Girişi</b> yap.</li><li><b>Sözlük Değerini Al</b> ekle, anahtara <b>dakika</b> yaz.</li><li>Bir tane daha <b>Sözlük Değerini Al</b> ekle, anahtara <b>kalori</b> yaz, kaynağını 2. adımdaki <b>Sözlük</b> yap.</li><li><b>Antrenman Kaydet</b> ekle. Türü kuvvet antrenmanı seç, süreye <b>dakika</b> değerini (birimi dakika), kaloriye <b>kalori</b> değerini (birimi kcal) koy.</li><li>Antrenmanı bitirince <b>Sağlık\'a ekle</b>\'ye dokun, ilk seferde izin ver.</li></ol></details></div>'+
+  btn('s-prompt','Apple Sağlık promptunu kopyala','blue')+'<details class="line-more"><summary class="line line--blue">Apple Sağlık kestirmesini kur</summary><ol><li>iOS 27 ve Apple Intelligence varsa: promptu kopyala, Kestirmeler\'de yeni kestirme açıp kutuya yapıştır, adının <b>Gym</b> olduğuna bak. Yoksa aşağıdaki adımlarla elle kur.</li><li>iPhone\'da Kestirmeler\'i aç, yeni bir kestirme oluştur ve adını <b>Gym</b> koy.</li><li><b>Girişten Sözlüğü Al</b> eylemini ekle, girişi <b>Kestirme Girişi</b> yap.</li><li><b>Sözlük Değerini Al</b> ekle, anahtara <b>dakika</b> yaz.</li><li>Bir tane daha <b>Sözlük Değerini Al</b> ekle, anahtara <b>kalori</b> yaz, kaynağını 2. adımdaki <b>Sözlük</b> yap.</li><li><b>Antrenman Kaydet</b> ekle. Türü kuvvet antrenmanı seç, süreye <b>dakika</b> değerini (birimi dakika), kaloriye <b>kalori</b> değerini (birimi kcal), mesafeye <b>0</b> koy. Mesafe boş kalırsa kestirme hata verir.</li><li>Antrenmanı bitirince <b>Sağlık\'a ekle</b>\'ye dokun, ilk seferde izin ver.</li></ol></details></div>'+
   '<p class="foot">Kalori kaba bir tahmindir'+(S.kg?'':' ve ağırlığını seçene kadar '+KG+' kg\'ye göre hesaplanır')+'. Kiloyu her dumbbell için ayrı, tekrarı her taraf için ayrı yazdığını varsayar. Dinlenirken yaktığın kalori dahil değildir.</p>'+
   '<div class="card">'+btn('s-exp','Yedek indir','blue')+btn('s-imp','Yedek yükle','blue')+'<input type="file" id="s-file" accept="application/json,.json" hidden></div>'+
   '<p class="foot">Kayıtlar sadece bu tarayıcıda durur. Telefon değiştirirsen ya da tarayıcı verisini silersen gider, ara sıra yedek al.</p>'+
