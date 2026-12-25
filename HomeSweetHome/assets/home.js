@@ -9,7 +9,7 @@
 import * as T from "./three.min.js";
 
 const BASE = "/HomeSweetHome/";
-const VERSION = "?v=6", DATA = "?v=5"; // DATA only changes with the files in data/ and photos/
+const VERSION = "?v=7", DATA = "?v=6"; // DATA only changes with the files in data/ and photos/
 const $ = (id) => document.getElementById(id);
 const body = document.body;
 
@@ -30,6 +30,7 @@ document.documentElement.lang = turkish ? "tr" : "en";
 const GROUPS = [
   [t("Dışarısı", "Outside"), [
     [t("Bahçe kapısı", "Garden gate"), 15.9, -20.2, 0, 0.27, 0.96],
+    [t("Giriş kapısı", "Front door"), 18.6, -8, 0, 0.12, 0.99],
     [t("Rampa", "Ramp"), 20.6, -11.8, 0, 0.7, 0.71],
     [t("Okuma cumbası, dışarıdan", "Reading bay from outside"), 11.4, -5.5, 0, -0.66, 0.75],
     [t("İç avlu", "Courtyard"), 19.15, 28.7, 0, 0, -1],
@@ -90,7 +91,7 @@ const ROOMS = {
 };
 
 // Brightness per room in stops by day, as in the original renders; the rest is outdoors
-const STOPS = { salon: 1.25, tv: 1.5, mutfak: 1.15, kiler: 1.5, araba: 1.2, teknik: 1.8, camasir: 1.7, banyo: 1.9, hol: 1.5, cbanyo: 1.6, cocuk: 1.6, gbanyo: 1.5, giyinme: 1.8, ebeveyn: 1.15, cyatak: 1.45, batikor: 0.95, dogukor: 0.95, calisma: 1.8, mbanyo: 1.9, misafir: 1.8 };
+const STOPS = { salon: 1.25, tv: 1.5, mutfak: 1.15, kiler: 1.5, araba: 1.2, teknik: 1.8, camasir: 1.7, banyo: 1.9, hol: 2.4, cbanyo: 1.6, cocuk: 1.6, gbanyo: 1.5, giyinme: 1.8, ebeveyn: 1.15, cyatak: 1.45, batikor: 0.95, dogukor: 0.95, calisma: 1.8, mbanyo: 1.9, misafir: 1.8 };
 
 // Outdoor areas by x0, x1, y0, y1, lowest and highest floor, and their brightness
 const AREAS = [
@@ -110,7 +111,7 @@ $("goTour").textContent = t("Turu izle", "Watch the tour");
 $("goPhotos").textContent = t("Fotoğraflar", "Photos");
 $("hint").textContent = phone
   ? t("Soldaki yuvarlakla yürü, ekranı sürükleyerek bak, yere dokununca oraya git.", "Walk with the circle on the left, drag to look, tap the floor to go there.")
-  : t("W A S D ya da ok tuşlarıyla yürü, sürükleyerek bak, yere tıklayınca oraya git. Shift hızlandırır.", "Walk with W A S D or the arrow keys, drag to look, click the floor to go there. Shift is faster.");
+  : t("W A S D ya da ok tuşlarıyla yürü, sürükleyerek bak, yere tıklayınca oraya git. Shift hızlandırır, Space zıplatır, Ctrl oturtur.", "Walk with W A S D or the arrow keys, drag to look, click the floor to go there. Shift is faster, Space jumps, Ctrl sits down.");
 $("places").textContent = t("Odalar", "Rooms");
 $("plan").textContent = t("Plan", "Plan");
 $("tour").textContent = t("Tur", "Tour");
@@ -233,6 +234,9 @@ const LIT_VERTEX = /* glsl */ `
   ${COMMON}
   uniform vec3 uScale, uOrigin;
   in vec3 p; in vec4 n; in vec4 c;
+  #ifdef SWING
+    uniform vec4 uHinge; // where the front door turns, and the sine and cosine of how far it is open
+  #endif
   #ifdef LIGHTMAP
     in vec2 l; in vec4 m; out vec2 vL; out vec2 vK;
   #else
@@ -242,6 +246,12 @@ const LIT_VERTEX = /* glsl */ `
   void main() {
     vP = p * uScale + uOrigin;
     vN = n.xyz;
+    #ifdef SWING
+      mat2 turn = mat2(uHinge.w, uHinge.z, -uHinge.z, uHinge.w);
+      vP.xy = uHinge.xy + turn * (vP.xy - uHinge.xy);
+      vN.xy = turn * vN.xy;
+      float shade = mix(1.0, 0.3, uHinge.z * (1.0 - uNight)); // its sunlit side ends up in the hall
+    #endif
     vColor = toLinear(c.rgb);
     vM = vec3(floor(m.x * 255.0 + 0.5), m.y, c.a);
     #ifdef LIGHTMAP
@@ -249,6 +259,9 @@ const LIT_VERTEX = /* glsl */ `
       vK = m.zw * m.zw * 8.0;
     #else
       vLight = mix(d.rgb * d.rgb * d.a * d.a, e.rgb * e.rgb * e.a * e.a, uNight) * 8.0;
+      #ifdef SWING
+        vLight *= shade;
+      #endif
     #endif
     gl_Position = projectionMatrix * viewMatrix * vec4(vP.x, vP.z * uRise, -vP.y, 1.0);
   }
@@ -462,7 +475,10 @@ function readArray(bytes, at, type, n, size) {
 /* ---------------------------------------------------------------- scene */
 
 let renderer, scene, camera, house, env = [], groups = [], shared, dirty = 3, night = 0, nightGoal = 0, exposure = 1;
-const eye = { x: 16, y: -16.6, z: 0, yaw: 0, pitch: 0, height: 1.62 };
+// The front door stands closed and swings into the hall when someone comes near
+const DOOR = { zone: 98, open: 0, hinge: { value: [18.6, -3.5, 0, 1] } };
+const STANDING = 1.62, SITTING = 1.02;
+const eye = { x: 16, y: -16.6, z: 0, yaw: 0, pitch: 0, height: STANDING };
 const wake = () => { dirty = Math.max(dirty, 3); };
 
 function buildEnvironments() {
@@ -523,9 +539,10 @@ function buildHouse(buffer) {
       }
       const e = envFor(zone);
       const mesh = new T.Mesh(geometry, new T.ShaderMaterial({
-        glslVersion: T.GLSL3, side: T.DoubleSide, vertexShader: LIT_VERTEX, fragmentShader: LIT_FRAGMENT, defines: set.name === "lm" ? { ...defines, LIGHTMAP: 1 } : defines,
-        uniforms: { ...shared.common, ...e.uniforms, ...(set.name === "lm" ? lights : {}), uTex: shared.uTex, uStyles: shared.uStyles, uScale: shared.uScale, uOrigin: shared.uOrigin },
+        glslVersion: T.GLSL3, side: T.DoubleSide, vertexShader: LIT_VERTEX, fragmentShader: LIT_FRAGMENT, defines: { ...defines, ...(set.name === "lm" ? { LIGHTMAP: 1 } : {}), ...(zone === DOOR.zone ? { SWING: 1 } : {}) },
+        uniforms: { ...shared.common, ...e.uniforms, ...(set.name === "lm" ? lights : {}), uTex: shared.uTex, uStyles: shared.uStyles, uScale: shared.uScale, uOrigin: shared.uOrigin, uHinge: DOOR.hinge },
       }));
+      if (zone === DOOR.zone) high[1] += high[0] - low[0]; // leaves room for the swing
       mesh.frustumCulled = false;
       mesh.matrixAutoUpdate = false;
       groups.push({ mesh, box: new T.Box3(new T.Vector3(low[0], low[2], -high[1]), new T.Vector3(high[0], high[2], -low[1])), zone });
@@ -664,7 +681,28 @@ function move(p, dx, dy) {
 /* ---------------------------------------------------------------- moving about */
 
 const keys = new Set(), stick = { x: 0, y: 0 };
-let target = null, touring = null, eyeZ = 1.62;
+let target = null, touring = null, eyeZ = STANDING;
+let hop = 0, speed = 0; // height above the floor during a jump, and how fast it changes
+
+function sit(down) {
+  eye.height = down ? SITTING : STANDING;
+  wake();
+}
+
+function jump() {
+  if (eye.height === SITTING) { sit(false); return; }
+  if (!hop) speed = 3.1;
+  wake();
+}
+
+function swingDoor(dt) {
+  const near = eye.z < 1 && Math.abs(eye.x - 19.15) < 2 && eye.y > -6.9 && eye.y < -1.15 ? 1 : 0;
+  if (near === DOOR.open) return false;
+  DOOR.open = calm ? near : Math.max(0, Math.min(1, DOOR.open + (near ? 1.4 : -0.9) * dt));
+  const angle = DOOR.open * DOOR.open * (3 - 2 * DOOR.open) * 1.62;
+  DOOR.hinge.value = [18.6, -3.5, Math.sin(angle), Math.cos(angle)];
+  return true;
+}
 
 function lookAt(x, y, z) {
   eye.yaw = Math.atan2(x - eye.x, y - eye.y);
@@ -721,6 +759,8 @@ function startTour() {
     z = spot.z;
     return [spot.x, spot.y];
   })));
+  sit(false);
+  hop = speed = 0;
   z = 0;
   path.forEach((p) => {
     const h = stand(p[0], p[1], z, 0.5);
@@ -764,7 +804,7 @@ function update(dt) {
     if (l > 0.05) {
       if (l > 1) { f /= l; s /= l; }
       target = null;
-      const v = (on("ShiftLeft", "ShiftRight") ? 4.6 : 2.3) * dt, sin = Math.sin(eye.yaw), cos = Math.cos(eye.yaw);
+      const v = (eye.height === SITTING ? 1.2 : on("ShiftLeft", "ShiftRight") ? 4.6 : 2.3) * dt, sin = Math.sin(eye.yaw), cos = Math.cos(eye.yaw);
       move(eye, (sin * f + cos * s) * v, (cos * f - sin * s) * v);
       busy = true;
     } else if (target) {
@@ -775,6 +815,13 @@ function update(dt) {
       busy = true;
     }
   }
+  if (hop || speed) {
+    speed -= 9.8 * dt;
+    hop = Math.max(0, hop + speed * dt);
+    if (!hop) speed = 0;
+    busy = true;
+  }
+  if (swingDoor(dt)) busy = true;
   const goal = eye.z + eye.height;
   if (Math.abs(goal - eyeZ) > 0.001) { eyeZ += (goal - eyeZ) * (1 - Math.exp(-dt * 9)); busy = true; }
   if (night !== nightGoal) {
@@ -820,10 +867,10 @@ const matrix = new T.Matrix4();
 let roomShown = null;
 
 function draw() {
-  camera.position.set(eye.x, eyeZ, -eye.y);
+  camera.position.set(eye.x, eyeZ + hop, -eye.y);
   camera.rotation.set(eye.pitch, -eye.yaw, 0, "YXZ");
   camera.updateMatrixWorld();
-  shared.common.uEye.value.set(eye.x, eye.y, eyeZ);
+  shared.common.uEye.value.set(eye.x, eye.y, eyeZ + hop);
   shared.common.uNight.value = night * night * (3 - 2 * night);
   const zone = zoneAt(eye.x, eye.y, eye.z + 1), here = zone >= 0 ? env[zone] : env[house.nz + (eye.y < 3 ? 1 : 0)];
   if (night === nightGoal) {
@@ -913,8 +960,40 @@ const release = (e) => {
 view.addEventListener("pointerup", release);
 view.addEventListener("pointercancel", release);
 
+// Ctrl sits down: a short press stays seated until the next one, a long press lasts as long as it is held
+let ctrl = null;
+function pressCtrl() {
+  if (ctrl) return;
+  ctrl = { since: performance.now(), seated: eye.height === SITTING };
+  sit(true);
+}
+function releaseCtrl() {
+  if (ctrl && (ctrl.seated || performance.now() - ctrl.since > 350)) sit(false);
+  ctrl = null;
+}
+// On Windows and Linux Ctrl+W closes the tab and a page can't stop that, only ask first
+addEventListener("beforeunload", (e) => { if (ctrl) e.preventDefault(); });
+view.addEventListener("contextmenu", (e) => e.preventDefault()); // a click with Ctrl held, on a Mac
+// Space belongs to the walk again after a click on a button
+document.addEventListener("click", (e) => {
+  if (e.detail && body.classList.contains("is-walking") && e.target.closest("button") && !document.querySelector("dialog[open]") && !guest) view.focus({ preventScroll: true });
+});
+
 addEventListener("keydown", (e) => {
-  if (!body.classList.contains("is-walking") || document.querySelector("dialog[open]") || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (!body.classList.contains("is-walking") || document.querySelector("dialog[open]") || guest || e.metaKey || e.altKey) return;
+  if (/^Control/.test(e.code)) {
+    if (touring) stopTour();
+    pressCtrl();
+    return;
+  }
+  if (e.ctrlKey && !ctrl) return;
+  if (e.ctrlKey && /^(Key[WASDQE]|Arrow\w+|Space)$/.test(e.code)) e.preventDefault();
+  if (e.code === "Space" && !e.target.closest("button, a, input")) {
+    e.preventDefault();
+    if (touring) stopTour();
+    if (!e.repeat) jump();
+    return;
+  }
   if (e.code === "Escape") closePanels();
   if (/^(Key[WASDQE]|Arrow\w+|Shift\w+)$/.test(e.code)) {
     if (touring && !e.code.startsWith("Shift")) stopTour();
@@ -923,8 +1002,14 @@ addEventListener("keydown", (e) => {
     wake();
   }
 });
-addEventListener("keyup", (e) => keys.delete(e.code));
-addEventListener("blur", () => keys.clear());
+addEventListener("keyup", (e) => {
+  keys.delete(e.code);
+  if (/^Control/.test(e.code)) releaseCtrl();
+});
+addEventListener("blur", () => {
+  keys.clear();
+  releaseCtrl();
+});
 
 const pad = $("stick");
 let padId = null;
@@ -1078,7 +1163,7 @@ function comeBack() {
 
 // What the story may do with the house: hold the camera, flatten the house and draw on it
 const stage = {
-  t, calm, base: BASE, version: VERSION, otherLanguage, start: GROUPS[0][1][3],
+  t, calm, base: BASE, version: VERSION, otherLanguage, start: GROUPS[0][1][4],
   ready: () => !!last && !body.classList.contains("is-lost"),
   open() {
     if (this.kept || !this.ready()) return;
