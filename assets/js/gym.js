@@ -139,7 +139,7 @@ function matPlan(){
 }
 const matTime=()=>M.held||(Date.now()-M.t0)/1000;
 function matStart(){unlockAudio();stopTimer();Object.assign(M,matPlan(),{on:true,t0:Date.now(),held:0,cue:0});clearInterval(M.id);M.id=setInterval(matTick,100);wake();render()}
-function matHold(){if(M.held){unlockAudio();M.t0=Date.now()-M.held*1000;M.held=0;wake()}else M.held=matTime();render()}
+function matHold(){if(M.held){unlockAudio();M.t0=Date.now()-M.held*1000;M.held=0;wake()}else M.held=matTime();$('.mat__keys').innerHTML=matKeys();matTick()}
 function matStop(){clearInterval(M.id);M.on=false;M.held=0;if(!S.draft)try{WL&&WL.release()}catch(e){}if(TAB==='mat')render()}
 function matTick(){
  if(!M.on)return;const t=matTime();
@@ -148,18 +148,47 @@ function matTick(){
  if(t>=M.end){matStop();toast('Timer bitti, eline sağlık');return}
  const el=$('#mat');if(!el)return;
  const p=M.plan.filter(x=>x.at<=t).pop(),left=Math.ceil(p.at+p.len-t);
- el.dataset.k=p.k;
+ if(el.dataset.k!==p.k){el.dataset.k=p.k;if(!CALM.matches)el.animate({transform:['scale(1)','scale(.965)','scale(1.012)','scale(1)']},{duration:620,easing:'cubic-bezier(.3,.7,.3,1)'})}
+ el.classList.toggle('is-held',!!M.held);
  $('#mat-l').textContent=M.held?'Durdu':p.k==='work'?'Çalış, '+p.i+'. tur':p.k==='rest'?'Dinlen':'Hazırlan';
- $('#mat-v').textContent=mmss(left);
+ rollTime($('#mat-v'),mmss(left),left<=3);
  el.style.setProperty('--done',Math.min(1,(t-p.at)/p.len).toFixed(4));
  document.querySelectorAll('.weeks--mat span').forEach((x,i)=>{x.className=i+1<p.i||(i+1===p.i&&p.k==='rest')?'is-past':i+1===p.i?'is-now':''});
 }
+// The clock changes like the numbers of iOS: only the digits that differ roll,
+// the old one up and out, the new one in from below, both blurred on the way.
+const CALM=matchMedia('(prefers-reduced-motion: reduce)');
+const digits=t=>[...t].map(c=>'<span class="digit"><b>'+c+'</b></span>').join('');
+function rollTime(el,text,last){
+ const now=[...el.children];
+ if(now.length!==text.length){el.innerHTML=digits(text);return}
+ let moved=false;
+ now.forEach((box,i)=>{
+  const old=box.lastElementChild;if(old.textContent===text[i])return;
+  const b=document.createElement('b');b.textContent=text[i];moved=true;
+  if(CALM.matches){box.replaceChildren(b);return}
+  box.replaceChildren(old,b);old.className='is-old';old.setAttribute('aria-hidden','true');
+  old.animate({transform:['none','translateY(-38%) scale(.7)'],opacity:[1,0],filter:['blur(0)','blur(10px)']},{duration:320,easing:'ease-in',fill:'forwards'}).onfinish=()=>old.remove();
+  b.animate({transform:['translateY(42%) scale(.7)','translateY(-3%) scale(1.02)','none'],opacity:[0,1,1],filter:['blur(10px)','blur(0)','blur(0)']},{duration:480,easing:'cubic-bezier(.2,.8,.3,1)'});
+ });
+ if(moved&&last&&!CALM.matches)el.animate({transform:['scale(1.07)','scale(1)']},{duration:600,easing:'cubic-bezier(.2,.8,.3,1)'});
+}
+// The ring runs along the edge of the panel, clockwise from the top middle
+function matRing(){
+ const el=$('#mat');if(!el)return;
+ const g=11,w=el.offsetWidth-g,h=el.offsetHeight-g,q=32-g,a='A'+q+' '+q+' 0 0 1 ';
+ const d='M'+(w+g)/2+' '+g+'H'+(w-q)+a+w+' '+(g+q)+'V'+(h-q)+a+(w-q)+' '+h+'H'+(g+q)+a+g+' '+(h-q)+'V'+(g+q)+a+(g+q)+' '+g+'Z';
+ el.querySelectorAll('.mat__ring path').forEach(x=>x.setAttribute('d',d));
+}
+addEventListener('resize',matRing);
+const matKeys=()=>'<button type="button" class="round" data-mat="stop"'+(M.on?'':' disabled')+'>Bitir</button>'+
+ (M.on&&!M.held?'<button type="button" class="round round--hold" data-mat="hold">Duraklat</button>':'<button type="button" class="round round--go" data-mat="'+(M.on?'hold':'start')+'">'+(M.on?'Devam et':'Başlat')+'</button>');
 function vMat(){
  const {n,w,r}=S.mat;
  let h='<div class="mat"><div class="weeks weeks--mat" style="grid-template-columns:repeat('+n+',1fr)" role="img" aria-label="'+n+' tur">'+'<span></span>'.repeat(n)+'</div>'+
-  '<div class="mat__panel" id="mat" data-k="idle"><div class="mat__fill"></div><p id="mat-l">'+n+' tur, arada '+r+' sn dinlenme</p><p class="mat__time" id="mat-v">'+mmss(w)+'</p><div class="mat__bar"><i></i></div></div>'+
-  '<div class="mat__keys"><button type="button" class="round" data-mat="stop"'+(M.on?'':' disabled')+'>Bitir</button>'+
-  (M.on&&!M.held?'<button type="button" class="round round--hold" data-mat="hold">Duraklat</button>':'<button type="button" class="round round--go" data-mat="'+(M.on?'hold':'start')+'">'+(M.on?'Devam et':'Başlat')+'</button>')+'</div>';
+  '<div class="mat__panel mat__panel--glow" id="mat" data-k="idle">'+['rest','work','near'].map(k=>'<div class="glow glow--'+k+'"><i></i><i></i><i></i></div>').join('')+
+  '<svg class="mat__ring" aria-hidden="true"><path/><path pathLength="1"/></svg><p id="mat-l">'+n+' tur, arada '+r+' sn dinlenme</p><p class="mat__time" id="mat-v">'+digits(mmss(w))+'</p></div>'+
+  '<div class="mat__keys">'+matKeys()+'</div>';
  if(M.on)return h+'</div>';
  const range=(a,b,s)=>{const o=[];for(let v=a;v<=b;v+=s)o.push(v);return o};
  const pick=(f,label,vals,show)=>pickLine(label,'data-mat-set="'+f+'"',vals.map(v=>[v,show(v)]),S.mat[f]);
@@ -349,7 +378,7 @@ function render(){
  $('#view').innerHTML=TAB==='today'?vToday():TAB==='mat'?vMat():TAB==='hist'?vHist():vSet();
  initWheels($('#view'));GymMoves.start($('#view'));
  if(TAB==='today')showProgress();
- matTick();
+ matRing();matTick();
 }
 
 // Icons in a 24 box, drawn as lines
@@ -357,6 +386,7 @@ const ICON={
  tick:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.7v.01"/>',
  next:'<path d="M8.5 4.5L16 12l-7.5 7.5"/>',
+ bolt:'<path d="M13.6 2.2L5.2 13.4h5.600L9.700 21.800 18.800 9.900h-6z"/>',
  pick:'<path d="M7 9l5-5 5 5M7 15l5 5 5-5"/>',
  heat:'<path d="M12 3c.6 3.400 5.500 5.300 5.500 10.300a5.500 5.500 0 0 1-11 0c0-2 .9-3.300 2-4.300.3 1.300.9 2 1.700 2.300C10.100 8.300 10.500 5.300 12 3z"/>'
 };
@@ -441,7 +471,7 @@ function ssCard(p){
  const key=p.join('+'),n=p.map(id=>setCount(EX[id])),rows=[];
  for(let s=0;s<Math.max(n[0],n[1]);s++)p.forEach((id,j)=>{if(s<n[j])rows.push([id,s])});
  let act=ACT[key];if(act===undefined)act=(rows.find(r=>!(draftSets(r[0])[r[1]]||{}).k)||[]).join(':');
- return'<section class="card ex ex--ss" data-ex="'+key+'"><div class="ss"><b>Süper set</b><button type="button" data-split="'+key+'">Ayır</button></div>'+
+ return'<section class="card ex ex--ss" data-ex="'+key+'"><div class="ss"><b><span class="ss__bolt">'+icon('bolt')+'</span>Süper set</b><button type="button" data-split="'+key+'">Ayır</button></div>'+
   '<div class="ss__heads">'+p.map(id=>'<div>'+exHead(EX[id])+'</div>').join('')+'</div><div class="sets">'+
   rows.map(r=>setRow(EX[r[0]],r[1],r.join(':')===act,true)).join('')+'</div><button type="button" class="add" data-add="'+key+'">Tur ekle</button></section>';
 }
@@ -567,7 +597,7 @@ $('#view').addEventListener('click',e=>{
  if(b.dataset.add){const ids=b.dataset.add.split('+');ids.forEach(id=>resize(id,1));save();renderEx(ids[0]);return}
  if(b.dataset.cut){cutSet(b.dataset.ex,+b.dataset.cut);return}
  if(b.dataset.split){ssSplit(ssOf(b.dataset.split.split('+')[0]));render();return}
- if(b.dataset.join){const p=b.dataset.join.split('+');ssJoin(p[0],p[1]);render();return}
+ if(b.dataset.join){const p=b.dataset.join.split('+');ssJoin(p[0],p[1]);render();$('.ex[data-ex="'+cardOf(p[0])+'"]').classList.add('is-new');return}
  if(b.classList.contains('chk')){
   if(b.closest('.ex').dataset.ex==='run'){
    const v=suggestRun(),was=v.k,row=b.closest('.set');row.querySelectorAll('.wheel').forEach(w=>{readWheel(w);v[w.dataset.f]=+w.dataset.v});
@@ -578,7 +608,7 @@ $('#view').addEventListener('click',e=>{
   v.k=was&&!open?0:1;put(ex,i,v);
   if(v.k)delete ACT[cardOf(ex)];else openSet(ex,i);
   const joined=v.k&&!was&&ssFind(ex);save();
-  if(joined){render();toast('Süper set açıldı');const o=$('.ex[data-ex="'+cardOf(ex)+'"] .set.open');if(o)o.scrollIntoView({block:'center'})}
+  if(joined){render();toast('Süper set açıldı');const c=$('.ex[data-ex="'+cardOf(ex)+'"]'),o=c.querySelector('.set.open');c.classList.add('is-new');if(o)o.scrollIntoView({block:'center'})}
   else renderEx(ex);
   if(v.k&&!was){try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}const rest=restAfter(ex,i);if(rest)startTimer(rest);else{unlockAudio();stopTimer()}}
   return}

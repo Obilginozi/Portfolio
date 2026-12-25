@@ -762,6 +762,97 @@ a.line {
   color: var(--tint-text);
 }
 
+.ss > b {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.ss__bolt {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--ink);
+}
+
+.ss__bolt .icon {
+  width: 20px;
+  height: 20px;
+  fill: var(--card);
+  stroke: var(--card);
+  stroke-width: 1.2;
+}
+
+/* Yellow in both themes, so every colour on it is set for yellow */
+.ex--ss {
+  --card: #ffdc33;
+  --fill: #fff3b0;
+  --press: #f2c800;
+  --ink: #000;
+  --soft: #5e4d00;
+  --rule: rgba(94, 77, 0, 0.3);
+  --gear: #b39a1f;
+  --empty: #a38a10;
+  --blue: #0058d0;
+  --blue-text: #0049b0;
+  --green: #1c8a3a;
+  --green-text: #0f5c26;
+  --tint: #8944ab;
+  --tint-text: #6b2a8c;
+  color: var(--ink);
+}
+
+[data-theme="dark"] .ex--ss {
+  --card: #f5c800;
+  --press: #e0b600;
+}
+
+[data-theme="dark"] .ex--ss .set.done .chk i {
+  color: #fff;
+}
+
+.ex--ss .ss {
+  margin: -4px 0 6px;
+  color: var(--ink);
+}
+
+/* Just joined: the card lands and the bolt strikes */
+.ex--ss.is-new {
+  animation: ss-in 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+.is-new .ss__bolt .icon {
+  animation: bolt 0.9s 0.15s ease-out backwards;
+}
+
+@keyframes ss-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+@keyframes bolt {
+  0% {
+    opacity: 0;
+    transform: translateY(-16px) scale(1.5);
+  }
+
+  30%,
+  50% {
+    opacity: 1;
+    transform: none;
+  }
+
+  40% {
+    opacity: 0.2;
+  }
+}
+
 .ss button {
   min-width: 44px;
   min-height: 44px;
@@ -1019,20 +1110,6 @@ a.line {
   background: var(--card);
 }
 
-/* A round fills up in green: a dot in the middle that reaches the corners
-   (71% of the circle() reference size) when the time is up */
-.mat__fill {
-  position: absolute;
-  inset: 0;
-  display: none;
-  background: var(--green);
-  clip-path: circle(calc(9px + var(--done, 0) * 71%));
-}
-
-.mat__panel[data-k="work"] .mat__fill {
-  display: block;
-}
-
 .mat__panel[data-k="work"] .mat__bar {
   display: none;
 }
@@ -1069,6 +1146,140 @@ a.line {
   background: var(--orange);
   transform: scaleX(var(--done, 0));
   transform-origin: 0 50%;
+}
+
+/* The clock of /gym/: slow light in the colour of the phase (orange to rest,
+   blue to work, turning green as the round fills) and a ring along the edge */
+.mat__panel--glow {
+  padding: 44px 12px 50px;
+  isolation: isolate;
+  transition: color 0.5s ease;
+}
+
+.mat__panel--glow:not([data-k="idle"]) {
+  color: #fff;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.22);
+}
+
+.glow {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  background: var(--g0);
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.glow--rest { --g0: #c93400; --g1: #f07800; --g2: #b3123f; --g3: #e05a00; }
+.glow--work { --g0: #0a5fe0; --g1: #1a8cff; --g2: #4b3fd6; --g3: #0a84c9; }
+.glow--near { --g0: #14803a; --g1: #1f9d4b; --g2: #0b7f86; --g3: #2a9440; }
+
+[data-k="ready"] .glow--rest,
+[data-k="rest"] .glow--rest,
+[data-k="work"] .glow--work {
+  opacity: 1;
+}
+
+[data-k="work"] .glow--near {
+  opacity: var(--done, 0);
+  transition: none;
+}
+
+.glow i {
+  position: absolute;
+  width: 120%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--g1), transparent);
+  animation: drift 11s ease-in-out infinite alternate;
+}
+
+.glow i:nth-child(1) {
+  top: -45%;
+  left: -40%;
+}
+
+.glow i:nth-child(2) {
+  right: -45%;
+  bottom: -60%;
+  background: radial-gradient(closest-side, var(--g2), transparent);
+  animation-duration: 14s;
+  animation-direction: alternate-reverse;
+}
+
+.glow i:nth-child(3) {
+  top: 10%;
+  left: 20%;
+  width: 90%;
+  background: radial-gradient(closest-side, var(--g3), transparent);
+  animation-duration: 9s;
+}
+
+[data-k="idle"] .glow i,
+.is-held .glow i {
+  animation-play-state: paused;
+}
+
+@keyframes drift {
+  from {
+    transform: translate(-12%, -8%) scale(0.9);
+  }
+
+  to {
+    transform: translate(22%, 16%) scale(1.2);
+  }
+}
+
+.mat__ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--track);
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+
+.mat__panel--glow:not([data-k="idle"]) .mat__ring {
+  stroke: rgba(255, 255, 255, 0.22);
+}
+
+.mat__ring path + path {
+  stroke: #fff;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: calc(1 - var(--done, 0));
+  filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.6));
+  transition: stroke-dashoffset 0.12s linear;
+}
+
+[data-k="idle"] .mat__ring path + path {
+  display: none;
+}
+
+.mat__panel--glow p {
+  transition: opacity 0.3s ease;
+}
+
+.is-held .mat__time {
+  opacity: 0.55;
+}
+
+.digit {
+  position: relative;
+  display: inline-block;
+}
+
+.digit b {
+  display: inline-block;
+  font-weight: inherit;
+}
+
+.digit .is-old {
+  position: absolute;
+  top: 0;
+  left: 0;
 }
 
 /* The two round buttons of the Clock app */
@@ -1434,5 +1645,11 @@ a.line {
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+  }
+
+  .glow i,
+  .ex--ss.is-new,
+  .is-new .ss__bolt .icon {
+    animation: none;
   }
 }

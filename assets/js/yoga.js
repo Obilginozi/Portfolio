@@ -106,7 +106,7 @@
 
   /* ---------- Storage ---------- */
   var KEY = "yoga.v1", THEME = "yoga.theme";
-  function fresh() { return { v: 1, level: "auto", gap: 10, sound: true, voice: true, brief: false, skip: [], hist: [] }; }
+  function fresh() { return { v: 1, level: "auto", gap: 10, sound: true, voice: true, brief: false, opt: "after", last: null, kg: null, skip: [], hist: [] }; }
   function valid(o) { return o && o.v === 1 && Array.isArray(o.hist) && o.hist.every(function (x) { return x && /^\d{4}-\d\d-\d\d$/.test(x.d) && P_DAY[x.day] && x.min >= 0; }) && (o.skip === undefined || Array.isArray(o.skip)); }
   var P_DAY = {}; DAYS.forEach(function (d) { P_DAY[d.id] = 1; });
   function load() { try { var o = JSON.parse(localStorage.getItem(KEY)); if (valid(o)) return Object.assign(fresh(), o); } catch (e) {} return fresh(); }
@@ -130,13 +130,16 @@
   // Weeks in a row with the goal reached; the running week can only add to it
   function streak() { var n = weekOf(0).length >= GOAL ? 1 : 0, i = 1; while (weekOf(i).length >= GOAL) { n++; i++; } return n; }
   function thisWeek() { var m = monday(); return S.hist.filter(function (x) { return x.d >= m; }); }
-  // The three days take turns. Once three are done this week, the optional one is next.
+  // The three days take turns. The optional one comes after three in a week (after),
+  // takes turns with them (turn) or is never next (no). S.last is a day picked in
+  // Ayarlar as the last one done; it counts until the next saved session.
   function nextDay() {
     var wk = thisWeek(), main = wk.filter(function (x) { return !dayOf(x.day).opt; });
-    if (main.length >= GOAL && main.length === wk.length) return "gevse";
-    var last = S.hist.filter(function (x) { return !dayOf(x.day).opt; }).pop();
+    if (S.opt === "after" && !S.last && main.length >= GOAL && main.length === wk.length) return "gevse";
+    var turn = S.opt === "turn" ? DAYS : MAIN;
+    var last = S.last || (S.hist.filter(function (x) { return turn.indexOf(dayOf(x.day)) >= 0; }).pop() || {}).day;
     if (!last) return MAIN[0].id;
-    return MAIN[(MAIN.indexOf(dayOf(last.day)) + 1) % MAIN.length].id;
+    return turn[(turn.indexOf(dayOf(last)) + 1) % turn.length].id;
   }
   function level() { return S.level === "auto" ? LEVELS[Math.min(LEVELS.length - 1, Math.floor(S.hist.length / STEP_UP))] : LEVELS.find(function (l) { return l[0] === S.level; }) || LEVELS[0]; }
   function secs(x) { return P[x[0]].fix ? x[1] : Math.round(x[1] * level()[2] / 5) * 5; }
@@ -289,13 +292,46 @@
     stop();
     if (ok) {
       var before = level()[0];
-      S.hist.push({ d: today(), day: r.day.id, min: Math.max(1, Math.round(r.spent / 60)) });
-      CUR = null; save();
+      S.hist.push({ d: today(), t: Date.now(), day: r.day.id, min: Math.max(1, Math.round(r.spent / 60)) });
+      CUR = null; S.last = null; save();
       var longer = level()[0] !== before;
       say(["done"]);
       toast(longer ? "Kaydedildi. Artık pozlar biraz daha uzun" : "Kaydedildi, eline sağlık");
     } else toast("5 dakikadan kısa olduğu için kaydedilmedi");
     render(); scrollTo(0, 0);
+  }
+
+  /* ---------- Calories and Apple Health, as on /gym/ ---------- */
+  // Hatha yoga is about 2.3 MET (2024 Compendium of Physical Activities). One is taken off, because Apple Health counts
+  // the energy of resting by itself.
+  var KG = 70, MET = 2.3;
+  function kcal(x) { return Math.round((MET - 1) * (S.kg || KG) * x.min / 60); }
+  // The page starts the user's own shortcut named "Yoga"; PROMPT makes it in iOS
+  // 27. Log Workout fails when its Distance is left empty, so it has to be 0.
+  var PROMPT = [
+    'Create a shortcut named "Yoga" that saves one workout to Apple Health.',
+    "",
+    "The shortcut receives text as Shortcut Input. The text is always JSON like this:",
+    '{"dakika":25,"kalori":45,"baslangic":"2026-12-25T18:05:00+03:00"}',
+    "",
+    "Use these actions in this order:",
+    "1. Get Dictionary from Input, using Shortcut Input.",
+    '2. Get Dictionary Value for the key "dakika" from that dictionary. This is the duration in minutes.',
+    '3. Get Dictionary Value for the key "kalori" from the same dictionary. This is the active energy in kcal.',
+    '4. Get Dictionary Value for the key "baslangic" from the same dictionary, then Get Dates from Input to turn it into a date. This is the start time.',
+    '5. Log Workout with type Yoga, Date set to the date from step 4, Duration set to the "dakika" value with the unit minutes, and Calories set to the "kalori" value with the unit kcal (kilocalories, not cal). Set Distance to the number 0 with the unit km. Distance must not be left empty, because an empty Distance makes the action fail.',
+    '6. Show Notification with the text "Yoga saved to Health".',
+    "",
+    "Do not ask me for any input, do not use fixed example values, do not create an automation, and do not add any other actions."
+  ].join("\n");
+  // Start with the time zone. Older entries have no time: today's count as just finished, others as ended at 18:00
+  function startOf(x) {
+    var d = new Date((x.t || (x.d === today() ? Date.now() : +new Date(x.d + "T18:00:00"))) - x.min * 6e4), z = -d.getTimezoneOffset(), a = Math.abs(z);
+    return iso(d) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":00" + (z < 0 ? "-" : "+") + pad(Math.floor(a / 60)) + ":" + pad(a % 60);
+  }
+  function healthLink(i) {
+    var x = S.hist[i], text = JSON.stringify({ dakika: x.min, kalori: kcal(x), baslangic: startOf(x) });
+    return '<a class="line line--blue" data-health="' + i + '" href="shortcuts://run-shortcut?name=Yoga&amp;input=text&amp;text=' + encodeURIComponent(text) + '">' + (x.h ? "Sağlık'a yeniden gönder" : "Sağlık'a ekle") + '<span class="line__end">' + x.min + " dk, ~" + kcal(x) + " kcal</span></a>";
   }
 
   /* ---------- Views ---------- */
@@ -377,7 +413,7 @@
     h += '<button type="button" class="main-btn main-btn--start" id="go">Başlat</button>';
     h += '<div class="card sum" data-c="' + d.c + '"><div class="line"><svg class="ring' + (n >= GOAL ? " is-full" : "") + '" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="33"/><circle cx="40" cy="40" r="33" pathLength="100" stroke-dasharray="' + (n ? Math.min(100, n / GOAL * 100) : 0) + ' 200"' + (n ? "" : ' stroke="none"') + '/></svg><div><b class="sum__n">' + n + " <small>/ " + GOAL + " gün bu hafta</small></b><p>" + note + "</p></div></div>" +
       '<div class="line"><span class="badge" style="--badge:var(--deep)">' + icon("time") + "</span><div><b>" + level()[1] + " tutuş</b><p>" + levelText() + "</p></div></div>" +
-      '<div class="line"><span class="badge" style="--badge:#d70015">' + icon("heart") + "</span><div><b>Acı değil, gerginlik</b><p>Hafif çekme normal. Keskin acı, uyuşma ya da baş dönmesi olursa pozdan çık.</p></div></div></div>";
+      '<div class="line"><span class="badge" style="--badge:#d70015">' + icon("heart") + "</span><div><b>Acı değil, gerginlik</b><p>Hafif çekme normal. Keskin acı, uyuşma ya da baş dönmesi olursa pozdan çık.</p></div></div>" + (last && last.d === today() ? healthLink(S.hist.length - 1) : "") + "</div>";
     h += '<h2 class="section">Pozlar</h2><div class="card" data-c="' + d.c + '">' + poses(d).map(function (x) {
       var s = secs(x);
       return row(x[0], EN[x[0]][0], skipped(x[0]) ? "Atlanıyor" : (P[x[0]].side ? "Her taraf " : "") + (s >= 60 ? mmss(s) + " dk" : s + " sn"), 'data-pose="' + x[0] + '"', skipped(x[0]) ? " row--off" : "");
@@ -513,7 +549,7 @@
     var h = '<dl class="stats"><div><dt><b>Seans</b>bu hafta</dt><dd>' + thisWeek().length + "</dd></div><div><dt><b>Seans</b>toplam</dt><dd>" + S.hist.length + "</dd></div><div><dt><b>Dakika</b>toplam</dt><dd>" + total + '</dd></div></dl>' + calendar() + '<h2 class="section">Seanslar</h2><div class="card">';
     for (var i = S.hist.length - 1; i >= 0; i--) {
       var x = S.hist[i], d = dayOf(x.day);
-      h += '<details class="log"><summary data-c="' + d.c + '">' + dayIcon(d) + "<div><b>" + d.name + '</b><span class="soft">' + longDate(date(x.d)) + ", " + x.min + " dk</span></div>" + icon("next") + '</summary><div class="log__body"><button type="button" data-del="' + i + '">Kaydı sil</button></div></details>';
+      h += '<details class="log"><summary data-c="' + d.c + '">' + dayIcon(d) + "<div><b>" + d.name + '</b><span class="soft">' + longDate(date(x.d)) + ", " + x.min + " dk</span></div>" + icon("next") + '</summary><div class="log__body">' + healthLink(i) + '<button type="button" data-del="' + i + '">Kaydı sil</button></div></details>';
     }
     return h + "</div>";
   }
@@ -524,8 +560,14 @@
     return '<div class="settings"><div class="card"><div class="line"><span>Tema</span><div class="switch">' + [["auto", "Otomatik"], ["light", "Açık"], ["dark", "Koyu"]].map(function (t) { return '<button type="button" data-theme-set="' + t[0] + '"' + (theme() === t[0] ? " aria-current" : "") + ">" + t[1] + "</button>"; }).join("") + "</div></div></div>" +
       '<div class="card">' + pickLine("Tutma süresi", 'id="s-level"', [["auto", "Otomatik"]].concat(LEVELS), S.level) + pickLine("Pozlar arası", 'id="s-gap"', [5, 10, 15, 20].map(function (x) { return [x, x + " sn"]; }), S.gap) + "</div>" +
       '<p class="foot">Otomatikte pozlar kısa başlar, her ' + STEP_UP + " seansta bir uzar.</p>" +
+      '<div class="card">' + pickLine("Son seans", 'id="s-last"', [["", "Kayıtlara göre"]].concat(DAYS.filter(function (d) { return !d.opt || S.opt === "turn"; }).map(function (d) { return [d.id, d.name]; })), S.last || "") +
+      pickLine("Gevşeme günü", 'id="s-opt"', [["after", "3 günden sonra"], ["turn", "Her turda"], ["no", "Sıraya katma"]], S.opt) + "</div>" +
+      '<p class="foot">Sıradaki gün son seansına göre belirlenir. Kayıtsız bir seans yaptıysan buradan seç.</p>' +
       '<div class="card">' + toggle("s-voice", "Sesli anlatım (İngilizce)", S.voice) + toggle("s-sound", "Zil ve geri sayım", S.sound) + "</div>" +
       '<p class="foot">Zil her pozun başında, geri sayım son 3 saniyede çalar. iPhone sessiz moddayken ses ve zil duyulmayabilir.</p>' +
+      '<div class="card">' + pickLine("Vücut ağırlığın", 'id="s-kg"', [["", "Seçilmedi"]].concat(Array.from({ length: 111 }, function (_, i) { return [i + 40, i + 40 + " kg"]; })), S.kg || "") + btn("s-prompt", "Apple Sağlık promptunu kopyala", "blue") +
+      '<details class="line-more"><summary class="line line--blue">Apple Sağlık kestirmesini kur</summary><ol><li>Gym kestirmen varsa Kestirmeler\'de onu çoğalt, kopyanın adını <b>Yoga</b> yap ve <b>Antrenman Kaydet</b> adımındaki türü <b>Yoga</b> seç.</li><li>Yoksa promptu kopyala, yeni bir kestirme açıp tarif kutusuna yapıştır (iOS 27 ve Apple Intelligence gerekir). Adının <b>Yoga</b>, mesafenin <b>0</b>, kalori biriminin <b>kcal</b> olduğuna bak.</li><li>Seansı bitirince <b>Sağlık\'a ekle</b>\'ye dokun, ilk seferde izin ver.</li></ol></details></div>' +
+      '<p class="foot">Kalori kaba bir tahmindir' + (S.kg ? "" : " ve ağırlığını seçene kadar " + KG + " kg\'ye göre hesaplanır") + ". Dinlenirken yaktığın kalori dahil değildir.</p>" +
       '<div class="card">' + btn("s-exp", "Yedek indir", "blue") + btn("s-imp", "Yedek yükle", "blue") + '<input type="file" id="s-file" accept="application/json,.json" hidden></div>' +
       '<p class="foot">Kayıtlar sadece bu tarayıcıda durur. Telefon değiştirirsen ya da tarayıcı verisini silersen gider.</p>' +
       '<div class="card">' + btn("s-reset", "Her şeyi sıfırla", "red") + "</div>" +
@@ -585,6 +627,9 @@
     var t = e.target;
     if (t.id === "s-level") S.level = t.value;
     else if (t.id === "s-gap") S.gap = +t.value;
+    else if (t.id === "s-kg") { S.kg = +t.value || null; save(); render(); return; }
+    else if (t.id === "s-opt") { S.opt = t.value; if (S.opt !== "turn" && S.last && dayOf(S.last).opt) S.last = null; CUR = null; save(); render(); return; }
+    else if (t.id === "s-last") { S.last = t.value || null; CUR = null; save(); toast("Sıradaki: " + dayOf(nextDay()).name); return; }
     else if (t.id === "s-voice") S.voice = t.checked;
     else if (t.id === "s-sound") S.sound = t.checked;
     else if (t.id === "s-file" && t.files[0]) {
@@ -600,6 +645,8 @@
   });
 
   $("#view").addEventListener("click", function (e) {
+    var a = e.target.closest("[data-health]");
+    if (a) { S.hist[+a.dataset.health].h = 1; save(); return; }
     var b = e.target.closest("button");
     if (!b) return;
     if (b.dataset.day) { CUR = b.dataset.day; render(); }
@@ -618,6 +665,7 @@
     }
     else if (b.dataset.themeSet) { setTheme(b.dataset.themeSet); render(); }
     else if (b.dataset.del) { if (confirm("Bu kayıt silinsin mi?")) { S.hist.splice(+b.dataset.del, 1); save(); render(); } }
+    else if (b.id === "s-prompt") (navigator.clipboard ? navigator.clipboard.writeText(PROMPT) : Promise.reject()).then(function () { toast("Prompt kopyalandı"); }, function () { toast("Kopyalanamadı"); });
     else if (b.id === "s-exp") backup();
     else if (b.id === "s-imp") $("#s-file").click();
     else if (b.id === "s-reset") { if (confirm("Bütün kayıtlar ve ayarlar silinecek. Emin misin?")) { S = fresh(); CUR = null; save(); render(); } }
