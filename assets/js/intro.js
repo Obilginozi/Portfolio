@@ -6,11 +6,12 @@
  * To change the list, run this in a browser console and paste the result into LIST:
  *   btoa(JSON.stringify([["Name", "/address/"], ...]))
  * To read it: JSON.parse(atob(LIST))
+ * A third value of 1 makes the key two columns wide, so the rows of four stay full.
  */
 (function () {
   "use strict";
 
-  var LIST = "W1siRW5naW5lZXIiLCIvZW5naW5lZXIvIl0sWyJJdnkgTW9udGdvbWVyeSIsIi9JdnlNb250Z29tZXJ5LyJdLFsiQXRsZXRpayBCZXplbHllIiwiL0F0bGV0aWtCZXplbHllLyJdLFsiR3ltIiwiL2d5bS8iXSxbIllvZ2EiLCIveW9nYS8iXSxbIkRpZXRlciBDbG9jayIsIi9EaWV0ZXJDbG9jay8iXSxbIktpbmRsZSIsIi9raW5kbGUvIl0sWyJTdWRva3UiLCIva2luZGxlL3N1ZG9rdS8iXSxbIkZhcmtsZSIsIi9raW5kbGUvZmFya2xlLyJdLFsiSGFuZ21hbiIsIi9raW5kbGUvaGFuZ21hbi8iXSxbIlByaXZhY3kgUG9saWN5IiwiL0RpZXRlckNsb2NrL1ByaXZhY3lfUG9saWN5LyJdXQ==";
+  var LIST = "W1siWW9nYSIsIi95b2dhLyJdLFsiR3ltIiwiL2d5bS8iXSxbIkF0bGV0aWsgQmV6ZWx5ZSIsIi9BdGxldGlrQmV6ZWx5ZS8iXSxbIkl2eSBNb250Z29tZXJ5IiwiL0l2eU1vbnRnb21lcnkvIl0sWyJEaWV0ZXIgQ2xvY2siLCIvRGlldGVyQ2xvY2svIiwxXSxbIkVuZ2luZWVyIiwiL2VuZ2luZWVyLyIsMV0sWyJLaW5kbGUiLCIva2luZGxlLyJdLFsiU3Vkb2t1IiwiL2tpbmRsZS9zdWRva3UvIl0sWyJGYXJrbGUiLCIva2luZGxlL2ZhcmtsZS8iXSxbIkhhbmdtYW4iLCIva2luZGxlL2hhbmdtYW4vIl1d";
   var HOLD = 600; // milliseconds
   var key = document.createElement("div");
   var timer = null, dialog = null;
@@ -25,6 +26,7 @@
       var link = document.createElement("a");
       link.textContent = page[0];
       link.href = page[1];
+      if (page[2]) link.className = "is-wide";
       dialog.append(link);
     });
     // Letting go of the key can count as a tap on what just opened under the finger. Only a press

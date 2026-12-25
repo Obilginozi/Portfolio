@@ -19,7 +19,7 @@ It is a plain static site: HTML, CSS and a little vanilla JavaScript. There is n
 | `/DieterClock/` | `DieterClock/index.html` — Dieter Clock for the web: clock, focus timer, countdown, stopwatch, habits |
 | `/DieterClock/Privacy_Policy/` | `DieterClock/Privacy_Policy/index.html` |
 
-Holding the blank “O” key of the keyboard on `/` (or O on a real keyboard) for a moment opens a list of all pages. The list is in `assets/js/intro.js`, encoded so the addresses are not readable in the source; its first lines say how to change it. Add new pages there.
+Holding the blank “O” key of the keyboard on `/` (or O on a real keyboard) for a moment opens a list of the pages (all but the privacy policy, which Dieter Clock links to). The list is in `assets/js/intro.js`, encoded so the addresses are not readable in the source; its first lines say how to change it. Add new pages there.
 
 `Developer/index.html` (the old address of the portfolio), `DieterClock/Privacy_Policy.html` and `404.html` redirect old or mistyped addresses (for example `/developer`) to these pages.
 
