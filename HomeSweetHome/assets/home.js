@@ -9,7 +9,7 @@
 import * as T from "./three.min.js";
 
 const BASE = "/HomeSweetHome/";
-const VERSION = "?v=8", DATA = "?v=7"; // DATA only changes with the files in data/ and photos/
+const VERSION = "?v=9", DATA = "?v=7"; // DATA only changes with the files in data/ and photos/
 const $ = (id) => document.getElementById(id);
 const body = document.body;
 
@@ -939,7 +939,7 @@ view.addEventListener("pointerdown", (e) => {
 });
 view.addEventListener("pointermove", (e) => {
   if (e.pointerId !== pointer.id) return;
-  const dx = e.clientX - pointer.x, dy = e.clientY - pointer.y, k = (phone ? 0.0052 : 0.0034);
+  const dx = e.clientX - pointer.x, dy = e.clientY - pointer.y, k = (phone ? 0.0052 : 0.0034) * (e.pointerType === "mouse" ? -1 : 1); // a finger drags the scene, the mouse turns the head
   pointer.x = e.clientX; pointer.y = e.clientY;
   pointer.far += Math.abs(dx) + Math.abs(dy);
   if (pointer.far < 5) return;
