@@ -19,6 +19,8 @@ It is a plain static site: HTML, CSS and a little vanilla JavaScript. There is n
 | `/DieterClock/` | `DieterClock/index.html` — Dieter Clock for the web: clock, focus timer, countdown, stopwatch, habits |
 | `/DieterClock/Privacy_Policy/` | `DieterClock/Privacy_Policy/index.html` |
 
+Holding the blank “O” key of the keyboard on `/` (or O on a real keyboard) for a moment opens a list of all pages. The list is in `assets/js/intro.js`, encoded so the addresses are not readable in the source; its first lines say how to change it. Add new pages there.
+
 `Developer/index.html` (the old address of the portfolio), `DieterClock/Privacy_Policy.html` and `404.html` redirect old or mistyped addresses (for example `/developer`) to these pages.
 
 `service-worker.js` (at the root and in `Developer/`, `IvyMontgomery/`, `AtletikBezelye/`) is a kill switch: older versions of the site installed a service worker that kept serving cached pages. These files remove it from visitors' browsers. Keep them.
@@ -31,7 +33,7 @@ The games and Dieter Clock each have their own `sw.js`, which only covers their 
 ├── index.html, 404.html, favicon.ico, CNAME, robots.txt, sitemap.xml
 ├── assets/                    shared by all pages
 │   ├── css/                   fonts.css, devicon.css, intro.css, music.css, privacy.css, kindle.css, dieter.css, gym.css (also used by /yoga/), yoga.css
-│   ├── js/                    music.js (scroll scenes of the artist pages), fire.js (burning lyric line), gym.js (workout program, log and mat timer), gym-moves.js (exercise animations), yoga.js (yoga programme and guided timer), yoga-moves.js (yoga poses), yoga-info.js (muscle map, pose info, flexibility guide with sources), kindle.js (language of /kindle/), dieter.js (screens of Dieter Clock), dieter-logic.js (its rules: timers, streaks, backup), dieter-names.js (generated names), dieter-tick.js (keeps timers on time in a background tab)
+│   ├── js/                    intro.js (hidden page list of the landing page), music.js (scroll scenes of the artist pages), fire.js (burning lyric line), gym.js (workout program, log and mat timer), gym-moves.js (exercise animations), yoga.js (yoga programme and guided timer), yoga-moves.js (yoga poses), yoga-info.js (muscle map, pose info, flexibility guide with sources), kindle.js (language of /kindle/), dieter.js (screens of Dieter Clock), dieter-logic.js (its rules: timers, streaks, backup), dieter-names.js (generated names), dieter-tick.js (keeps timers on time in a background tab)
 │   ├── audio/yoga/            recorded guidance of /yoga/ (made with scripts/yoga_voice.py)
 │   ├── fonts/                 self-hosted variable fonts + devicon subset (OFL / MIT)
 │   └── images/                landing page images, music icon sprite
