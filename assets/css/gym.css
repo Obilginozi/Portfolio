@@ -702,8 +702,98 @@ a.line {
   grid-template-columns: minmax(0, 1fr) 56px;
 }
 
-.set:first-child::before {
+.sets > :first-child.set::before,
+.sets > :first-child .set::before {
   left: 0;
+}
+
+/* A set slides to the left over its delete button */
+.swipe {
+  position: relative;
+  overflow: hidden;
+}
+
+.swipe .set {
+  z-index: 1;
+  background: var(--card);
+  transition: transform 0.2s ease;
+}
+
+.swipe .set.is-held {
+  transition: none;
+}
+
+.swipe__del {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 84px;
+  font-weight: 600;
+  color: #fff;
+  background: #d70015;
+}
+
+.swipe.is-open {
+  background: #d70015;
+}
+
+/* Reached with the keyboard */
+.swipe:has(.swipe__del:focus-visible) .set {
+  transform: translateX(-84px);
+}
+
+/* Sideways drags here are swipes; the wheels keep their own scrolling */
+.set__n,
+.set__text,
+.set__name,
+.chk {
+  touch-action: pan-y;
+}
+
+/* ---------- Superset: two exercises in one card, their sets in turns ---------- */
+
+.ss {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: -8px;
+  padding: 0 16px;
+  color: var(--tint-text);
+}
+
+.ss button {
+  min-width: 44px;
+  min-height: 44px;
+  text-align: right;
+  color: var(--blue-text);
+}
+
+.ss__heads {
+  display: grid;
+  gap: 14px;
+}
+
+.set__name {
+  display: block;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--soft);
+}
+
+.ex--ss .set__text {
+  min-width: 0;
+  min-height: 60px;
+}
+
+.set.open .set__name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .set__n {
@@ -1306,6 +1396,12 @@ a.line {
   transition: transform 0.3s ease, visibility 0.3s;
 }
 
+#toast button {
+  margin: -13px -10px -13px 6px;
+  padding: 13px 10px;
+  color: var(--blue-text);
+}
+
 #toast.on {
   visibility: visible;
   transform: translate(-50%, 0);
@@ -1326,6 +1422,13 @@ a.line {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .ex--ss {
+    grid-column: 1 / -1;
+  }
+
+  .ss__heads {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

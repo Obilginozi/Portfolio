@@ -137,6 +137,10 @@
       { hip: [46, 71], t: -92, arm: [72, 38], armBend: -1, leg: [52, 109] },
       { hip: [46, 71], t: -94, arm: [54, 32], armBend: -1, leg: [52, 109] }
     ] },
+    o9: { still: tower, pulley: [106, 106], poses: [
+      { hip: [52, 71], t: -88, arm: [64, 68], armBend: -1, leg: STAND },
+      { hip: [52, 71], t: -90, arm: [64, 46], armBend: -1, leg: STAND }
+    ] },
     p1: pullUp(null),
     p2: press,
     p3: goblet(""),

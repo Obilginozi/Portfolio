@@ -4,7 +4,8 @@
  * There is no server. Everything lives in this browser's localStorage under
  * "gym.v1"; Ayarlar can save it to a file and load it back. To change the
  * program, edit DAYS: s = sets, r = reps, rest = seconds, iso = gets an extra
- * set in weeks 3-4, u = units of the two fields, h = form tip. Keep an
+ * set in weeks 3-4, u = units of the two fields, h = form tip, def = [weight,
+ * reps] the wheels start from until the exercise is logged again. Keep an
  * exercise's id (and its line in LOAD, for the calories): its history and its drawing (gym-moves.js) are found by it.
  */
 (function () {
@@ -32,14 +33,15 @@ const DAYS=[
  {id:'b8',n:'Kablo crunch',s:3,r:'15',rest:60,iso:1,h:'İp üst makarada, diz çök. Kalça sabit, kaburgaları pelvise doğru kıvır. Kollarla çekme.'}
 ]},
 {id:'ok',name:'Omuz & Kol',warm:'5 dk SkiErg + 2 hafif face pull seti. Press\'e 2 ısınma seti.',ex:[
- {id:'o1',n:'Oturarak dumbbell press',s:4,r:'5–7',rest:150,note:'Son set rest-pause: tükenince 15 sn nefes, tekrar tüken.',h:'Sehpa ~80°. Dumbbell\'lar kulak hizasına insin, önkollar dik. Üstte kilitlemeden dur, bel sehpadan kalkmasın.'},
+ {id:'o1',n:'Oturarak dumbbell press',s:4,r:'5–7',rest:150,def:['17.5','10'],note:'Son set rest-pause: tükenince 15 sn nefes, tekrar tüken.',h:'Sehpa ~80°. Dumbbell\'lar kulak hizasına insin, önkollar dik. Üstte kilitlemeden dur, bel sehpadan kalkmasın.'},
  {id:'o2',n:'Yaslanarak tek kol lateral',s:4,r:'8–10',rest:90,iso:1,note:'Setin sonunda alt yarıda partial tekrarlar.',h:'Bir elle direğe tutun, gövdeyi yana yatır. Dirsek hafif bükük ve elden önde. Omuz hizasına kadar; trapez çalışmasın.'},
- {id:'o3',n:'Incline rear delt raise',s:3,r:'10–12',rest:75,iso:1,h:'Göğüs ~30° incline sehpada. Kollar hafif bükük, yanlara aç. Kürekleri sıkıştırma; arka omuzla kaldır.'},
- {id:'o4',n:'Incline dumbbell curl',s:4,r:'6–8',rest:90,iso:1,note:'İniş 3 sn.',h:'Sehpa 45–60°, kollar gövdenin arkasında sarkık. Dirsek sabit, avuç yukarı döner. Altta tam uzat.'},
- {id:'o5',n:'Dumbbell skull crusher',s:4,r:'6–8',rest:90,iso:1,h:'Düz sehpada. Dumbbell\'ları alına değil başın arkasına indir. Üst kol hafif geriye eğik ve sabit.'},
- {id:'o6',n:'Bayesian kablo curl',s:3,r:'8–10',rest:75,iso:1,h:'Makara en altta, sırtın makaraya dönük, bir adım öne. Kol gövdenin arkasından başlar; dirsek sabit kalsın.'},
- {id:'o7',n:'Overhead rope extension',s:3,r:'8–10',rest:75,iso:1,h:'Makaraya arkanı dön, hafif öne eğil. Dirsekler kulak yanında sabit; ipi ileri uzat, en uzamış noktada 2 sn esnet.'},
- {id:'o8',n:'Face pull',s:2,r:'15',rest:60,iso:1,h:'İp göz hizasında. Elleri kulaklara doğru çek, sonda başparmaklar geriye dönsün. 1 sn tut.'}
+ {id:'o3',n:'Incline rear delt raise',s:3,r:'10–12',rest:75,def:['12.5','10'],iso:1,h:'Göğüs ~30° incline sehpada. Kollar hafif bükük, yanlara aç. Kürekleri sıkıştırma; arka omuzla kaldır.'},
+ {id:'o4',n:'Incline dumbbell curl',s:4,r:'6–8',rest:90,def:['12.5','12'],iso:1,note:'İniş 3 sn.',h:'Sehpa 45–60°, kollar gövdenin arkasında sarkık. Dirsek sabit, avuç yukarı döner. Altta tam uzat.'},
+ {id:'o5',n:'Dumbbell skull crusher',s:4,r:'6–8',rest:90,def:['7.5','15'],iso:1,h:'Düz sehpada. Dumbbell\'ları alına değil başın arkasına indir. Üst kol hafif geriye eğik ve sabit.'},
+ {id:'o6',n:'Bayesian kablo curl',s:3,r:'8–10',rest:75,def:['40','12'],iso:1,h:'Makara en altta, sırtın makaraya dönük, bir adım öne. Kol gövdenin arkasından başlar; dirsek sabit kalsın.'},
+ {id:'o7',n:'Overhead rope extension',s:3,r:'8–10',rest:75,def:['60','10'],iso:1,h:'Makaraya arkanı dön, hafif öne eğil. Dirsekler kulak yanında sabit; ipi ileri uzat, en uzamış noktada 2 sn esnet.'},
+ {id:'o8',n:'Face pull',s:2,r:'15',rest:60,def:['60','15'],iso:1,h:'İp göz hizasında. Elleri kulaklara doğru çek, sonda başparmaklar geriye dönsün. 1 sn tut.'},
+ {id:'o9',n:'Cable rope upright row',s:3,r:'12–15',rest:60,iso:1,h:'Makara en altta, ipi iki ucundan tut. Dirsekler önden gitsin, ipi göğsüne doğru çekerken ellerini yanlara aç. Dirsekler omuz hizasını geçmesin; omzun sıkışırsa daha alçakta dur.'}
 ]},
 {id:'pump',name:'Tüm vücut pump',opt:1,warm:'5 dk kürek. Hafif, temposu yüksek bir gün.',ex:[
  {id:'p1',n:'Barfiks',s:3,r:'MAX',rest:90,u:['+kg','tkr'],h:'Tam aralık: altta tam asıl, üstte göğüs bara. Tükenmeye 1 tekrar kala dur.'},
@@ -64,7 +66,7 @@ const BLOCK={
 const KEY='gym.v1';
 const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
-function fresh(){return{v:1,last:null,lastDate:null,inc4:true,block:today(),step:2.5,kg:null,mat:{n:6,w:90,r:25},hist:[],draft:null,cur:null}}
+function fresh(){return{v:1,last:null,lastDate:null,inc4:true,block:today(),step:2.5,kg:null,ss:true,mat:{n:6,w:90,r:25},hist:[],draft:null,cur:null}}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)return Object.assign(fresh(),s)}catch(e){}return fresh()}
 let S=load();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Kaydedilemedi')}}
@@ -91,9 +93,14 @@ function ago(d){if(!d)return'';const n=dayDiff(d,today());return n<=0?'bugün':n
 const fmt=d=>new Date(d+'T12:00').toLocaleDateString('tr-TR',{day:'numeric',month:'short',weekday:'short'});
 const mmss=s=>Math.floor(s/60)+':'+pad(s%60);
 function setsFor(e){const w=week();if(w===6)return Math.max(1,Math.ceil(e.s/2));if((w===3||w===4)&&e.iso)return e.s+1;return e.s}
-function lastFor(id){for(let i=S.hist.length-1;i>=0;i--){const x=S.hist[i].sets[id];if(x&&x.length)return{d:S.hist[i].d,sets:x}}return null}
+// timed: only workouts saved with an end time (t), which are those since def was added
+function lastFor(id,timed){for(let i=S.hist.length-1;i>=0;i--){const x=S.hist[i].sets[id];if(x&&x.length&&(!timed||S.hist[i].t))return{d:S.hist[i].d,sets:x}}return null}
 function topRep(r){const m=String(r).match(/(\d+)\D*$/);return m?+m[1]:null}
-let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
+let toastT;function toast(m,undo){
+ const t=$('#toast'),off=()=>t.classList.remove('on');t.textContent=m;
+ if(undo){const b=document.createElement('button');b.type='button';b.textContent='Geri al';b.addEventListener('click',()=>{off();undo()});t.appendChild(b)}
+ t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(off,undo?5000:2200);
+}
 
 /* ---------- Wake lock ---------- */
 let WL=null;
@@ -168,7 +175,7 @@ const bodyKg=()=>S.kg||KG;
 const LOAD={
  gs1:[2,0,.45,1],gs2:[1,.95,.5,1],gs3:[2,0,.45,1],gs4:[1,0,.5,2],gs5:[2,0,.6,1],gs6:[1,0,.55,2],gs7:[1,0,.7,1],
  b1:[2,.8,.4,2],b2:[2,.4,.5,1],b3:[1,.8,.5,1],b4:[1,.5,.3,1],b5:[2,.9,.4,2],b6:[1,1,.1,2],b7:[1,.35,.5,1],b8:[1,.2,.3,1],
- o1:[2,0,.5,1],o2:[1,0,.6,2],o3:[2,0,.5,1],o4:[2,0,.5,1],o5:[2,0,.4,1],o6:[1,0,.5,2],o7:[1,0,.5,1],o8:[1,0,.5,1],
+ o1:[2,0,.5,1],o2:[1,0,.6,2],o3:[2,0,.5,1],o4:[2,0,.5,1],o5:[2,0,.4,1],o6:[1,0,.5,2],o7:[1,0,.5,1],o8:[1,0,.5,1],o9:[1,0,.45,1],
  p1:[1,.95,.5,1],p2:[2,0,.45,1],p3:[1,.8,.5,1],p4:[1,0,.6,2],p5:[1,0,.5,2]
 };
 // Time on sets and rests at 2 MET above rest, plus the lifting itself: muscles
@@ -200,10 +207,28 @@ const runText=x=>num(x.v)+' km/sa, %'+num(x.g)+' eğim, '+num(x.m)+' dk';
 
 /* ---------- Apple Health ---------- */
 // A web page cannot write to Health. The link starts the user's own shortcut
-// named "Gym" (Ayarlar explains it) with the minutes and calories as JSON.
+// named "Gym" (Ayarlar explains it) with minutes, calories and start as JSON.
+// PROMPT makes that shortcut in "Describe a Shortcut" of iOS 27.
+const PROMPT=`Create a shortcut named "Gym" that saves one workout to Apple Health.
+
+The shortcut receives text as Shortcut Input. The text is always JSON like this:
+{"dakika":52,"kalori":310,"baslangic":"2026-12-25T18:05:00+03:00"}
+
+Use these actions in this order:
+1. Get Dictionary from Input, using Shortcut Input.
+2. Get Dictionary Value for the key "dakika" from that dictionary. This is the duration in minutes.
+3. Get Dictionary Value for the key "kalori" from the same dictionary. This is the active energy in kcal.
+4. Get Dictionary Value for the key "baslangic" from the same dictionary, then Get Dates from Input to turn it into a date. This is the start time.
+5. Log Workout with type Traditional Strength Training, Date set to the date from step 4, Duration set to the "dakika" value with the unit minutes, and Calories set to the "kalori" value with the unit kcal. Leave Distance empty.
+6. Show Notification with the text "Workout saved to Health".
+
+Do not ask me for any input, do not use fixed example values, do not create an automation, and do not add any other actions.`;
+const isoLocal=t=>{const d=new Date(t),z=-d.getTimezoneOffset(),a=Math.abs(z);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes())+':00'+(z<0?'-':'+')+pad(Math.floor(a/60))+':'+pad(a%60)};
+// Older entries have a day but no time: today's count as just finished, others as ended at 18:00
+const startOf=(x,min)=>isoLocal((x.t||(x.d===today()?Date.now():+new Date(x.d+'T18:00')))-min*6e4);
 function healthLink(i){
  const x=S.hist[i],e=energy(x);
- return'<a class="line line--blue" data-health="'+i+'" href="shortcuts://run-shortcut?name=Gym&amp;input=text&amp;text='+encodeURIComponent(JSON.stringify({dakika:e.min,kalori:e.kcal}))+'">'+(x.h?'Sağlık\'a yeniden gönder':'Sağlık\'a ekle')+'<span class="line__end">'+e.min+' dk, ~'+e.kcal+' kcal</span></a>';
+ return'<a class="line line--blue" data-health="'+i+'" href="shortcuts://run-shortcut?name=Gym&amp;input=text&amp;text='+encodeURIComponent(JSON.stringify({dakika:e.min,kalori:e.kcal,baslangic:startOf(x,e.min)}))+'">'+(x.h?'Sağlık\'a yeniden gönder':'Sağlık\'a ekle')+'<span class="line__end">'+e.min+' dk, ~'+e.kcal+' kcal</span></a>';
 }
 
 /* ---------- Draft ---------- */
@@ -215,16 +240,49 @@ function putRun(o){const d=ensureDraft();d.run=Object.assign(suggestRun(),o);sav
 function suggestRun(){const last=S.hist.filter(x=>x.run).pop();return Object.assign({v:6,g:1,m:20,k:0},last&&last.run,draftRun())}
 function doneCount(){if(!S.draft)return 0;let n=0;Object.values(S.draft.sets).forEach(a=>a.forEach(x=>{if(x&&x.k)n++}));return n}
 
+/* ---------- Supersets: two exercises done in turns, shown as one card ---------- */
+// The draft keeps the pairs (ss), the pairs taken apart by hand (noss) and the
+// exercise ticked last (tick).
+const ssOf=id=>((S.draft&&S.draft.ss)||[]).find(p=>p.includes(id));
+const ssCut=(a,b)=>((S.draft&&S.draft.noss)||[]).some(p=>p.includes(a)&&p.includes(b));
+const doneOf=id=>draftSets(id).filter(x=>x&&x.k).length;
+const setsLeft=id=>setCount(EX[id])>doneOf(id);
+const neighbours=(a,b)=>{const x=day(curDay()).ex.map(e=>e.id),i=x.indexOf(a),j=x.indexOf(b);return i>=0&&j>=0&&Math.abs(i-j)===1};
+// Called after a set of id is ticked. A set of one and then a set of its
+// neighbour, with both still unfinished and level, makes a pair of them.
+function ssFind(id){
+ const d=S.draft,a=d.tick;d.tick=id;
+ if(!S.ss||!a||a===id||ssOf(a)||ssOf(id)||ssCut(a,id)||!neighbours(a,id)||!setsLeft(a)||!setsLeft(id)||Math.abs(doneOf(a)-doneOf(id))>1)return false;
+ ssJoin(a,id);return true;
+}
+function ssJoin(a,b){
+ const d=ensureDraft();(d.ss=d.ss||[]).push([a,b]);d.noss=(d.noss||[]).filter(p=>!(p.includes(a)&&p.includes(b)));
+ delete ACT[a];delete ACT[b];save();
+}
+function ssSplit(p){
+ const d=S.draft;delete ACT[p.join('+')];
+ d.ss=d.ss.filter(x=>x!==p);(d.noss=d.noss||[]).push(p);d.tick=null;save();
+}
+// Rest after set i: none when the partner's set of the same round is still to do
+function restAfter(id,i){
+ const p=ssOf(id);if(!p)return EX[id].rest;
+ const o=p.find(x=>x!==id);if(i>=setCount(EX[o]))return EX[id].rest;
+ return(draftSets(o)[i]||{}).k?Math.max(EX[id].rest,EX[o].rest):0;
+}
+
 /* ---------- Views ---------- */
 let TAB='today';
 
 /* ---------- Wheels: weight and reps are scrolled sideways, not typed ---------- */
 const ITEM=58; // width of one value in px, same as --item in gym.css
-const ACT={}; // exercise id -> set opened by hand; otherwise the first unfinished set
+const ACT={}; // card -> set opened by hand ("id:set" in a superset); otherwise the first unfinished set
+const cardOf=id=>{const p=ssOf(id);return p?p.join('+'):id};
+function openSet(id,i){ACT[cardOf(id)]=ssOf(id)?id+':'+i:i}
+const exOf=el=>el.closest('[data-ex]').dataset.ex;
 const unitsOf=e=>e.u||['kg','tkr'];
 // What a set starts from: today's entry, else last time's, following a weight changed today.
 function suggest(e,i){
- const x=draftSets(e.id)[i]||{},last=lastFor(e.id),at=j=>last&&(last.sets[j]||last.sets[last.sets.length-1])||{};
+ const x=draftSets(e.id)[i]||{},last=lastFor(e.id,!!e.def),at=j=>last?last.sets[j]||last.sets[last.sets.length-1]:e.def?{w:e.def[0],r:e.def[1]}:{};
  let prev=null,j=i-1;for(;j>=0;j--){const y=draftSets(e.id)[j];if(y&&y.k){prev=y;break}}
  const u=unitsOf(e)[0],w0=u==='+kg'?'0':u==='kal'?'5':'10',r0=(String(e.r).match(/\d+/)||['8'])[0];
  const w=prev&&prev.w!==at(j).w?prev.w:at(i).w||(prev&&prev.w);
@@ -255,7 +313,7 @@ function readWheel(el){ // take the value in the middle; true if it changed
  if(i===el.idx)return false;markWheel(el,i);return true;
 }
 function keepWheel(el){ // write what the wheel shows into today's draft
- const ex=el.closest('.ex').dataset.ex,i=+el.closest('.set').dataset.i;
+ const ex=exOf(el),i=+el.closest('.set').dataset.i;
  if(ex==='run'){putRun({[el.dataset.f]:+el.dataset.v});$('#run-kcal').textContent=runPlan(suggestRun());return}
  put(ex,i,{[el.dataset.f]:el.dataset.v});
 }
@@ -278,10 +336,10 @@ function initWheels(root){root.querySelectorAll('.wheel').forEach(el=>{
  t.addEventListener('click',e=>{const i=[...t.children].indexOf(e.target.closest('span'));if(i<0)return;if(i===el.idx)typeWheel(el);else goWheel(el,i)});
 })}
 function renderEx(id){ // redraw one exercise, so the other wheels stay where they are
- const old=$('[data-ex="'+id+'"]'),hint=$('#h-'+id),open=hint&&!hint.hidden;
- old.outerHTML=id==='run'?runCard():exCard(EX[id]);
- const el=$('[data-ex="'+id+'"]');initWheels(el);GymMoves.start(el);
- if(open)el.querySelector('[data-hint]').click();
+ const pair=ssOf(id),at='.ex[data-ex="'+cardOf(id)+'"]',old=$(at),open=[...old.querySelectorAll('[data-hint][aria-expanded="true"]')].map(b=>b.dataset.hint);
+ old.outerHTML=id==='run'?runCard():pair?ssCard(pair):exCard(EX[id]);
+ const el=$(at);initWheels(el);GymMoves.start(el);
+ open.forEach(h=>el.querySelector('[data-hint="'+h+'"]').click());
  showProgress();
 }
 function render(){
@@ -313,7 +371,7 @@ const setCount=e=>Math.max(setsFor(e)+((S.draft&&S.draft.add[e.id])||0),draftSet
 function draftDone(){
  const d=S.draft,sets={};
  Object.keys(d.sets).forEach(id=>{const a=d.sets[id].filter(x=>x&&x.k).map(x=>({w:x.w,r:x.r}));if(a.length)sets[id]=a});
- const o={d:today(),day:Object.keys(sets).length?d.day:'run',dur:Math.round((Date.now()-d.start)/6e4),sets};
+ const o={d:today(),t:Date.now(),day:Object.keys(sets).length?d.day:'run',dur:Math.round((Date.now()-d.start)/6e4),sets};
  if(d.run&&d.run.k)o.run={v:d.run.v,g:d.run.g,m:d.run.m};
  return o;
 }
@@ -321,7 +379,7 @@ function draftDone(){
 function showProgress(){
  const all=day(curDay()).ex.reduce((a,e)=>a+setCount(e),0),n=doneCount();
  $('.sum__n').innerHTML=n+' <small>/ '+all+' set</small>';
- $('.ring').classList.toggle('is-full',n>=all);
+ $('.ring').classList.toggle('is-full',all>0&&n>=all);
  $('.ring circle:last-child').setAttribute('stroke-dasharray',n?Math.min(100,n/all*100)+' 200':'0 200');
  $('.prog').textContent=S.draft?Math.max(1,Math.round((Date.now()-S.draft.start)/6e4))+' dakikadır antrenmandasın, ~'+energy(draftDone()).kcal+' kcal':S.last?'Son antrenman: '+day(S.last).name+', '+ago(S.lastDate):'Henüz kayıtlı antrenman yok';
 }
@@ -342,33 +400,49 @@ function vToday(){
  h+='<div class="card sum" data-c="'+d.id+'"><div class="line"><svg class="ring" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="33"/><circle cx="40" cy="40" r="33" pathLength="100" stroke-dasharray="0 200"/></svg><div><b class="sum__n"></b><p class="prog"></p></div></div>'+
   '<div class="line"><span class="badge" style="--badge:var(--deep)"><b>'+w+'</b></span><div><b>Hafta '+w+' / 6</b><p>'+BLOCK[w]+'</p></div></div>'+
   '<div class="line"><span class="badge" style="--badge:#d70015">'+icon('heat')+'</span><div><b>Isınma</b><p>'+esc(d.warm)+'</p></div></div>'+(!S.draft&&S.hist.length&&S.hist[S.hist.length-1].d===today()?healthLink(S.hist.length-1):'')+'</div>';
- h+='<h2 class="section">Hareketler</h2><div class="exercises" data-c="'+d.id+'">'+d.ex.map(exCard).join('')+'</div>';
+ h+='<h2 class="section">Hareketler</h2><div class="exercises" data-c="'+d.id+'">'+d.ex.map(e=>{const p=ssOf(e.id);return!p?exCard(e):d.ex.find(x=>p.includes(x.id))===e?ssCard(p):''}).join('')+'</div>';
  h+='<h2 class="section">Kardiyo</h2><div class="exercises" data-c="run">'+runCard()+'</div>';
  h+='<button type="button" class="main-btn" id="fin">Antrenmanı bitir</button>';
  return h;
 }
 
-function exCard(e){
- const u=unitsOf(e),plan=setsFor(e),ds=draftSets(e.id),n=setCount(e),last=lastFor(e.id);
- let act=ACT[e.id];if(act===undefined)for(act=0;act<n&&(ds[act]||{}).k;)act++;
- let h='<section class="card ex" data-ex="'+e.id+'"><div class="ex__head"><div><h3>'+esc(e.n)+'</h3><p class="ex__plan"><b>'+plan+' × '+esc(e.r)+'</b>, dinlenme '+mmss(e.rest)+'</p><button type="button" class="ex__tip" data-hint="'+e.id+'" aria-expanded="false" aria-controls="h-'+e.id+'">'+icon('info')+'Form ipucu</button></div>'+GymMoves.svg(e.id)+'</div>';
+// Name, plan, drawing, last time and form tip of an exercise
+function exHead(e){
+ const u=unitsOf(e),last=lastFor(e.id);
+ let h='<div class="ex__head"><div><h3>'+esc(e.n)+'</h3><p class="ex__plan"><b>'+setsFor(e)+' × '+esc(e.r)+'</b>, dinlenme '+mmss(e.rest)+'</p><button type="button" class="ex__tip" data-hint="'+e.id+'" aria-expanded="false" aria-controls="h-'+e.id+'">'+icon('info')+'Form ipucu</button></div>'+GymMoves.svg(e.id)+'</div>';
  if(e.note)h+='<p class="ex__note">'+esc(e.note)+'</p>';
  if(last){
   // Only for weights: the SkiErg logs calories and seconds.
   const tr=u[0].includes('kg')&&topRep(e.r),up=tr&&last.sets.length>=e.s&&last.sets.every(x=>+x.r>=tr);
   h+='<p class="ex__last">Son ('+ago(last.d)+'): '+last.sets.map(setText).join(', ')+(up?'<span class="ex__up">Kiloyu artır</span>':'')+'</p>';
  }
- h+='<div class="hint" id="h-'+e.id+'" hidden>'+esc(e.h)+'</div>';
- h+='<div class="sets">';
- for(let s=0;s<n;s++){
-  const x=suggest(e,s),open=s===act,no=s+1;
-  h+='<div class="set'+(x.k?' done':'')+(open?' open':'')+'" data-i="'+s+'"><span class="set__n">'+no+'</span>'+
-   (open?'<div class="set__wheels">'+wheelHTML(u[0],'w',x.w,no+'. set')+wheelHTML(u[1],'r',x.r,no+'. set')+'</div>'
-        :'<button type="button" class="set__text" data-open="'+s+'" aria-label="'+no+'. seti değiştir"><b>'+esc(x.w)+'</b> '+u[0]+' × <b>'+esc(x.r)+'</b> '+u[1]+'</button>')+
-   '<button type="button" class="chk" aria-label="'+no+'. set tamam" aria-pressed="'+!!x.k+'"><i>'+icon('tick')+'</i></button></div>';
- }
- h+='</div><button type="button" class="add" data-add="'+e.id+'">Set ekle</button></section>';
- return h;
+ return h+'<div class="hint" id="h-'+e.id+'" hidden>'+esc(e.h)+'</div>';
+}
+// One set, on top of the delete button that a swipe to the left uncovers
+function setRow(e,s,open,named){
+ const u=unitsOf(e),x=suggest(e,s),no=s+1,who=named?esc(e.n)+', ':'',name=named?'<span class="set__name">'+esc(e.n)+'</span>':'';
+ return'<div class="swipe"><div class="set'+(x.k?' done':'')+(open?' open':'')+'" data-ex="'+e.id+'" data-i="'+s+'"><span class="set__n">'+no+'</span>'+
+  (open?'<div class="set__wheels">'+name+wheelHTML(u[0],'w',x.w,who+no+'. set')+wheelHTML(u[1],'r',x.r,who+no+'. set')+'</div>'
+       :'<button type="button" class="set__text" data-open="'+s+'" aria-label="'+who+no+'. seti değiştir">'+name+'<b>'+esc(x.w)+'</b> '+u[0]+' × <b>'+esc(x.r)+'</b> '+u[1]+'</button>')+
+  '<button type="button" class="chk" aria-label="'+who+no+'. set tamam" aria-pressed="'+!!x.k+'"><i>'+icon('tick')+'</i></button></div>'+
+  '<button type="button" class="swipe__del" data-cut="'+s+'" data-ex="'+e.id+'" aria-label="'+who+no+'. seti sil">Sil</button></div>';
+}
+function exCard(e){
+ const ds=draftSets(e.id),n=setCount(e),list=day(curDay()).ex,next=list[list.indexOf(e)+1];
+ let act=ACT[e.id];if(act===undefined)for(act=0;act<n&&(ds[act]||{}).k;)act++;
+ let h='<section class="card ex" data-ex="'+e.id+'">'+exHead(e)+'<div class="sets">';
+ for(let s=0;s<n;s++)h+=setRow(e,s,s===act);
+ h+='</div><button type="button" class="add" data-add="'+e.id+'">Set ekle</button>';
+ if(next&&ssCut(e.id,next.id)&&!ssOf(next.id))h+='<button type="button" class="add" data-join="'+e.id+'+'+next.id+'">'+esc(next.n)+' ile süper set yap</button>';
+ return h+'</section>';
+}
+function ssCard(p){
+ const key=p.join('+'),n=p.map(id=>setCount(EX[id])),rows=[];
+ for(let s=0;s<Math.max(n[0],n[1]);s++)p.forEach((id,j)=>{if(s<n[j])rows.push([id,s])});
+ let act=ACT[key];if(act===undefined)act=(rows.find(r=>!(draftSets(r[0])[r[1]]||{}).k)||[]).join(':');
+ return'<section class="card ex ex--ss" data-ex="'+key+'"><div class="ss"><b>Süper set</b><button type="button" data-split="'+key+'">Ayır</button></div>'+
+  '<div class="ss__heads">'+p.map(id=>'<div>'+exHead(EX[id])+'</div>').join('')+'</div><div class="sets">'+
+  rows.map(r=>setRow(EX[r[0]],r[1],r.join(':')===act,true)).join('')+'</div><button type="button" class="add" data-add="'+key+'">Tur ekle</button></section>';
 }
 
 function vHist(){
@@ -389,14 +463,16 @@ function vHist(){
 function vSet(){
  const btn=(id,text,c)=>'<button type="button" class="line line--'+c+'" id="'+id+'">'+text+'</button>';
  return '<div class="settings"><div class="card"><div class="line"><span>Tema</span><div class="switch">'+[['auto','Otomatik'],['light','Açık'],['dark','Koyu']].map(t=>'<button type="button" data-theme-set="'+t[0]+'"'+(theme()===t[0]?' aria-current':'')+'>'+t[1]+'</button>').join('')+'</div></div>'+
-  pickLine('Kilo artışı','id="s-step"',[.5,1,2,2.5,5].map(x=>[x,String(x).replace('.',',')+' kg']),S.step)+'</div>'+
+  pickLine('Kilo artışı','id="s-step"',[.5,1,2,2.5,5].map(x=>[x,String(x).replace('.',',')+' kg']),S.step)+
+  '<label class="line"><span>Otomatik süper set</span><input type="checkbox" class="toggle" id="s-ss"'+(S.ss?' checked':'')+'></label></div>'+
+  '<p class="foot">Alt alta iki hareketi sırayla işaretlersen tek pencerede birleşirler. Karttaki Ayır ile o antrenman için ayırabilirsin.</p>'+
   '<div class="card">'+pickLine('Son antrenman','id="s-last"',[['','Hiçbiri']].concat(DAYS.map(d=>[d.id,esc(d.name)])),S.last)+
   '<label class="line"><span>4. günü sıraya kat</span><input type="checkbox" class="toggle" id="s-inc4"'+(S.inc4?' checked':'')+'></label></div>'+
   '<p class="foot">Sıradaki gün son antrenmanına göre belirlenir. 4. gün tüm vücut pump.</p>'+
   '<div class="card"><label class="line"><span>Blok başlangıcı</span><input type="date" id="s-block" value="'+esc(S.block)+'"></label>'+btn('s-reblock','Bloğu bugün başlat','blue')+'</div>'+
   '<p class="foot">6 haftalık bloğun '+week()+'. haftasındasın.</p>'+
   '<div class="card">'+pickLine('Vücut ağırlığın','id="s-kg"',[['','Seçilmedi']].concat(Array.from({length:111},(_,i)=>[i+40,(i+40)+' kg'])),S.kg)+
-  '<details class="line-more"><summary class="line line--blue">Apple Sağlık kestirmesini kur</summary><ol><li>iPhone\'da Kestirmeler\'i aç, yeni bir kestirme oluştur ve adını <b>Gym</b> koy.</li><li><b>Girişten Sözlüğü Al</b> eylemini ekle, girişi <b>Kestirme Girişi</b> yap.</li><li><b>Sözlük Değerini Al</b> ekle, anahtara <b>dakika</b> yaz.</li><li>Bir tane daha <b>Sözlük Değerini Al</b> ekle, anahtara <b>kalori</b> yaz, kaynağını 2. adımdaki <b>Sözlük</b> yap.</li><li><b>Antrenman Kaydet</b> ekle. Türü kuvvet antrenmanı seç, süreye <b>dakika</b> değerini (birimi dakika), kaloriye <b>kalori</b> değerini (birimi kcal) koy.</li><li>Antrenmanı bitirince <b>Sağlık\'a ekle</b>\'ye dokun, ilk seferde izin ver.</li></ol></details></div>'+
+  btn('s-prompt','Apple Sağlık promptunu kopyala','blue')+'<details class="line-more"><summary class="line line--blue">Apple Sağlık kestirmesini kur</summary><ol><li>iOS 27 ve Apple Intelligence varsa: promptu kopyala, Kestirmeler\'de yeni kestirme açıp kutuya yapıştır, adının <b>Gym</b> olduğuna bak. Yoksa aşağıdaki adımlarla elle kur.</li><li>iPhone\'da Kestirmeler\'i aç, yeni bir kestirme oluştur ve adını <b>Gym</b> koy.</li><li><b>Girişten Sözlüğü Al</b> eylemini ekle, girişi <b>Kestirme Girişi</b> yap.</li><li><b>Sözlük Değerini Al</b> ekle, anahtara <b>dakika</b> yaz.</li><li>Bir tane daha <b>Sözlük Değerini Al</b> ekle, anahtara <b>kalori</b> yaz, kaynağını 2. adımdaki <b>Sözlük</b> yap.</li><li><b>Antrenman Kaydet</b> ekle. Türü kuvvet antrenmanı seç, süreye <b>dakika</b> değerini (birimi dakika), kaloriye <b>kalori</b> değerini (birimi kcal) koy.</li><li>Antrenmanı bitirince <b>Sağlık\'a ekle</b>\'ye dokun, ilk seferde izin ver.</li></ol></details></div>'+
   '<p class="foot">Kalori kaba bir tahmindir'+(S.kg?'':' ve ağırlığını seçene kadar '+KG+' kg\'ye göre hesaplanır')+'. Kiloyu her dumbbell için ayrı, tekrarı her taraf için ayrı yazdığını varsayar. Dinlenirken yaktığın kalori dahil değildir.</p>'+
   '<div class="card">'+btn('s-exp','Yedek indir','blue')+btn('s-imp','Yedek yükle','blue')+'<input type="file" id="s-file" accept="application/json,.json" hidden></div>'+
   '<p class="foot">Kayıtlar sadece bu tarayıcıda durur. Telefon değiştirirsen ya da tarayıcı verisini silersen gider, ara sıra yedek al.</p>'+
@@ -413,6 +489,54 @@ function backup(){
  else download();
 }
 
+/* ---------- Deleting a set: swipe it to the left ---------- */
+// One set more or less than now, for this workout only
+function resize(id,by){const d=ensureDraft(),e=EX[id];d.add[id]=setCount(e)+by-setsFor(e)}
+function cutSet(id,i){
+ const d=ensureDraft(),sets=d.sets[id],before=[sets&&sets.slice(),d.add[id]];
+ resize(id,-1);if(sets)sets.splice(i,1);
+ delete ACT[cardOf(id)];save();renderEx(id);
+ toast('Set silindi',()=>{
+  if(S.draft!==d)return;
+  if(before[0])d.sets[id]=before[0];else delete d.sets[id];
+  if(before[1]===undefined)delete d.add[id];else d.add[id]=before[1];
+  delete ACT[cardOf(id)];save();if(TAB==='today')renderEx(id);
+ });
+}
+const DEL=84; // width of the delete button, same as in gym.css
+let SW=null,swiped=false; // the row under the finger; whether the coming click belongs to a swipe
+function slide(row,x){row.classList.toggle('is-open',x<0);row.firstElementChild.style.transform=x?'translateX('+x+'px)':''}
+$('#view').addEventListener('pointerdown',e=>{
+ swiped=false;SW=null;
+ const row=e.target.closest('.swipe'),was=row&&row.classList.contains('is-open');
+ document.querySelectorAll('.swipe.is-open').forEach(r=>{if(r!==row)slide(r,0)});
+ // The wheels are scrolled sideways themselves, so a swipe starts beside them
+ if(!row||e.button||e.target.closest('.wheel,.swipe__del'))return;
+ SW={row,id:e.pointerId,x:e.clientX,y:e.clientY,from:was?-DEL:0,to:0,on:false};
+});
+$('#view').addEventListener('pointermove',e=>{
+ if(!SW||e.pointerId!==SW.id)return;
+ const dx=e.clientX-SW.x,dy=e.clientY-SW.y,set=SW.row.firstElementChild;
+ if(!SW.on){
+  if(Math.hypot(dx,dy)<8)return;
+  if(Math.abs(dy)>=Math.abs(dx)){SW=null;return}
+  SW.on=true;set.setPointerCapture(e.pointerId);set.classList.add('is-held');
+ }
+ SW.to=Math.min(0,SW.from+dx);slide(SW.row,SW.to);
+});
+function endSwipe(e){
+ if(!SW||e.pointerId!==SW.id)return;
+ const {row,on,from,to}=SW,set=row.firstElementChild;SW=null;
+ if(!on){if(from){slide(row,0);swiped=true}return} // a tap closes an open row
+ swiped=true;set.classList.remove('is-held');
+ if(e.type==='pointercancel')slide(row,0);
+ else if(-to>row.offsetWidth*.55)cutSet(set.dataset.ex,+set.dataset.i);
+ else slide(row,-to>DEL/2?-DEL:0);
+}
+$('#view').addEventListener('pointerup',endSwipe);
+$('#view').addEventListener('pointercancel',endSwipe);
+$('#view').addEventListener('click',e=>{if(swiped){swiped=false;e.stopPropagation();e.preventDefault()}},true);
+
 /* ---------- Events ---------- */
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;TAB=b.dataset.tab;render();scrollTo(0,0)});
 
@@ -422,6 +546,7 @@ $('#view').addEventListener('change',e=>{
  else if(t.id==='s-kg'){S.kg=+t.value||null;save();render()}
  else if(t.id==='s-step'){S.step=+t.value;save()}
  else if(t.dataset.matSet){S.mat[t.dataset.matSet]=+t.value;save();render()}
+ else if(t.id==='s-ss'){S.ss=t.checked;save()}
  else if(t.id==='s-inc4'){S.inc4=t.checked;save()}
  else if(t.id==='s-block'&&t.value){S.block=t.value;save();render()}
  else if(t.id==='s-file'&&t.files[0]){const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(o.v!==1||!Array.isArray(o.hist))throw 0;S=Object.assign(fresh(),o);save();render();toast('Yedek yüklendi')}catch(x){toast('Geçersiz dosya')}};r.readAsText(t.files[0])}
@@ -435,21 +560,26 @@ $('#view').addEventListener('click',e=>{
   if(S.draft&&S.draft.day!==b.dataset.day){if((doneCount()||draftRun().k)&&!confirm('Bugünkü kayıtlar silinip gün değiştirilsin mi?'))return;S.draft=null}
   S.cur=b.dataset.day;save();render();return}
  if(b.dataset.hint){const h=$('#h-'+b.dataset.hint);h.hidden=!h.hidden;b.setAttribute('aria-expanded',!h.hidden);return}
- if(b.dataset.open){const ex=b.closest('.ex').dataset.ex;ACT[ex]=+b.dataset.open;renderEx(ex);return}
+ if(b.dataset.open){const ex=exOf(b);if(ex==='run')ACT.run=1;else openSet(ex,+b.dataset.open);renderEx(ex);return}
  if(b.dataset.themeSet){setTheme(b.dataset.themeSet);render();return}
  if(b.dataset.mat){b.dataset.mat==='start'?matStart():b.dataset.mat==='hold'?matHold():matStop();return}
- if(b.dataset.add){const d=ensureDraft();d.add[b.dataset.add]=(d.add[b.dataset.add]||0)+1;save();renderEx(b.dataset.add);return}
+ if(b.dataset.add){const ids=b.dataset.add.split('+');ids.forEach(id=>resize(id,1));save();renderEx(ids[0]);return}
+ if(b.dataset.cut){cutSet(b.dataset.ex,+b.dataset.cut);return}
+ if(b.dataset.split){ssSplit(ssOf(b.dataset.split.split('+')[0]));render();return}
+ if(b.dataset.join){const p=b.dataset.join.split('+');ssJoin(p[0],p[1]);render();return}
  if(b.classList.contains('chk')){
   if(b.closest('.ex').dataset.ex==='run'){
    const v=suggestRun(),was=v.k,row=b.closest('.set');row.querySelectorAll('.wheel').forEach(w=>{readWheel(w);v[w.dataset.f]=+w.dataset.v});
    v.k=was&&!row.classList.contains('open')?0:1;delete ACT.run;putRun(v);renderEx('run');return}
-  const row=b.closest('.set'),ex=b.closest('.ex').dataset.ex,i=+row.dataset.i,v=suggest(EX[ex],i),was=v.k,open=row.classList.contains('open');
+  const row=b.closest('.set'),ex=exOf(row),i=+row.dataset.i,v=suggest(EX[ex],i),was=v.k,open=row.classList.contains('open');
   row.querySelectorAll('.wheel').forEach(w=>{readWheel(w);v[w.dataset.f]=w.dataset.v});
   // An open finished set is only being corrected: the check closes it. Otherwise it ticks or unticks.
   v.k=was&&!open?0:1;put(ex,i,v);
-  if(v.k)delete ACT[ex];else ACT[ex]=i;
-  renderEx(ex);
-  if(v.k&&!was){try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}startTimer(EX[ex].rest)}
+  if(v.k)delete ACT[cardOf(ex)];else openSet(ex,i);
+  const joined=v.k&&!was&&ssFind(ex);save();
+  if(joined){render();toast('Süper set açıldı');const o=$('.ex[data-ex="'+cardOf(ex)+'"] .set.open');if(o)o.scrollIntoView({block:'center'})}
+  else renderEx(ex);
+  if(v.k&&!was){try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}const rest=restAfter(ex,i);if(rest)startTimer(rest);else{unlockAudio();stopTimer()}}
   return}
  if(b.id==='fin'){
   if(!doneCount()&&!draftRun().k)return toast('Önce en az bir seti işaretle');
@@ -460,6 +590,7 @@ $('#view').addEventListener('click',e=>{
   render();scrollTo(0,0);toast('Kaydedildi. Sıradaki: '+day(nextDay()).name);return}
  if(b.dataset.del){if(confirm('Bu kayıt silinsin mi?')){S.hist.splice(+b.dataset.del,1);save();render()}return}
  if(b.id==='s-reblock'){S.block=today();save();render();toast('Blok 1. haftadan başladı');return}
+ if(b.id==='s-prompt'){(navigator.clipboard?navigator.clipboard.writeText(PROMPT):Promise.reject()).then(()=>toast('Prompt kopyalandı'),()=>toast('Kopyalanamadı'));return}
  if(b.id==='s-exp'){backup();return}
  if(b.id==='s-imp'){$('#s-file').click();return}
  if(b.id==='s-drop'){if(confirm('Yarım antrenman silinsin mi?')){S.draft=null;save();render()}return}
