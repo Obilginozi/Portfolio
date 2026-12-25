@@ -209,7 +209,7 @@ const OUTPUT = /* glsl */ `
   }
 `;
 
-// Values that are the same across a surface are not marked "flat": on Apple chips that makes every draw many times slower
+// Values that are the same across a surface are not marked "flat": that can cost extra work per draw on Apple chips
 const LIT_VERTEX = /* glsl */ `
   ${COMMON}
   uniform vec3 uScale, uOrigin;
@@ -456,7 +456,7 @@ function envFor(zone) {
   return env[house.nz + ((zone - house.nz) % 3 === 0 ? 1 : 0)];
 }
 
-// Graphics chips want every vertex to start on a multiple of 4 bytes, or the browser converts it again and again
+// Graphics chips want every vertex to start on a multiple of 4 bytes, or the browser may have to convert it
 function aligned(array, size, normalized) {
   const wide = array.BYTES_PER_ELEMENT * size % 4 ? 4 : size, n = array.length / size;
   if (wide === size) return new T.BufferAttribute(array, size, normalized);
