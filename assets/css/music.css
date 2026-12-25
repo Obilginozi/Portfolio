@@ -174,13 +174,15 @@ a {
   display: block;
 }
 
-/* Apple Music while Spotify is open: laid out at its real size, so it can load, but not seen */
+/* Apple Music while Spotify is open: there at its real size, but not seen. It has to be opacity:
+   with visibility or display, browsers do not draw the frame and the player stays unfinished. */
 .player input:nth-of-type(2):not(:checked) ~ iframe.is-ready {
   display: block;
   position: absolute;
   top: 0;
   left: 0;
-  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .player input:focus-visible + label {

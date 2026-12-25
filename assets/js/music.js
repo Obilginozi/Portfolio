@@ -44,7 +44,14 @@
   if (!(navigator.connection && navigator.connection.saveData)) {
     document.querySelectorAll(".player").forEach(function (player) {
       var frames = player.querySelectorAll("iframe");
+      var apple = player.querySelectorAll("input")[1];
+      // While it is not seen, the keyboard and screen readers skip it too.
+      function sync() { frames[1].inert = !apple.checked; }
       function prepare() { frames[1].classList.add("is-ready"); }
+      sync();
+      player.addEventListener("change", sync);
+      // The browser can bring back the chosen tab after a reload.
+      window.addEventListener("pageshow", sync);
       frames[0].addEventListener("load", prepare, { once: true });
       // In case Spotify is blocked or was faster than this script.
       window.addEventListener("load", function () { setTimeout(prepare, 5000); });
