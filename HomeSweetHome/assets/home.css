@@ -452,7 +452,8 @@ dialog {
 
 @media (max-width: 640px) {
   .tools button {
-    padding: 0 11px;
+    padding: 0 7px;
+    font-size: 14px;
     font-size: 14px;
   }
 

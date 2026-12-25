@@ -9,7 +9,7 @@
 import * as T from "./three.min.js";
 
 const BASE = "/HomeSweetHome/";
-const VERSION = "?v=4";
+const VERSION = "?v=5";
 const $ = (id) => document.getElementById(id);
 const body = document.body;
 const turkish = (navigator.languages || [navigator.language]).some((l) => /^tr\b/i.test(l));
@@ -168,7 +168,20 @@ const COMMON = /* glsl */ `
   precision highp sampler2DArray;
   uniform float uNight;
   uniform vec3 uEye;
+  uniform float uRise; // height of everything: 1 is the house, 0 the sheet of paper it was drawn on
   vec3 toLinear(vec3 c) { return pow(c, vec3(2.2)); }
+`;
+
+// The story (story.js) lays the first drawing over the house from above. The real colours come
+// back in a circle around the motorbike; uWave is its radius, and 0 is all paper.
+const PAPER = /* glsl */ `
+  uniform sampler2D uPaper; uniform vec4 uSheet; uniform vec2 uCentre; uniform float uSketch, uWave;
+  float paper(vec3 at) { return uSketch * smoothstep(uWave - 7.0, uWave, distance(at.xy, uCentre)); }
+  vec3 drawing(vec3 at, vec3 n) {
+    vec2 uv = (at.xy - uSheet.xy) / uSheet.zw;
+    vec3 c = clamp(uv, 0.0, 1.0) == uv ? texture(uPaper, uv).rgb : vec3(1.0);
+    return c * mix(1.0, mix(0.7 + 0.16 * abs(n.x), 1.0, abs(n.z)), uRise);
+  }
 `;
 
 // Sky colour for a direction in house coordinates, shared by the dome and the haze on the ground
@@ -231,7 +244,7 @@ const LIT_VERTEX = /* glsl */ `
     #else
       vLight = mix(d.rgb * d.rgb * d.a * d.a, e.rgb * e.rgb * e.a * e.a, uNight) * 8.0;
     #endif
-    gl_Position = projectionMatrix * viewMatrix * vec4(vP.x, vP.z, -vP.y, 1.0);
+    gl_Position = projectionMatrix * viewMatrix * vec4(vP.x, vP.z * uRise, -vP.y, 1.0);
   }
 `;
 
@@ -248,6 +261,7 @@ const REFLECT = /* glsl */ `
 
 const LIT_FRAGMENT = /* glsl */ `
   ${COMMON}
+  ${PAPER}
   ${REFLECT}
   uniform sampler2DArray uTex;
   uniform vec3 uStyles[STYLES]; // layer, size in metres, grain: 0 along x, 1 level, 2 upright
@@ -298,6 +312,7 @@ const LIT_FRAGMENT = /* glsl */ `
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
     gl_FragColor.rgb = punch(gl_FragColor.rgb);
+    if (uSketch > 0.0) gl_FragColor.rgb = mix(gl_FragColor.rgb, drawing(vP, normalize(vN)), paper(vP));
   }
 `;
 
@@ -306,12 +321,13 @@ const GLASS_VERTEX = /* glsl */ `
   uniform vec3 uScale, uOrigin;
   in vec3 p; in vec4 n; in vec4 c;
   out vec3 vP, vN; out vec4 vC;
-  void main() { vP = p * uScale + uOrigin; vN = n.xyz; vC = c; gl_Position = projectionMatrix * viewMatrix * vec4(vP.x, vP.z, -vP.y, 1.0); }
+  void main() { vP = p * uScale + uOrigin; vN = n.xyz; vC = c; gl_Position = projectionMatrix * viewMatrix * vec4(vP.x, vP.z * uRise, -vP.y, 1.0); }
 `;
 
 // Drawn twice: first the tint of the glass multiplies what is behind it, then the reflection goes on top
 const GLASS_FRAGMENT = /* glsl */ `
   ${COMMON}
+  ${PAPER}
   ${REFLECT}
   in vec3 vP, vN; in vec4 vC;
   ${OUTPUT}
@@ -322,13 +338,13 @@ const GLASS_FRAGMENT = /* glsl */ `
     float shine = vC.a, facing = 1.0 - dot(N, V);
     bool fabric = shine < 0.008, silver = shine > 0.9;
     #ifdef TINT
-      gl_FragColor = vec4(fabric ? vec3(1.0) : vC.rgb, 1.0);
+      gl_FragColor = vec4(mix(fabric ? vec3(1.0) : vC.rgb, vec3(1.0), paper(vP)), 1.0);
     #else
       float f = silver ? (front ? 0.95 : 0.03) : shine + 0.5 * pow(facing, 4.0);
       vec3 env;
       if (fabric) { env = textureLod(uEnv, vec3(N.x, N.z, -N.y), 5.0).rgb * toLinear(vC.rgb) * 1.3; f = 0.72; }
       else env = min(room(vP, reflect(-V, N), 0.0), vec3(6.0)) * (silver ? 0.66 : 0.85);
-      f *= uReflect;
+      f *= uReflect * (1.0 - paper(vP));
       gl_FragColor = vec4(env, 1.0);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -343,13 +359,14 @@ const FAR_VERTEX = /* glsl */ `
   uniform float uDome;
   void main() {
     vP = p;
-    vec3 at = uDome > 0.5 ? p * 300.0 + uEye : p;
+    vec3 at = uDome > 0.5 ? p * 300.0 + uEye : vec3(p.xy, p.z * uRise);
     gl_Position = projectionMatrix * viewMatrix * vec4(at.x, at.z, -at.y, 1.0);
   }
 `;
 
 const FAR_FRAGMENT = /* glsl */ `
   ${COMMON}
+  ${PAPER}
   ${SKY}
   uniform float uDome; in vec3 vP;
   ${OUTPUT}
@@ -372,6 +389,11 @@ const FAR_FRAGMENT = /* glsl */ `
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
     gl_FragColor.rgb = punch(gl_FragColor.rgb);
+    if (uSketch > 0.0) {
+      // The sky follows the land below it, so the paper ends in white all around
+      float k = uDome > 0.5 ? uSketch * (1.0 - smoothstep(60.0, 260.0, uWave)) : paper(vP);
+      gl_FragColor.rgb = mix(gl_FragColor.rgb, uDome > 0.5 ? vec3(1.0) : drawing(vP, vec3(0.0, 0.0, 1.0)), k);
+    }
   }
 `;
 
@@ -561,12 +583,13 @@ function capture(e) {
   if (!filling || filling.e !== e || filling.mood !== night) filling = { e, mood: night, side: 0 };
   cube.position.set(e.at[0], e.at[2], -e.at[1]);
   cube.updateMatrixWorld();
-  const lens = cube.children[filling.side], was = shared.common.uEye.value.clone(), all = env.map((o) => [o.uniforms.uReflect.value, o.uniforms.uEnv.value]);
+  const lens = cube.children[filling.side], was = shared.common.uEye.value.clone(), rise = shared.common.uRise.value, sketch = shared.common.uSketch.value, all = env.map((o) => [o.uniforms.uReflect.value, o.uniforms.uEnv.value]);
   shared.common.uEye.value.set(...e.at);
   // A picture can't be read while it is being drawn, so nothing mirrors anything here
   env.forEach((o) => { o.uniforms.uReflect.value = 0; o.uniforms.uEnv.value = blank; });
   glass.forEach((m) => { m.visible = false; });
-  shared.common.uPlain.value = 1;
+  shared.common.uPlain.value = shared.common.uRise.value = 1;
+  shared.common.uSketch.value = 0;
   matrix.multiplyMatrices(lens.projectionMatrix, lens.matrixWorldInverse);
   groups.forEach((g) => { g.mesh.visible = visible(g.box, matrix); });
   e.target.texture.generateMipmaps = filling.side === 5;
@@ -575,6 +598,8 @@ function capture(e) {
   renderer.setRenderTarget(null);
   glass.forEach((m) => { m.visible = true; });
   shared.common.uPlain.value = 0;
+  shared.common.uRise.value = rise;
+  shared.common.uSketch.value = sketch;
   env.forEach((o, i) => { [o.uniforms.uReflect.value, o.uniforms.uEnv.value] = all[i]; });
   shared.common.uEye.value.copy(was);
   if (++filling.side < 6) return;
@@ -808,7 +833,7 @@ function draw() {
   matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
   const p = camera.position;
   groups.forEach((g) => {
-    g.mesh.visible = visible(g.box, matrix);
+    g.mesh.visible = shared.common.uRise.value < 1 || visible(g.box, matrix);
     g.mesh.renderOrder = g.box.distanceToPoint(p) / 1000;
   });
   renderer.toneMappingExposure = exposure;
@@ -819,12 +844,13 @@ function draw() {
   drawMarker();
 }
 
-let last = 0;
+let last = 0, guest = null; // guest draws the frames while the story is open
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.1, (now - last) / 1000 || 0.016);
   last = now;
   if (gallery.open || document.hidden) return;
+  if (guest) { guest(); return; }
   if (update(dt)) {
     wake();
     // Too slow for this device: draw fewer pixels
@@ -1008,6 +1034,72 @@ function enter(tour) {
 $("go").onclick = () => enter(false);
 $("goTour").onclick = () => enter(true);
 
+/* ---------------------------------------------------------------- the story */
+
+// What the story may do with the house: hold the camera, flatten the house and draw on it
+const stage = {
+  t, calm, base: BASE, version: VERSION, start: GROUPS[0][1][3],
+  ready: () => !!last && !body.classList.contains("is-lost"),
+  open() {
+    if (this.kept || !this.ready()) return;
+    this.kept = { ...eye, eyeZ, exposure, night };
+    stopTour();
+    target = null;
+    night = nightGoal = 0;
+    guest = () => {};
+  },
+  sheet(canvas, x, y, w, h, centre) {
+    const map = texture(canvas), c = shared.common;
+    map.generateMipmaps = true;
+    map.minFilter = T.LinearMipmapLinearFilter;
+    map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    c.uPaper.value = map;
+    c.uSheet.value = [x, y, w, h];
+    c.uCentre.value = centre;
+  },
+  draw(at, rise, sketch, wave) {
+    Object.assign(eye, { x: at.x, y: at.y, z: at.z - eye.height, yaw: at.yaw, pitch: at.pitch });
+    eyeZ = at.z;
+    exposure = 2 ** 0.45;
+    Object.assign(shared.common.uRise, { value: rise });
+    Object.assign(shared.common.uSketch, { value: sketch });
+    Object.assign(shared.common.uWave, { value: wave });
+    if (camera.fov !== at.fov) { camera.fov = at.fov; camera.updateProjectionMatrix(); }
+    draw();
+  },
+  // Goes back to where the visitor was, or stays in the courtyard to walk on from there
+  close(walk) {
+    guest = null;
+    if (!this.kept) return;
+    shared.common.uRise.value = 1;
+    shared.common.uSketch.value = 0;
+    const { eyeZ: z, exposure: light, night: mood, ...rest } = this.kept;
+    this.kept = null;
+    if (walk) {
+      body.classList.add("is-walking");
+      place(this.start);
+      view.focus({ preventScroll: true });
+    } else {
+      Object.assign(eye, rest);
+      eyeZ = z;
+      exposure = light;
+      night = nightGoal = Math.round(mood);
+    }
+    setLight(nightGoal);
+    resize();
+  },
+};
+
+let story = null;
+async function openStory() {
+  closePanels();
+  story = story || import("./story.js" + VERSION).then((module) => module.default(stage));
+  try { (await story).open(); } catch (error) { console.error(error); story = null; }
+}
+$("story").textContent = t("Hikâye", "Story");
+$("goStory").textContent = t("Hikâyesi", "The story");
+$("story").onclick = $("goStory").onclick = openStory;
+
 /* ---------------------------------------------------------------- start */
 
 function texture(image) {
@@ -1053,7 +1145,10 @@ async function start() {
     ...house.layers.map((name) => picture(`data/tex/${name}.webp`)),
   ]);
   shared = {
-    common: { uNight: { value: 0 }, uPlain: { value: 0 }, uEye: { value: new T.Vector3() } },
+    common: {
+      uNight: { value: 0 }, uPlain: { value: 0 }, uEye: { value: new T.Vector3() }, uRise: { value: 1 },
+      uPaper: { value: new T.Texture() }, uSheet: { value: [0, 0, 1, 1] }, uCentre: { value: [0, 0] }, uSketch: { value: 0 }, uWave: { value: 0 },
+    },
     uScale: { value: new T.Vector3(...house.q) }, uOrigin: { value: new T.Vector3(...house.q0) }, uStyles: { value: house.styles.map((v) => new T.Vector3(...v)) },
     uDay: { value: texture(day) }, uDusk: { value: texture(dusk) }, uTex: { value: stack(tex, phone ? 512 : 1024) },
   };
@@ -1075,6 +1170,7 @@ async function start() {
 }
 
 function giveUp() {
+  body.classList.add("is-lost");
   body.classList.remove("is-loading");
   $("intro").textContent = t("Bu cihazda 3D gezinti açılamadı. Fotoğraflara bakabilirsin.", "The 3D walk could not open on this device. You can still see the photos.");
   $("go").hidden = $("goTour").hidden = $("hint").hidden = true;
