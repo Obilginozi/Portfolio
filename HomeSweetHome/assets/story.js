@@ -176,7 +176,7 @@ export default async function build(stage) {
       <div class="story__texts"></div>
       <div class="story__finish"><button type="button" class="button button--main" data-walk></button><button type="button" class="button" data-again></button></div>
     </div>
-    <div class="story__bar"><button type="button" data-play></button><button type="button" data-close></button></div>`;
+    <div class="story__bar"><button type="button" data-play></button><button type="button" data-language></button><button type="button" data-close></button></div>`;
   const $ = (q) => dialog.querySelector(q);
   const scroll = $(".story__scroll"), canvas = $("canvas"), c = canvas.getContext("2d"), plan = $(".story__plan"), finish = $(".story__finish");
   $(".story__length").style.height = (A.end + 1) * 100 + "%";
@@ -191,10 +191,10 @@ export default async function build(stage) {
     [-1, A.book, `<h1>${t("Hayalden eve", "From a dream to a home")}</h1><p>${t("Kareli bir defterde başladı.", "It began in a squared exercise book.")}</p>`, "is-title"],
     [A.book + 0.1, A.count, `<p>${t("İlk evimi ilkokulda, kareli bir deftere çizdim. İki katlıydı.", "I drew my first house at primary school, in a squared exercise book. It had two floors.")}</p>`],
     [A.count + 0.05, A.change - 0.1, `<p>${t("Cetvelim karelerdi: duvarın boyunu, pencerenin enini, hepsini tek tek kare sayarak bulurdum.", "The squares were my ruler. The length of a wall, the width of a window: I found them all by counting.")}</p>`],
-    [A.book + 0.1, A.change - 0.1, `<small>${t("Defter hâlâ duruyor. Buradaki çizim temsili.", "The exercise book still exists. This drawing only stands in for it.")}</small>`, "is-note"],
+    [A.book + 0.1, A.change - 0.1, `<small>${t("2004 civarı. Defter hâlâ duruyor, buradaki çizim temsili.", "Around 2004. The exercise book still exists; this drawing only stands in for it.")}</small>`, "is-note"],
     [A.change, A.draw + 0.05, `<p class="is-large">${t("Defterler değişti, hayal değişmedi.", "The notebooks changed. The dream did not.")}</p>`, "is-middle"],
     [A.draw + 0.3, A.years - 0.15, `<p>${t("Mavi kutular, el yazısı notlar, ortada bir motosiklet.", "Blue boxes, handwritten notes, a motorbike in the middle.")}</p>`],
-    [A.draw + 0.3, A.years - 0.15, `<small>${t("Çizimin kendisi. Ekran görüntüsü 15 Ağustos 2025 tarihli.", "The drawing itself, from a screenshot dated 15 August 2025.")}</small>`, "is-note"],
+    [A.draw + 0.3, A.years - 0.15, `<small>${t("Çizimin kendisi, hatırladığım kadarıyla 2022'den.", "The drawing itself, from 2022 as far as I remember.")}</small>`, "is-note"],
     [A.years, A.years + 1.15, `<p>${t("Bu çizime baktığımda bitmiş evi görüyordum. Yıllarca böyle oldu.", "When I looked at this drawing, I saw the finished house. It was like that for years.")}</p>`],
     [A.years + 1.2, A.places - 0.05, `<p>${t("Çocuklarımın, torunlarımın yerlerde yuvarlanıp oynadığı, içine mutlu bir aile tablosunun sığdığı bir ev.", "A house where my children and grandchildren roll around and play, with room for one happy family picture.")}</p>`],
     [A.back + 0.35, A.back + 1.5, `<p>${t("O kareler zamanla plana,", "In time, those squares became a plan,")}</p>`],
@@ -302,8 +302,11 @@ export default async function build(stage) {
     });
   }
 
+  // Where the first house stands: higher on phones, where the words below take more lines
+  const ground = () => H * (H > W ? 0.66 : 0.72);
+
   function squares(size, lines, dots) {
-    const x0 = (W / 2) % size, y0 = (H * 0.72) % size;
+    const x0 = (W / 2) % size, y0 = (ground()) % size;
     if (lines > 0) {
       c.globalAlpha = lines;
       c.strokeStyle = "#cfe0f1";
@@ -330,7 +333,7 @@ export default async function build(stage) {
   function book(u, size) {
     const k = part(u, A.book, A.count + 0.35), count = part(u, A.count, A.change - 0.35), gone = ease(part(u, A.change, A.change + 0.45));
     if (!k || gone === 1) return;
-    const X = (x) => W / 2 + x * size, Y = (y) => H * 0.72 - y * size;
+    const X = (x) => W / 2 + x * size, Y = (y) => ground() - y * size;
     c.save();
     c.globalAlpha = 1 - gone;
     // Counting: eight squares along the wall, then six up
@@ -576,18 +579,21 @@ export default async function build(stage) {
     render(now);
   }
 
-  function open() {
+  function open(at = 0) {
     document.body.classList.add("is-story");
     later.splice(0).forEach(([img, src]) => { img.src = src; });
     dialog.showModal();
     resize();
-    scroll.scrollTop = position = now = 0;
+    now = at;
+    scroll.scrollTop = position = at * H;
     scroll.focus({ preventScroll: true });
-    play(!calm);
+    play(!calm && !at);
     last = performance.now();
     cancelAnimationFrame(run);
     run = requestAnimationFrame(tick);
   }
+
+  stage.otherLanguage($("[data-language]"), () => scroll.scrollTop / H);
 
   let walk = false;
   dialog.addEventListener("close", () => {

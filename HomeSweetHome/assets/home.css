@@ -196,6 +196,19 @@ body:not(.is-loading) .bar {
   pointer-events: none;
 }
 
+.language {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  right: max(14px, env(safe-area-inset-right));
+  z-index: 6;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 20px;
+  background: var(--glass);
+  font-size: 15px;
+  font-weight: 500;
+}
+
 .room:empty {
   display: none;
 }

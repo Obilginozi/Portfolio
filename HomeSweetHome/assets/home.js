@@ -9,10 +9,16 @@
 import * as T from "./three.min.js";
 
 const BASE = "/HomeSweetHome/";
-const VERSION = "?v=5";
+const VERSION = "?v=6", DATA = "?v=5"; // DATA only changes with the files in data/ and photos/
 const $ = (id) => document.getElementById(id);
 const body = document.body;
-const turkish = (navigator.languages || [navigator.language]).some((l) => /^tr\b/i.test(l));
+
+// The language of the device, until the visitor picks one
+const LANGUAGE = "home-language", RETURN = "home-return";
+const stored = (box, key) => { try { return box.getItem(key); } catch { return null; } };
+const store = (box, key, value) => { try { box.setItem(key, value); } catch { /* private browsing: it just is not kept */ } };
+const asked = new URLSearchParams(location.search).get("lang") || stored(localStorage, LANGUAGE);
+const turkish = asked ? asked === "tr" : (navigator.languages || [navigator.language]).some((l) => /^tr\b/i.test(l));
 const t = (tr, en) => (turkish ? tr : en);
 const phone = matchMedia("(hover: none) and (pointer: coarse)").matches;
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -119,7 +125,7 @@ let shots = [], shown = 0;
 
 async function openGallery() {
   if (!shots.length) {
-    shots = await (await fetch(BASE + "photos/photos.json" + VERSION)).json();
+    shots = await (await fetch(BASE + "photos/photos.json" + DATA)).json();
     gallery.querySelector("h2").textContent = t("Fotoğraflar", "Photos");
     gallery.querySelector("[data-close]").textContent = t("Kapat", "Close");
     const grid = gallery.querySelector(".grid");
@@ -408,7 +414,7 @@ function step(n) {
 }
 
 async function load(path) {
-  const response = await fetch(BASE + path + VERSION);
+  const response = await fetch(BASE + path + DATA);
   if (!response.ok) throw new Error(path + ": " + response.status);
   const reader = response.body.getReader(), parts = [];
   for (;;) {
@@ -1034,11 +1040,45 @@ function enter(tour) {
 $("go").onclick = () => enter(false);
 $("goTour").onclick = () => enter(true);
 
+/* ---------------------------------------------------------------- language */
+
+// All texts are set while the page loads, so another language loads it again and returns to the
+// same place. The large files come from the browser's own store.
+function otherLanguage(button, moment = null) {
+  button.textContent = turkish ? "English" : "Türkçe";
+  button.lang = turkish ? "en" : "tr";
+  button.onclick = () => {
+    const walking = body.classList.contains("is-walking"), { x, y, z, yaw, pitch } = eye;
+    store(localStorage, LANGUAGE, button.lang);
+    store(sessionStorage, RETURN, JSON.stringify({ story: moment && moment(), eye: walking && !moment ? { x, y, z, yaw, pitch } : null, night: nightGoal }));
+    const url = new URL(location.href);
+    url.searchParams.delete("lang");
+    if (url.href === location.href) location.reload(); else location.replace(url);
+  };
+}
+otherLanguage($("language"));
+
+function comeBack() {
+  let was = null;
+  try {
+    was = JSON.parse(stored(sessionStorage, RETURN));
+    sessionStorage.removeItem(RETURN);
+  } catch { /* nothing to return to */ }
+  if (!was) return;
+  if (typeof was.story === "number") { openStory(was.story); return; }
+  if (!was.eye || !house) return;
+  enter(false);
+  Object.assign(eye, was.eye);
+  eyeZ = eye.z + eye.height;
+  exposure = exposureGoal();
+  setLight(was.night ? 1 : 0);
+}
+
 /* ---------------------------------------------------------------- the story */
 
 // What the story may do with the house: hold the camera, flatten the house and draw on it
 const stage = {
-  t, calm, base: BASE, version: VERSION, start: GROUPS[0][1][3],
+  t, calm, base: BASE, version: VERSION, otherLanguage, start: GROUPS[0][1][3],
   ready: () => !!last && !body.classList.contains("is-lost"),
   open() {
     if (this.kept || !this.ready()) return;
@@ -1091,14 +1131,14 @@ const stage = {
 };
 
 let story = null;
-async function openStory() {
+async function openStory(at = 0) {
   closePanels();
   story = story || import("./story.js" + VERSION).then((module) => module.default(stage));
-  try { (await story).open(); } catch (error) { console.error(error); story = null; }
+  try { (await story).open(at); } catch (error) { console.error(error); story = null; }
 }
 $("story").textContent = t("Hikâye", "Story");
 $("goStory").textContent = t("Hikâyesi", "The story");
-$("story").onclick = $("goStory").onclick = openStory;
+$("story").onclick = $("goStory").onclick = () => openStory();
 
 /* ---------------------------------------------------------------- start */
 
@@ -1138,7 +1178,7 @@ async function start() {
   scene = new T.Scene();
   camera = new T.PerspectiveCamera(62, 1, 0.06, 700);
   const size = phone || renderer.capabilities.maxTextureSize < 4096 ? 2048 : 4096;
-  house = await (await fetch(BASE + "data/house.json" + VERSION)).json();
+  house = await (await fetch(BASE + "data/house.json" + DATA)).json();
   progress.total = house.bytes.bin + house.bytes["day" + size] + house.bytes["night" + size] + house.bytes.tex;
   const [bin, day, dusk, ...tex] = await Promise.all([
     load("data/house.bin").then(unpack), picture(`data/day-${size}.webp`), picture(`data/night-${size}.webp`),
@@ -1167,6 +1207,7 @@ async function start() {
   body.classList.remove("is-loading");
   $("go").disabled = $("goTour").disabled = false;
   requestAnimationFrame(frame);
+  comeBack();
 }
 
 function giveUp() {
@@ -1179,4 +1220,5 @@ function giveUp() {
 start().catch((error) => {
   console.error(error);
   giveUp();
+  comeBack();
 });
