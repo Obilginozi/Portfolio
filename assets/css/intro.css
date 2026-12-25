@@ -234,6 +234,46 @@ body {
   -webkit-user-select: none;
 }
 
+/* The roof of the house that the keys make: only the drawn shape can be pressed */
+.pages .is-roof {
+  position: relative;
+  grid-column: 1 / -1;
+  align-items: end;
+  aspect-ratio: 640 / 150;
+  min-height: 0;
+  margin: 0 -10px;
+  padding: 0 0 clamp(10px, 3.6vw, 32px);
+  border: 0;
+  background: none;
+  pointer-events: none;
+}
+
+.is-roof svg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.is-roof path {
+  fill: #fff;
+  stroke: #000;
+  stroke-width: 2.5px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: all;
+}
+
+.pages .is-roof:focus-visible {
+  outline: none;
+}
+
+.is-roof:focus-visible path {
+  stroke: #0071e3;
+}
+
 @media (min-width: 560px) {
   .pages {
     grid-template-columns: repeat(4, minmax(0, 1fr));

@@ -7,12 +7,14 @@
  *   btoa(JSON.stringify([["Name", "/address/"], ...]))
  * To read it: JSON.parse(atob(LIST))
  * A third value of 1 makes the key two columns wide, so the rows of four stay full.
+ * A third value of 2 makes it the roof above the keys; it belongs first in the list.
  */
 (function () {
   "use strict";
 
-  var LIST = "W1siWW9nYSIsIi95b2dhLyJdLFsiR3ltIiwiL2d5bS8iXSxbIkF0bGV0aWsgQmV6ZWx5ZSIsIi9BdGxldGlrQmV6ZWx5ZS8iXSxbIkl2eSBNb250Z29tZXJ5IiwiL0l2eU1vbnRnb21lcnkvIl0sWyJEaWV0ZXIgQ2xvY2siLCIvRGlldGVyQ2xvY2svIiwxXSxbIkVuZ2luZWVyIiwiL2VuZ2luZWVyLyIsMV0sWyJLaW5kbGUiLCIva2luZGxlLyJdLFsiU3Vkb2t1IiwiL2tpbmRsZS9zdWRva3UvIl0sWyJGYXJrbGUiLCIva2luZGxlL2ZhcmtsZS8iXSxbIkhhbmdtYW4iLCIva2luZGxlL2hhbmdtYW4vIl1d";
+  var LIST = "W1siSG9tZSBTd2VldCBIb21lIiwiL0hvbWVTd2VldEhvbWUvIiwyXSxbIllvZ2EiLCIveW9nYS8iXSxbIkd5bSIsIi9neW0vIl0sWyJBdGxldGlrIEJlemVseWUiLCIvQXRsZXRpa0JlemVseWUvIl0sWyJJdnkgTW9udGdvbWVyeSIsIi9JdnlNb250Z29tZXJ5LyJdLFsiRGlldGVyIENsb2NrIiwiL0RpZXRlckNsb2NrLyIsMV0sWyJFbmdpbmVlciIsIi9lbmdpbmVlci8iLDFdLFsiS2luZGxlIiwiL2tpbmRsZS8iXSxbIlN1ZG9rdSIsIi9raW5kbGUvc3Vkb2t1LyJdLFsiRmFya2xlIiwiL2tpbmRsZS9mYXJrbGUvIl0sWyJIYW5nbWFuIiwiL2tpbmRsZS9oYW5nbWFuLyJdXQ==";
   var HOLD = 600; // milliseconds
+  var ROOF = '<svg viewBox="0 0 640 150" aria-hidden="true"><path d="M28 148Q4 148 26 138L296 12Q320 1 344 12L614 138Q636 148 612 148Z"/></svg>';
   var key = document.createElement("div");
   var timer = null, dialog = null;
 
@@ -26,7 +28,11 @@
       var link = document.createElement("a");
       link.textContent = page[0];
       link.href = page[1];
-      if (page[2]) link.className = "is-wide";
+      if (page[2] === 1) link.className = "is-wide";
+      if (page[2] === 2) {
+        link.className = "is-roof";
+        link.insertAdjacentHTML("afterbegin", ROOF);
+      }
       dialog.append(link);
     });
     // Letting go of the key can count as a tap on what just opened under the finger. Only a press

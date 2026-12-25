@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Home Sweet Home</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/HomeSweetHome/assets/home.css?v=1">
+  <script type="module" src="/HomeSweetHome/assets/home.js?v=1"></script>
+</head>
+<body class="is-loading">
+  <canvas id="view" tabindex="0"></canvas>
+
+  <section class="start" id="start">
+    <h1>Home Sweet Home</h1>
+    <p id="intro"></p>
+    <div class="bar" id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+    <div class="start__actions">
+      <button class="button button--main" id="go" type="button" disabled></button>
+      <button class="button" id="goTour" type="button" disabled></button>
+      <button class="button" id="goPhotos" type="button"></button>
+    </div>
+    <p class="start__hint" id="hint"></p>
+    <noscript>Bu sayfa JavaScript ile çalışır.</noscript>
+  </section>
+
+  <p class="room" id="room" aria-live="polite"></p>
+
+  <nav class="tools" id="tools">
+    <button type="button" id="light" aria-pressed="false"></button>
+    <button type="button" id="places" aria-expanded="false" aria-controls="placesPanel"></button>
+    <button type="button" id="plan" aria-expanded="false" aria-controls="planPanel"></button>
+    <button type="button" id="tour" aria-pressed="false"></button>
+    <button type="button" id="photos"></button>
+    <button type="button" id="full"></button>
+  </nav>
+
+  <aside class="panel" id="placesPanel" hidden></aside>
+  <aside class="panel panel--plan" id="planPanel" hidden>
+    <div class="tabs" id="floors"></div>
+    <div class="map" id="map"><img alt="" width="1600" height="1280"><b></b></div>
+    <p id="planHint"></p>
+  </aside>
+
+  <div class="stick" id="stick" aria-hidden="true"><i></i></div>
+
+  <dialog class="gallery" id="gallery">
+    <header>
+      <h2></h2>
+      <button type="button" class="button" data-close></button>
+    </header>
+    <div class="grid"></div>
+  </dialog>
+  <dialog class="photo" id="photo">
+    <img alt="">
+    <p></p>
+    <button type="button" data-prev aria-label="←">‹</button>
+    <button type="button" data-next aria-label="→">›</button>
+    <button type="button" data-close aria-label="×">×</button>
+  </dialog>
+</body>
+</html>
