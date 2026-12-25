@@ -9,7 +9,7 @@
 import * as T from "./three.min.js";
 
 const BASE = "/HomeSweetHome/";
-const VERSION = "?v=1";
+const VERSION = "?v=2";
 const $ = (id) => document.getElementById(id);
 const body = document.body;
 const turkish = (navigator.languages || [navigator.language]).some((l) => /^tr\b/i.test(l));
@@ -539,26 +539,37 @@ function buildSurroundings() {
   add(q, index, false);
 }
 
-// The surroundings each shiny surface mirrors: one small picture per room, drawn when needed
-let cube = null;
+// The surroundings each shiny surface mirrors: one small picture per room, drawn one side per frame
+let cube = null, blank = null, filling = null;
 function capture(e) {
-  cube = cube || new T.CubeCamera(0.05, 400, e.target);
-  cube.renderTarget = e.target;
+  if (!cube) {
+    cube = new T.CubeCamera(0.05, 400, e.target);
+    cube.coordinateSystem = renderer.coordinateSystem;
+    cube.updateCoordinateSystem();
+    blank = new T.WebGLCubeRenderTarget(1).texture;
+  }
+  if (!filling || filling.e !== e || filling.mood !== night) filling = { e, mood: night, side: 0 };
   cube.position.set(e.at[0], e.at[2], -e.at[1]);
   cube.updateMatrixWorld();
-  const was = shared.common.uEye.value.clone();
+  const lens = cube.children[filling.side], was = shared.common.uEye.value.clone(), all = env.map((o) => [o.uniforms.uReflect.value, o.uniforms.uEnv.value]);
   shared.common.uEye.value.set(...e.at);
-  const reflect = env.map((o) => o.uniforms.uReflect.value);
-  env.forEach((o) => { o.uniforms.uReflect.value = 0; });
+  // A picture can't be read while it is being drawn, so nothing mirrors anything here
+  env.forEach((o) => { o.uniforms.uReflect.value = 0; o.uniforms.uEnv.value = blank; });
   glass.forEach((m) => { m.visible = false; });
   shared.common.uPlain.value = 1;
-  groups.forEach((g) => { g.mesh.visible = true; });
-  cube.update(renderer, scene);
+  matrix.multiplyMatrices(lens.projectionMatrix, lens.matrixWorldInverse);
+  groups.forEach((g) => { g.mesh.visible = visible(g.box, matrix); });
+  e.target.texture.generateMipmaps = filling.side === 5;
+  renderer.setRenderTarget(e.target, filling.side);
+  renderer.render(scene, lens);
+  renderer.setRenderTarget(null);
   glass.forEach((m) => { m.visible = true; });
   shared.common.uPlain.value = 0;
-  env.forEach((o, i) => { o.uniforms.uReflect.value = reflect[i]; });
-  e.uniforms.uReflect.value = 1;
+  env.forEach((o, i) => { [o.uniforms.uReflect.value, o.uniforms.uEnv.value] = all[i]; });
   shared.common.uEye.value.copy(was);
+  if (++filling.side < 6) return;
+  filling = null;
+  e.uniforms.uReflect.value = 1;
   e.mood = night;
 }
 
@@ -775,12 +786,12 @@ function draw() {
   shared.common.uNight.value = night * night * (3 - 2 * night);
   const zone = zoneAt(eye.x, eye.y, eye.z + 1), here = zone >= 0 ? env[zone] : env[house.nz + (eye.y < 3 ? 1 : 0)];
   if (night === nightGoal) {
-    // Refresh one mirror picture per frame, nearest rooms first
-    const stale = env.filter((e) => e.mood !== night);
+    // Refresh the mirror pictures of the rooms nearby, nearest first
+    const d = (e) => (e === here ? -1 : Math.hypot(e.at[0] - eye.x, e.at[1] - eye.y, 2 * (e.at[2] - eyeZ)));
+    const stale = env.filter((e) => e.mood !== night && (e === here || d(e) < 14));
     if (stale.length) {
-      const d = (e) => (e === here ? -1 : Math.hypot(e.at[0] - eye.x, e.at[1] - eye.y, 2 * (e.at[2] - eyeZ)));
-      capture(stale.sort((a, b) => d(a) - d(b))[0]);
-      if (stale.length > 1) wake();
+      capture(filling && filling.mood === night && here.mood === night ? filling.e : stale.sort((a, b) => d(a) - d(b))[0]);
+      wake();
     }
   }
   for (const k of ["uEnv", "uReflect", "uProbe", "uBox0", "uBox1"]) glass.forEach((m) => { m.material.uniforms[k].value = here.uniforms[k].value; });
