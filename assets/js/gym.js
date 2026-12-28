@@ -5,50 +5,54 @@
  * "gym.v1"; Ayarlar can save it to a file and load it back. To change the
  * program, edit DAYS: s = sets, r = reps, rest = seconds, iso = gets an extra
  * set in weeks 3-4, u = units of the two fields, h = form tip, def = [weight,
- * reps] the wheels start from until the exercise is logged again. Keep an
+ * reps, since] the wheels start from until the exercise is logged after since. Keep an
  * exercise's id (and its line in LOAD, for the calories): its history and its drawing (gym-moves.js) are found by it.
  */
 (function () {
 "use strict";
 
 /* ---------- Program ---------- */
+// Weights with DEC28 are worked out from the ones Alfred gave (the def without
+// it), by the ratios of the strengthlevel.com standards. An older log counts
+// only if it was at least as heavy.
+const DEC28=Date.UTC(2026,11,28,18,30);
 const DAYS=[
 {id:'gs',name:'Göğüs & Sırt',warm:'5 dk SkiErg. İlk iki harekete 1–2 hafif ısınma seti.',ex:[
- {id:'gs1',n:'Incline dumbbell press',s:4,r:'6–8',rest:150,h:'Sehpa 30–45°. Kürek kemiklerini geriye-aşağı sabitle, dirsekler gövdeye ~45°. Dumbbell\'ları üst göğse indir, altta göğüste esnemeyi hisset.'},
+ {id:'gs1',n:'Incline dumbbell press',s:4,r:'6–8',rest:150,def:['22.5','8',DEC28],h:'Sehpa 30–45°. Kürek kemiklerini geriye-aşağı sabitle, dirsekler gövdeye ~45°. Dumbbell\'ları üst göğse indir, altta göğüste esnemeyi hisset.'},
  {id:'gs2',n:'Ağırlıklı barfiks',s:4,r:'5–8',rest:150,u:['+kg','tkr'],h:'Dumbbell\'ı ayak bileklerinle sıkıştır. Önce kürekleri aşağı çek, sonra göğsü bara götür. Altta tam asıl, sallanma yok.'},
- {id:'gs3',n:'Düz sehpa dumbbell press',s:3,r:'8–10',rest:120,h:'Ayaklar yerde sabit, hafif bel kavisi. Dumbbell\'ları göğüs hizasına indir, yukarıda hafif birbirine yaklaştır ama çarpıştırma.'},
- {id:'gs4',n:'Tek kol dumbbell row',s:3,r:'8–10',rest:90,h:'Diz ve el sehpada, sırt düz. Dumbbell\'ı kalçana doğru yay çizerek çek, dirsek yukarı değil geriye gitsin. Altta omuz öne uzasın.'},
- {id:'gs5',n:'Kablo fly (aşağıdan yukarı)',s:3,r:'12–15',rest:60,iso:1,h:'Makaralar en altta. Dirsekler hafif bükük ve sabit, elleri göğüs hizasında birleştir. Üst göğsü sık.'},
- {id:'gs6',n:'Diz üstü tek kol kablo pulldown',s:3,r:'10–12',rest:75,iso:1,h:'Makara en üstte, tek diz yerde. Dirseği kalçana doğru çek, gövde dönmesin. Üstte lat\'ın tam uzasın.'},
- {id:'gs7',n:'Rope straight-arm pulldown',s:2,r:'15',rest:60,iso:1,h:'Kollar neredeyse düz, kalçadan hafif öne eğil. İpi uyluklara kadar indir; tricepsle değil lat\'larla çek.'}
+ {id:'gs3',n:'Düz sehpa dumbbell press',s:3,r:'8–10',rest:120,def:['22.5','8',DEC28],h:'Ayaklar yerde sabit, hafif bel kavisi. Dumbbell\'ları göğüs hizasına indir, yukarıda hafif birbirine yaklaştır ama çarpıştırma.'},
+ {id:'gs4',n:'Tek kol dumbbell row',s:3,r:'8–10',rest:90,def:['25','10',DEC28],h:'Diz ve el sehpada, sırt düz. Dumbbell\'ı kalçana doğru yay çizerek çek, dirsek yukarı değil geriye gitsin. Altta omuz öne uzasın.'},
+ {id:'gs5',n:'Kablo fly (aşağıdan yukarı)',s:3,r:'12–15',rest:60,def:['20','12',DEC28],iso:1,h:'Makaralar en altta. Dirsekler hafif bükük ve sabit, elleri göğüs hizasında birleştir. Üst göğsü sık.'},
+ {id:'gs6',n:'Diz üstü tek kol kablo pulldown',s:3,r:'10–12',rest:75,def:['50','10',DEC28],iso:1,h:'Makara en üstte, tek diz yerde. Dirseği kalçana doğru çek, gövde dönmesin. Üstte lat\'ın tam uzasın.'},
+ {id:'gs7',n:'Rope straight-arm pulldown',s:2,r:'15',rest:60,def:['45','15',DEC28],iso:1,h:'Kollar neredeyse düz, kalçadan hafif öne eğil. İpi uyluklara kadar indir; tricepsle değil lat\'larla çek.'}
 ]},
 {id:'bacak',name:'Bacak & Karın',warm:'5 dk kürek. Bulgarian\'dan önce hafif kiloyla 1–2 ısınma seti.',ex:[
- {id:'b1',n:'Bulgarian split squat',s:4,r:'6–8',rest:150,h:'Arka ayak sehpada, ön ayak ~1 büyük adım önde. Gövde hafif öne = kalça, dik = quad. Arka diz yere yaklaşana kadar in.'},
- {id:'b2',n:'Dumbbell RDL',s:4,r:'6–8',rest:150,h:'Dizler hafif bükük ve sabit. Kalçayı geriye it, dumbbell\'lar bacağa sürtünerek insin. Hamstring gerilince dur, sırt hep nötr.'},
- {id:'b3',n:'Topuk yüksek goblet squat',s:3,r:'10–12',rest:90,h:'Topukların altına 2.5–5 kg plaka. Dumbbell göğüste dikey. Dik gövdeyle en derine in; dizler öne gidebilir.'},
- {id:'b4',n:'Dumbbell hip thrust',s:3,r:'10–12',rest:90,h:'Kürek kemiğinin alt ucu sehpada, dumbbell kalça kemiğinde (altına havlu). Çene göğüste, üstte 1 sn kalçayı sık, bel çukurlaşmasın.'},
- {id:'b5',n:'Step-up',s:2,r:'10',rest:75,h:'Tüm ayak tabanı sehpada. Sadece öndeki bacakla it, arka ayakla zıplama. İnişi kontrollü yap.'},
- {id:'b6',n:'Tek bacak calf raise',s:4,r:'10–15',rest:60,iso:1,h:'Plaka ya da basamak kenarında tek ayak. Altta 2 sn tam esnet, üstte 1 sn sık. Sekme yok.'},
+ {id:'b1',n:'Bulgarian split squat',s:4,r:'6–8',rest:150,def:['20','8',DEC28],h:'Arka ayak sehpada, ön ayak ~1 büyük adım önde. Gövde hafif öne = kalça, dik = quad. Arka diz yere yaklaşana kadar in.'},
+ {id:'b2',n:'Dumbbell RDL',s:4,r:'6–8',rest:150,def:['27.5','8',DEC28],h:'Dizler hafif bükük ve sabit. Kalçayı geriye it, dumbbell\'lar bacağa sürtünerek insin. Hamstring gerilince dur, sırt hep nötr.'},
+ {id:'b3',n:'Topuk yüksek goblet squat',s:3,r:'10–12',rest:90,def:['25','10',DEC28],h:'Topukların altına 2.5–5 kg plaka. Dumbbell göğüste dikey. Dik gövdeyle en derine in; dizler öne gidebilir.'},
+ {id:'b4',n:'Dumbbell hip thrust',s:3,r:'10–12',rest:90,def:['35','12',DEC28],h:'Kürek kemiğinin alt ucu sehpada, dumbbell kalça kemiğinde (altına havlu). Çene göğüste, üstte 1 sn kalçayı sık, bel çukurlaşmasın.'},
+ {id:'b5',n:'Step-up',s:2,r:'10',rest:75,def:['15','10',DEC28],h:'Tüm ayak tabanı sehpada. Sadece öndeki bacakla it, arka ayakla zıplama. İnişi kontrollü yap.'},
+ {id:'b6',n:'Tek bacak calf raise',s:4,r:'10–15',rest:60,def:['20','12',DEC28],iso:1,h:'Plaka ya da basamak kenarında tek ayak. Altta 2 sn tam esnet, üstte 1 sn sık. Sekme yok.'},
  {id:'b7',n:'Asılı leg raise',s:3,r:'12',rest:60,iso:1,u:['+kg','tkr'],h:'Sallanmadan asıl. Sadece bacakları kaldırma; pelvisi yukarı kıvır. Yavaş indir.'},
- {id:'b8',n:'Kablo crunch',s:3,r:'15',rest:60,iso:1,h:'İp üst makarada, diz çök. Kalça sabit, kaburgaları pelvise doğru kıvır. Kollarla çekme.'}
+ {id:'b8',n:'Kablo crunch',s:3,r:'15',rest:60,def:['65','15',DEC28],iso:1,h:'İp üst makarada, diz çök. Kalça sabit, kaburgaları pelvise doğru kıvır. Kollarla çekme.'}
 ]},
 {id:'ok',name:'Omuz & Kol',warm:'5 dk SkiErg + 2 hafif face pull seti. Press\'e 2 ısınma seti.',ex:[
  {id:'o1',n:'Oturarak dumbbell press',s:4,r:'5–7',rest:150,def:['17.5','10'],note:'Son set rest-pause: tükenince 15 sn nefes, tekrar tüken.',h:'Sehpa ~80°. Dumbbell\'lar kulak hizasına insin, önkollar dik. Üstte kilitlemeden dur, bel sehpadan kalkmasın.'},
- {id:'o2',n:'Yaslanarak tek kol lateral',s:4,r:'8–10',rest:90,iso:1,note:'Setin sonunda alt yarıda partial tekrarlar.',h:'Bir elle direğe tutun, gövdeyi yana yatır. Dirsek hafif bükük ve elden önde. Omuz hizasına kadar; trapez çalışmasın.'},
+ {id:'o2',n:'Yaslanarak tek kol lateral',s:4,r:'8–10',rest:90,def:['12.5','8',DEC28],iso:1,note:'Setin sonunda alt yarıda partial tekrarlar.',h:'Bir elle direğe tutun, gövdeyi yana yatır. Dirsek hafif bükük ve elden önde. Omuz hizasına kadar; trapez çalışmasın.'},
  {id:'o3',n:'Incline rear delt raise',s:3,r:'10–12',rest:75,def:['12.5','10'],iso:1,h:'Göğüs ~30° incline sehpada. Kollar hafif bükük, yanlara aç. Kürekleri sıkıştırma; arka omuzla kaldır.'},
  {id:'o4',n:'Incline dumbbell curl',s:4,r:'6–8',rest:90,def:['12.5','12'],iso:1,note:'İniş 3 sn.',h:'Sehpa 45–60°, kollar gövdenin arkasında sarkık. Dirsek sabit, avuç yukarı döner. Altta tam uzat.'},
  {id:'o5',n:'Dumbbell skull crusher',s:4,r:'6–8',rest:90,def:['7.5','15'],iso:1,h:'Düz sehpada. Dumbbell\'ları alına değil başın arkasına indir. Üst kol hafif geriye eğik ve sabit.'},
  {id:'o6',n:'Bayesian kablo curl',s:3,r:'8–10',rest:75,def:['40','12'],iso:1,h:'Makara en altta, sırtın makaraya dönük, bir adım öne. Kol gövdenin arkasından başlar; dirsek sabit kalsın.'},
  {id:'o7',n:'Overhead rope extension',s:3,r:'8–10',rest:75,def:['60','10'],iso:1,h:'Makaraya arkanı dön, hafif öne eğil. Dirsekler kulak yanında sabit; ipi ileri uzat, en uzamış noktada 2 sn esnet.'},
  {id:'o8',n:'Face pull',s:2,r:'15',rest:60,def:['60','15'],iso:1,h:'İp göz hizasında. Elleri kulaklara doğru çek, sonda başparmaklar geriye dönsün. 1 sn tut.'},
- {id:'o9',n:'Cable rope upright row',s:3,r:'12–15',rest:60,iso:1,h:'Makara en altta, ipi iki ucundan tut. Dirsekler önden gitsin, ipi göğsüne doğru çekerken ellerini yanlara aç. Dirsekler omuz hizasını geçmesin; omzun sıkışırsa daha alçakta dur.'}
+ {id:'o9',n:'Cable rope upright row',s:3,r:'12–15',rest:60,def:['50','12',DEC28],iso:1,h:'Makara en altta, ipi iki ucundan tut. Dirsekler önden gitsin, ipi göğsüne doğru çekerken ellerini yanlara aç. Dirsekler omuz hizasını geçmesin; omzun sıkışırsa daha alçakta dur.'}
 ]},
 {id:'pump',name:'Tüm vücut pump',opt:1,warm:'5 dk kürek. Hafif, temposu yüksek bir gün.',ex:[
  {id:'p1',n:'Barfiks',s:3,r:'MAX',rest:90,u:['+kg','tkr'],h:'Tam aralık: altta tam asıl, üstte göğüs bara. Tükenmeye 1 tekrar kala dur.'},
- {id:'p2',n:'Incline dumbbell press',s:3,r:'10–12',rest:75,h:'Ağır günden daha hafif, akıcı tempo. Altta esnemeyi hisset.'},
- {id:'p3',n:'Goblet squat',s:3,r:'12–15',rest:75,h:'Dumbbell göğüste, dik gövde, derin in.'},
- {id:'p4',n:'Kablo lateral (myo-reps)',s:2,r:'15–20+',rest:60,iso:1,note:'Aktivasyon 15–20, sonra 5 nefes / 3–5 tekrarlık mini setler ×4.',h:'Makara en altta, kablo vücudun önünden geçsin. Dirsek önde, omuz hizasına kadar.'},
- {id:'p5',n:'Superset: kablo curl + rope pushdown',s:3,r:'12–15',rest:60,iso:1,u:['kg','tkr'],h:'Curl\'ün hemen ardından dinlenmeden pushdown. İkisinde de dirsekler gövdeye yapışık.'},
+ {id:'p2',n:'Incline dumbbell press',s:3,r:'10–12',rest:75,def:['20','12',DEC28],h:'Ağır günden daha hafif, akıcı tempo. Altta esnemeyi hisset.'},
+ {id:'p3',n:'Goblet squat',s:3,r:'12–15',rest:75,def:['22.5','12',DEC28],h:'Dumbbell göğüste, dik gövde, derin in.'},
+ {id:'p4',n:'Kablo lateral (myo-reps)',s:2,r:'15–20+',rest:60,def:['15','15',DEC28],iso:1,note:'Aktivasyon 15–20, sonra 5 nefes / 3–5 tekrarlık mini setler ×4.',h:'Makara en altta, kablo vücudun önünden geçsin. Dirsek önde, omuz hizasına kadar.'},
+ {id:'p5',n:'Superset: kablo curl + rope pushdown',s:3,r:'12–15',rest:60,def:['50','12',DEC28],iso:1,u:['kg','tkr'],h:'Curl\'ün hemen ardından dinlenmeden pushdown. İkisinde de dirsekler gövdeye yapışık.'},
  {id:'p6',n:'SkiErg finisher',s:6,r:'20 sn',rest:40,u:['kal','sn'],note:'20 sn sprint / 40 sn dinlenme.',h:'Kollarla değil kalçayla vur: eller aşağı inerken kalçadan menteşelen. Damper 5–7.'}
 ]}
 ];
@@ -93,8 +97,12 @@ function ago(d){if(!d)return'';const n=dayDiff(d,today());return n<=0?'bugün':n
 const fmt=d=>new Date(d+'T12:00').toLocaleDateString('tr-TR',{day:'numeric',month:'short',weekday:'short'});
 const mmss=s=>Math.floor(s/60)+':'+pad(s%60);
 function setsFor(e){const w=week();if(w===6)return Math.max(1,Math.ceil(e.s/2));if((w===3||w===4)&&e.iso)return e.s+1;return e.s}
-// timed: only workouts saved with an end time (t), which are those since def was added
-function lastFor(id,timed){for(let i=S.hist.length-1;i>=0;i--){const x=S.hist[i].sets[id];if(x&&x.length&&(!timed||S.hist[i].t))return{d:S.hist[i].d,sets:x}}return null}
+// Is this log newer than the starting weight of e (def)? t is when the workout ended.
+function counts(e,h){
+ const since=e.def[2];
+ return h.t>=(since||0)||(!!since&&h.sets[e.id].some(x=>+x.w>=+e.def[0]));
+}
+function lastFor(id,start){for(let i=S.hist.length-1;i>=0;i--){const h=S.hist[i],x=h.sets[id];if(x&&x.length&&(!start||!EX[id].def||counts(EX[id],h)))return{d:h.d,sets:x}}return null}
 function topRep(r){const m=String(r).match(/(\d+)\D*$/);return m?+m[1]:null}
 let toastT;function toast(m,undo){
  const t=$('#toast'),off=()=>t.classList.remove('on');t.textContent=m;
@@ -112,12 +120,37 @@ let AC=null;
 function unlockAudio(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
 function beep(){if(!AC)return;try{[0,.25,.5].forEach(t=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.0001,AC.currentTime+t);g.gain.exponentialRampToValueAtTime(.4,AC.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+t+.18);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+.2)})}catch(e){}}
 const T={end:0,id:0,hide:0};
-function startTimer(sec){unlockAudio();T.end=Date.now()+sec*1000;clearInterval(T.id);clearTimeout(T.hide);$('#timer').hidden=false;$('#timer').classList.remove('go');T.id=setInterval(tick,250);tick()}
-function stopTimer(){clearInterval(T.id);T.end=0;$('#timer').hidden=true}
-function tick(){if(!T.end)return;const left=Math.ceil((T.end-Date.now())/1000);const v=$('#tv span');if(left>0){v.textContent=mmss(left);return}
+function startTimer(sec){unlockAudio();T.run=null;showRun();T.end=Date.now()+sec*1000;clearInterval(T.id);clearTimeout(T.hide);$('#timer').hidden=false;$('#timer').classList.remove('go');T.id=setInterval(tick,250);tick()}
+function stopTimer(){clearInterval(T.id);T.end=0;T.run=null;$('#timer').hidden=true}
+function tick(){if(!T.end)return;const left=Math.ceil((T.end-Date.now())/1000);const v=$('#tv span');if(left>0){if(T.run&&T.run.k!=='work'&&left<=3&&left!==T.run.left)tone(587,.18);if(T.run)T.run.left=left;v.textContent=mmss(left);return}
+ if(T.run)return runStep();
  clearInterval(T.id);T.end=0;v.textContent='Hadi!';$('#timer').classList.add('go');beep();try{navigator.vibrate&&navigator.vibrate([200,100,200,100,300])}catch(e){}
  T.hide=setTimeout(()=>{$('#timer').hidden=true},4000)}
-$('#timer').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;if(t==='x')return stopTimer();if(T.end){T.end+=(+t)*1000;tick()}});
+$('#timer').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;if(t==='x'&&T.run){T.end=Date.now()+3000;return tick()}if(t==='x'||t==='stop')return stopTimer();if(T.end){T.end+=(+t)*1000;tick()}});
+
+/* ---------- Timed sets (SkiErg): 3-2-1, a start sound, an end sound, rest, next set ---------- */
+// T.run: {ex, k: ready|work|rest}. It goes on by itself until the sets are done,
+// so the hands stay on the machine.
+const timed=e=>unitsOf(e)[1]==='sn';
+const nextSet=e=>{for(let i=0;i<setCount(e);i++)if(!(draftSets(e.id)[i]||{}).k)return i;return -1};
+function showRun(){
+ const k=T.run&&T.run.k;
+ $('#tv small').textContent=k==='ready'?'Hazırlan':k==='work'?'Çalış':'Dinlenme';
+ $('#timer').classList.toggle('work',k==='work');
+ document.querySelectorAll('#timer button').forEach(b=>{const t=b.dataset.t;b.hidden=t==='stop'?!k:t==='x'?!!k&&k!=='rest':!!k});
+}
+function runPhase(ex,k,sec){clearInterval(T.id);clearTimeout(T.hide);T.run={ex,k};T.end=Date.now()+sec*1000;$('#timer').hidden=false;$('#timer').classList.remove('go');showRun();T.id=setInterval(tick,100);tick()}
+function runStart(ex){unlockAudio();if(M.on)matStop();ensureDraft();wake();runPhase(ex,'ready',3)}
+function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+function runStep(){
+ const {ex,k}=T.run,e=EX[ex],i=S.draft?nextSet(e):-1;
+ if(i<0)return stopTimer();
+ if(k!=='work'){tone(1175,.7);buzz(300);runPhase(ex,'work',Math.max(1,+suggest(e,i).r));return}
+ tone(988,.25);setTimeout(()=>tone(587,.7),260);buzz([200,100,200]);
+ setDone(ex,i,Object.assign(suggest(e,i),{k:1}));
+ if(nextSet(e)<0){stopTimer();toast('Setler bitti, eline sağlık')}
+ else if(T.end)runPhase(ex,'rest',e.rest);
+}
 
 /* ---------- Mat timer: rounds of work with a rest in between ---------- */
 const READY=5; // seconds to lie down before the first round
@@ -277,12 +310,12 @@ const ssOf=id=>((S.draft&&S.draft.ss)||[]).find(p=>p.includes(id));
 const ssCut=(a,b)=>((S.draft&&S.draft.noss)||[]).some(p=>p.includes(a)&&p.includes(b));
 const doneOf=id=>draftSets(id).filter(x=>x&&x.k).length;
 const setsLeft=id=>setCount(EX[id])>doneOf(id);
-const neighbours=(a,b)=>{const x=day(curDay()).ex.map(e=>e.id),i=x.indexOf(a),j=x.indexOf(b);return i>=0&&j>=0&&Math.abs(i-j)===1};
-// Called after a set of id is ticked. A set of one and then a set of its
-// neighbour, with both still unfinished and level, makes a pair of them.
+const sameDay=(a,b)=>{const x=day(curDay()).ex;return x.includes(EX[a])&&x.includes(EX[b])};
+// Called after a set of id is ticked. A set of one and then a set of
+// another, with both still unfinished and level, makes a pair of them.
 function ssFind(id){
  const d=S.draft,a=d.tick;d.tick=id;
- if(!S.ss||!a||a===id||ssOf(a)||ssOf(id)||ssCut(a,id)||!neighbours(a,id)||!setsLeft(a)||!setsLeft(id)||Math.abs(doneOf(a)-doneOf(id))>1)return false;
+ if(!S.ss||!a||a===id||ssOf(a)||ssOf(id)||ssCut(a,id)||!sameDay(a,id)||!setsLeft(a)||!setsLeft(id)||Math.abs(doneOf(a)-doneOf(id))>1)return false;
  ssJoin(a,id);return true;
 }
 function ssJoin(a,b){
@@ -312,7 +345,7 @@ const exOf=el=>el.closest('[data-ex]').dataset.ex;
 const unitsOf=e=>e.u||['kg','tkr'];
 // What a set starts from: today's entry, else last time's, following a weight changed today.
 function suggest(e,i){
- const x=draftSets(e.id)[i]||{},last=lastFor(e.id,!!e.def),at=j=>last?last.sets[j]||last.sets[last.sets.length-1]:e.def?{w:e.def[0],r:e.def[1]}:{};
+ const x=draftSets(e.id)[i]||{},last=lastFor(e.id,true),at=j=>last?last.sets[j]||last.sets[last.sets.length-1]:e.def?{w:e.def[0],r:e.def[1]}:{};
  let prev=null,j=i-1;for(;j>=0;j--){const y=draftSets(e.id)[j];if(y&&y.k){prev=y;break}}
  const u=unitsOf(e)[0],w0=u==='+kg'?'0':u==='kal'?'5':'10',r0=(String(e.r).match(/\d+/)||['8'])[0];
  const w=prev&&prev.w!==at(j).w?prev.w:at(i).w||(prev&&prev.w);
@@ -387,6 +420,7 @@ const ICON={
  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.7v.01"/>',
  next:'<path d="M8.5 4.5L16 12l-7.5 7.5"/>',
  bolt:'<path d="M13.6 2.2L5.2 13.4h5.600L9.700 21.800 18.800 9.900h-6z"/>',
+ play:'<path d="M8 5.500v13l10.500-6.500z"/>',
  pick:'<path d="M7 9l5-5 5 5M7 15l5 5 5-5"/>',
  heat:'<path d="M12 3c.6 3.400 5.500 5.300 5.500 10.300a5.500 5.500 0 0 1-11 0c0-2 .9-3.300 2-4.300.3 1.300.9 2 1.700 2.300C10.100 8.300 10.500 5.300 12 3z"/>'
 };
@@ -453,18 +487,19 @@ function exHead(e){
 function setRow(e,s,open,named){
  const u=unitsOf(e),x=suggest(e,s),no=s+1,who=named?esc(e.n)+', ':'',name=named?'<span class="set__name">'+esc(e.n)+'</span>':'';
  return'<div class="swipe"><div class="set'+(x.k?' done':'')+(open?' open':'')+'" data-ex="'+e.id+'" data-i="'+s+'"><span class="set__n">'+no+'</span>'+
-  (open?'<div class="set__wheels">'+name+wheelHTML(u[0],'w',x.w,who+no+'. set')+wheelHTML(u[1],'r',x.r,who+no+'. set')+'</div>'
+  (open?'<div class="set__wheels">'+name+wheelHTML(u[0],'w',x.w,who+no+'. set')+wheelHTML(u[1],'r',x.r,who+no+'. set')+(timed(e)&&!x.k?'<button type="button" class="set__go" data-run="'+e.id+'">'+icon('play')+'Sesli başlat</button>':'')+'</div>'
        :'<button type="button" class="set__text" data-open="'+s+'" aria-label="'+who+no+'. seti değiştir">'+name+'<b>'+esc(x.w)+'</b> '+u[0]+' × <b>'+esc(x.r)+'</b> '+u[1]+'</button>')+
   '<button type="button" class="chk" aria-label="'+who+no+'. set tamam" aria-pressed="'+!!x.k+'"><i>'+icon('tick')+'</i></button></div>'+
   '<button type="button" class="swipe__del" data-cut="'+s+'" data-ex="'+e.id+'" aria-label="'+who+no+'. seti sil">Sil</button></div>';
 }
 function exCard(e){
- const ds=draftSets(e.id),n=setCount(e),list=day(curDay()).ex,next=list[list.indexOf(e)+1];
+ const ds=draftSets(e.id),n=setCount(e),list=day(curDay()).ex;
  let act=ACT[e.id];if(act===undefined)for(act=0;act<n&&(ds[act]||{}).k;)act++;
  let h='<section class="card ex" data-ex="'+e.id+'">'+exHead(e)+'<div class="sets">';
  for(let s=0;s<n;s++)h+=setRow(e,s,s===act);
  h+='</div><button type="button" class="add" data-add="'+e.id+'">Set ekle</button>';
- if(next&&ssCut(e.id,next.id)&&!ssOf(next.id))h+='<button type="button" class="add" data-join="'+e.id+'+'+next.id+'">'+esc(next.n)+' ile süper set yap</button>';
+ // A pair taken apart can be put together again, from the upper one
+ if(!ssOf(e.id))list.slice(list.indexOf(e)+1).filter(x=>ssCut(e.id,x.id)&&!ssOf(x.id)).forEach(x=>{h+='<button type="button" class="add" data-join="'+e.id+'+'+x.id+'">'+esc(x.n)+' ile süper set yap</button>'});
  return h+'</section>';
 }
 function ssCard(p){
@@ -496,7 +531,7 @@ function vSet(){
  return '<div class="settings"><div class="card"><div class="line"><span>Tema</span><div class="switch">'+[['auto','Otomatik'],['light','Açık'],['dark','Koyu']].map(t=>'<button type="button" data-theme-set="'+t[0]+'"'+(theme()===t[0]?' aria-current':'')+'>'+t[1]+'</button>').join('')+'</div></div>'+
   pickLine('Kilo artışı','id="s-step"',[.5,1,2,2.5,5].map(x=>[x,String(x).replace('.',',')+' kg']),S.step)+
   '<label class="line"><span>Otomatik süper set</span><input type="checkbox" class="toggle" id="s-ss"'+(S.ss?' checked':'')+'></label></div>'+
-  '<p class="foot">Alt alta iki hareketi sırayla işaretlersen tek pencerede birleşirler. Karttaki Ayır ile o antrenman için ayırabilirsin.</p>'+
+  '<p class="foot">Aynı gündeki iki hareketi sırayla işaretlersen tek pencerede birleşirler. Karttaki Ayır ile o antrenman için ayırabilirsin.</p>'+
   '<div class="card">'+pickLine('Son antrenman','id="s-last"',[['','Hiçbiri']].concat(DAYS.map(d=>[d.id,esc(d.name)])),S.last)+
   '<label class="line"><span>4. günü sıraya kat</span><input type="checkbox" class="toggle" id="s-inc4"'+(S.inc4?' checked':'')+'></label></div>'+
   '<p class="foot">Sıradaki gün son antrenmanına göre belirlenir. 4. gün tüm vücut pump.</p>'+
@@ -518,6 +553,19 @@ function backup(){
  const download=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
  if(matchMedia('(pointer: coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).catch(e=>{if(e.name!=='AbortError')download()});
  else download();
+}
+
+/* ---------- A set is done: save it, look for a superset, start the rest ---------- */
+function setDone(ex,i,v){
+ put(ex,i,v);delete ACT[cardOf(ex)];
+ const joined=ssFind(ex);save();
+ if(TAB==='today'){
+  if(joined){render();const c=$('.ex[data-ex="'+cardOf(ex)+'"]'),o=c.querySelector('.set.open');c.classList.add('is-new');if(o)o.scrollIntoView({block:'center'})}
+  else renderEx(ex);
+ }
+ if(joined)toast('Süper set açıldı');
+ buzz(30);
+ const rest=restAfter(ex,i);if(rest)startTimer(rest);else{unlockAudio();stopTimer()}
 }
 
 /* ---------- Deleting a set: swipe it to the left ---------- */
@@ -595,6 +643,7 @@ $('#view').addEventListener('click',e=>{
  if(b.dataset.themeSet){setTheme(b.dataset.themeSet);render();return}
  if(b.dataset.mat){b.dataset.mat==='start'?matStart():b.dataset.mat==='hold'?matHold():matStop();return}
  if(b.dataset.add){const ids=b.dataset.add.split('+');ids.forEach(id=>resize(id,1));save();renderEx(ids[0]);return}
+ if(b.dataset.run){runStart(b.dataset.run);return}
  if(b.dataset.cut){cutSet(b.dataset.ex,+b.dataset.cut);return}
  if(b.dataset.split){ssSplit(ssOf(b.dataset.split.split('+')[0]));render();return}
  if(b.dataset.join){const p=b.dataset.join.split('+');ssJoin(p[0],p[1]);render();$('.ex[data-ex="'+cardOf(p[0])+'"]').classList.add('is-new');return}
@@ -606,11 +655,7 @@ $('#view').addEventListener('click',e=>{
   row.querySelectorAll('.wheel').forEach(w=>{readWheel(w);v[w.dataset.f]=w.dataset.v});
   // An open finished set is only being corrected: the check closes it. Otherwise it ticks or unticks.
   v.k=was&&!open?0:1;put(ex,i,v);
-  if(v.k)delete ACT[cardOf(ex)];else openSet(ex,i);
-  const joined=v.k&&!was&&ssFind(ex);save();
-  if(joined){render();toast('Süper set açıldı');const c=$('.ex[data-ex="'+cardOf(ex)+'"]'),o=c.querySelector('.set.open');c.classList.add('is-new');if(o)o.scrollIntoView({block:'center'})}
-  else renderEx(ex);
-  if(v.k&&!was){try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}const rest=restAfter(ex,i);if(rest)startTimer(rest);else{unlockAudio();stopTimer()}}
+  if(v.k&&!was)setDone(ex,i,v);else{if(v.k)delete ACT[cardOf(ex)];else openSet(ex,i);renderEx(ex)}
   return}
  if(b.id==='fin'){
   if(!doneCount()&&!draftRun().k)return toast('Önce en az bir seti işaretle');

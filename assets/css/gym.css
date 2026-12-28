@@ -976,6 +976,28 @@ a.line {
   min-width: 0;
 }
 
+.set__go {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  border-radius: 14px;
+  font-weight: 600;
+  color: var(--blue-text);
+  background: var(--fill);
+}
+
+.set__go:active {
+  opacity: 0.7;
+}
+
+.set__go .icon {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
 .wheel {
   --item: 58px;
   position: relative;
@@ -1569,6 +1591,14 @@ a.line {
 
 #timer.go #tv {
   color: var(--green-text);
+}
+
+#timer.work #tv {
+  color: var(--blue-text);
+}
+
+#timer [data-t="stop"] {
+  padding: 0 16px;
 }
 
 #timer button {
