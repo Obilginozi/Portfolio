@@ -9,7 +9,7 @@
 import * as T from "./three.min.js";
 
 const BASE = "/HomeSweetHome/";
-const VERSION = "?v=9", DATA = "?v=7"; // DATA only changes with the files in data/ and photos/
+const VERSION = "?v=10", DATA = "?v=7"; // DATA only changes with the files in data/ and photos/
 const $ = (id) => document.getElementById(id);
 const body = document.body;
 

@@ -20,13 +20,14 @@ const mix = (a, b, k) => a + (b - a) * k;
 const INK = { yatak: [392, 305, 314, 218, 185, 63], bahce: [390, 744, 170, 104, 224, 374], cocuk: [168, 744, 220, 121, 265, 664], oturma: [840, 537, 109, 132, 694, 76], teras: [465, 537, 109, 201, 612, 489], misafir: [0, 744, 166, 122, 1567, 93], banyo: [90, 868, 73, 61, 1669, 275], calisma: [576, 537, 157, 157, 1567, 513], cardak: [791, 744, 146, 98, 908, 689], oturma2: [735, 537, 103, 135, 1300, 665], balkon: [165, 868, 123, 41, 1196, 821], yasam: [0, 537, 463, 205, 985, 848], kat: [562, 744, 227, 104, 1039, 1053], loft: [0, 305, 237, 230, 606, 894], araba: [239, 305, 151, 226, 1599, 843], otopark: [0, 868, 88, 82, 1708, 1083], park: [650, 0, 313, 233, 138, 937], kapi: [290, 868, 24, 19, 1463, 270], cizgi: [0, 0, 648, 303, 917, 844] };
 
 // Each part of the drawing: left, top, width, height there; where it really ended up in the
-// garden (west, south, east, north); when it appears; and the words written on it
+// garden (west, south, east, north); when it appears; and the words written on it.
+// The yellow note "Alti banyo" was a later addition, so it is left out.
 const PARTS = [
   { at: [536, 825, 1259, 358], to: [9.9, 0, 34.6, 11], when: 0, solid: true, words: { cizgi: 0.07, yasam: 0.12, kat: 0.2, loft: 0.26, araba: 0.32, otopark: 0.38, balkon: 0.4 } },
-  { at: [804, 1080, 111, 86], on: 0, when: 0.3, note: true }, { at: [1573, 1099, 111, 85], on: 0, when: 0.4, note: true },
+  { at: [1573, 1099, 111, 85], on: 0, when: 0.4, note: true },
   { at: [538, 45, 286, 778], to: [5.95, 11, 11.8, 27.6], when: 0.1, solid: true, words: { teras: 0.44, oturma: 0.48 } },
   { at: [65, 45, 469, 242], to: [0, 20.95, 5.9, 27.7], when: 0.16, solid: true, words: { yatak: 0.5 } },
-  { at: [84, 65, 111, 85], on: 4, when: 0.55, note: true },
+  { at: [84, 65, 111, 85], on: 3, when: 0.55, note: true },
   { at: [199, 641, 335, 178], to: [0, 11, 5.9, 15.8], when: 0.2, solid: true, words: { cocuk: 0.56 } },
   { at: [1510, 45, 282, 343], to: [27.5, 19.6, 34.6, 27.7], when: 0.24, solid: true, words: { misafir: 0.6, banyo: 0.64 } },
   { at: [1510, 389, 282, 434], to: [27.5, 11, 34.6, 19.5], when: 0.28, solid: true, words: { calisma: 0.66 } },
