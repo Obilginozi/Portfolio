@@ -10,7 +10,7 @@ const ease = (k) => k * k * (3 - 2 * k), clamp = (v, a, b) => Math.max(a, Math.m
 
 export function makeParts(list) {
   return list.map((d) => {
-    const part = { ...d, open: d.kind === "door" ? 1 : 0, uniforms: { uHinge: { value: [...(d.hinge || [0, 0]), 0, 1] }, uShift: { value: [0, 0] }, uStretch: { value: [d.x0 || 0, 1] } } };
+    const part = { ...d, open: d.kind === "door" && !d.shut ? 1 : 0, uniforms: { uHinge: { value: [...(d.hinge || [0, 0]), 0, 1] }, uShift: { value: [0, 0] }, uStretch: { value: [d.x0 || 0, 1] } } };
     part.goal = part.open;
     part.reach = d.kind === "curtain" ? 5 : d.kind === "slide" ? 2 : 1.1;
     return part;
@@ -313,11 +313,11 @@ export default function life(ctx) {
   const LIE = t("Uzan", "Lie down"), SIT = t("Otur", "Sit down");
   const rests = [
     [LIE, 33.72, 25.16, 0.62, "w", 0.02, 31.9, 24.9], [LIE, 33.72, 26.08, 0.62, "w", 0.02, 31.9, 26.3], [LIE, 0.78, 14.95, 3.45, "e", 0.02, 2.6, 14.7],
-    ...[29.2, 30.4, 31.6, 32.8].map((x) => [LIE, x, 25.42, 3.7, "s", 0.03]),
+    ...[29.2, 30.4, 31.6, 32.72].map((x) => [LIE, x, 25.3, 3.62, "s", 0.03]),
     ...[4.05, 4.87, 5.69, 6.51].map((y) => [SIT, 30.62, y, 1.1, "e", -0.18]),
     ...[7.27, 8.15, 9.03].map((y) => [SIT, 11.72, y, 0.7, "e", -0.05]), ...[12.62, 13.55].map((x) => [SIT, x, 9.82, 0.7, "s", -0.05]), ...[12.62, 13.55, 14.48].map((x) => [SIT, x, 6.48, 0.7, "n", -0.05]),
     ...[1.97, 2.92, 3.88].map((y) => [SIT, 7.82, y, 0.86, "w", 0.05]),
-    [SIT, 33.05, 15.4, 0.95, "e", -0.08], [SIT, 33.05, 18.0, 0.95, "e", -0.08], [SIT, 30.05, 18.8, 0.86, "s", -0.05], [SIT, 30.05, 16.55, 0.86, "n", -0.05],
+    [SIT, 33.05, 15.4, 0.95, "e", -0.08], [SIT, 33.05, 18.0, 0.95, "e", -0.08], [SIT, 30.0, 17.81, 0.84, "e", -0.05], [SIT, 30.0, 17.19, 0.84, "e", -0.05],
     [SIT, 8.3, 21.0, 3.98, "n", -0.03], [SIT, 9.4, 21.0, 3.98, "n", -0.03], [SIT, 8.3, 23.4, 3.98, "s", -0.03], [SIT, 9.4, 23.4, 3.98, "s", -0.03],
   ].map(([text, x, y, z, d, tilt, nx, ny]) => ({ text, x, y, z, dir: DIR[d], tilt, near: nx ? [nx, ny] : [x + DIR[d][0] * 0.4, y + DIR[d][1] * 0.4] }));
   const pit = house.fire[1];
@@ -356,12 +356,47 @@ export default function life(ctx) {
     wake();
   }
 
+  parts.forEach((p) => { if (p.shut) setPart(p); }); // modelled open, but it starts closed
+
   /* ---- what the action key does here */
   const spots = parts.filter((p) => p.seg).map((p) => {
-    const x = (p.seg[0] + p.seg[2]) / 2, y = (p.seg[1] + p.seg[3]) / 2, name = p.kind === "slide" ? [t("Bahçe kapısını aç", "Open the garden door"), t("Bahçe kapısını kapat", "Close the garden door")] : [t("Kapıyı aç", "Open the door"), t("Kapıyı kapat", "Close the door")];
+    const x = (p.seg[0] + p.seg[2]) / 2, y = (p.seg[1] + p.seg[3]) / 2, name = p.kind === "slide" || p.shut ? [t("Bahçe kapısını aç", "Open the garden door"), t("Bahçe kapısını kapat", "Close the garden door")] : [t("Kapıyı aç", "Open the door"), t("Kapıyı kapat", "Close the door")];
     return { x, y, z: p.z, r: 1.8, text: () => name[p.goal], run: () => { p.goal = 1 - p.goal; } };
   });
-  spots.push({ x: 4.6, y: 2.65, z: -0.34, r: 3.4, text: () => (show.on ? t("Filmi kapat", "Turn the film off") : t("Filmi başlat", "Start the film")), run: toggleFilm });
+  spots.push({ x: 4.6, y: 2.65, z: -0.34, r: 3.4, only: () => nearTv(), text: () => (show.on ? t("Filmi kapat", "Turn the film off") : t("Filmi başlat", "Start the film")), run: toggleFilm });
+
+  /* ---- the robot mower: backs off its dock, drives round the house and mows the lawn with the motorcycle in lanes */
+  const mower = parts.find((p) => p.kind === "mower"), mow = { on: false, away: false, i: 1, x: 0, y: 0, a: 0 };
+  if (mower) {
+    const { dock, go, mow: lanes, home } = house.mow, route = [...go.slice(0, -1), ...lanes, ...home.slice(1)], lawn = [go.length - 1, go.length + lanes.length - 2];
+    Object.assign(mow, { x: dock[0], y: dock[1] });
+    mow.text = () => (mow.on ? t("Robotu durdur", "Pause the robot") : mow.away ? t("Robot devam etsin", "Let the robot go on") : t("Çim biçmeyi başlat", "Start mowing"));
+    mow.run = () => { mow.on = !mow.on; mow.away = true; };
+    mow.step = (dt) => {
+      if (!mow.on || (eye.z < 1 && Math.hypot(eye.x - mow.x, eye.y - mow.y) < 0.62)) return mow.on; // it waits for whoever stands in its way
+      let left = dt;
+      while (left > 1e-4) {
+        const step = Math.min(left, 0.05), [x, y] = route[mow.i], dx = x - mow.x, dy = y - mow.y, d = Math.hypot(dx, dy), back = mow.i === 1;
+        left -= step;
+        if (d < 0.02) {
+          if (++mow.i < route.length) continue;
+          Object.assign(mow, { on: false, away: false, i: 1, x: dock[0], y: dock[1], a: 0 });
+          break;
+        }
+        const turn = ((((back ? 0 : Math.atan2(dy, dx)) - mow.a + 3 * Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+        mow.a += clamp(turn, -2.4 * step, 2.4 * step);
+        if (Math.abs(turn) > 0.35) continue;
+        const cutting = mow.i > lawn[0] && mow.i <= lawn[1], near = mow.i === 1 || mow.i === route.length - 1, k = Math.min(d, step * (near ? 0.4 : cutting ? 0.95 : 1.8)) / d;
+        mow.x += dx * k;
+        mow.y += dy * k;
+      }
+      const u = mower.uniforms;
+      u.uShift.value[0] = mow.x - dock[0];
+      u.uShift.value[1] = mow.y - dock[1];
+      u.uHinge.value.splice(0, 4, mow.x, mow.y, Math.sin(mow.a), Math.cos(mow.a));
+      return true;
+    };
+  }
   function facing(x, y) {
     const d = Math.hypot(x - eye.x, y - eye.y) || 0.01;
     return { d, k: ((x - eye.x) * Math.sin(eye.yaw) + (y - eye.y) * Math.cos(eye.yaw)) / d };
@@ -382,7 +417,8 @@ export default function life(ctx) {
       const { d, k } = facing(x, y), score = d * (1.5 - k);
       if (d < r && (k > wide || d < 0.55) && score < best) { best = score; out.f = { text, run }; }
     };
-    spots.forEach((s) => offer(s.x, s.y, s.z, s.r, s.text(), s.run));
+    spots.forEach((s) => (!s.only || s.only()) && offer(s.x, s.y, s.z, s.r, s.text(), s.run));
+    if (mower) offer(mow.x, mow.y, mower.z, 2.4, mow.text(), mow.run);
     rests.forEach((r) => offer(...r.near, r.z - (r.z > 2 ? 0.8 : 1), r.z > 2 ? 1.9 : 1.6, r.text, () => rest(r)));
     if (eye.z > 2 && Math.hypot(eye.x - BED.x, eye.y - BED.y) < 2.3) {
       const c = Math.cos(bed.angle), s = Math.sin(bed.angle), side = -(eye.x - BED.x) * s + (eye.y - BED.y) * c > 0 ? 1 : -1;
@@ -523,7 +559,7 @@ export default function life(ctx) {
     let c = false;
     const s = house.sand;
     for (let i = 0, j = s.length - 1; i < s.length; j = i++) if (s[i][1] > y !== s[j][1] > y && x < ((s[j][0] - s[i][0]) * (y - s[i][1])) / (s[j][1] - s[i][1]) + s[i][0]) c = !c;
-    return c && !(x > 28.4 && x < 33.6 && y > 23 && y < 26.3);
+    return c;
   };
   const feet = { x: 0, y: 0, way: 0 };
 
@@ -554,6 +590,7 @@ export default function life(ctx) {
       if (pose.k < 1) busy = true;
     }
     if (play(dt)) busy = true;
+    if (mower && mow.step(dt)) busy = true;
     const goal = show.on ? 1 : 0;
     if (show.k !== goal) { show.k = calm ? goal : clamp(show.k + Math.sign(goal - show.k) * dt * 0.7, 0, 1); busy = true; }
     film.material.uniforms.uPower.value = beam.material.uniforms.uPower.value = ease(show.k);
@@ -601,7 +638,7 @@ export default function life(ctx) {
   }
 
   return {
-    update, draw, leave, swing,
+    update, draw, leave, swing, mow,
     pose: () => pose,
     hide: (off) => extras.forEach((m) => { if (off) { m.userData.was = m.visible; m.visible = false; } else m.visible = m.userData.was; }),
     press(which) { const o = options()[which]; if (!o) return false; o.run(); wake(); return true; },

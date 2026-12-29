@@ -7,10 +7,10 @@
  * z 0 is the entrance level. three.js wants y up, so (x, y, z) becomes (x, z, -y) when drawing.
  */
 import * as T from "./three.min.js";
-import makeLife, { makeParts, PART } from "./life.js?v=12";
+import makeLife, { makeParts, PART } from "./life.js?v=13";
 
 const BASE = new URL("../", import.meta.url).pathname;
-const VERSION = "?v=12", DATA = "?v=8"; // DATA only changes with the files in data/ and photos/
+const VERSION = "?v=13", DATA = "?v=9"; // DATA only changes with the files in data/ and photos/
 const $ = (id) => document.getElementById(id);
 const body = document.body;
 
@@ -37,6 +37,7 @@ const GROUPS = [
     [t("Okuma cumbası, dışarıdan", "Reading bay from outside"), 11.4, -5.5, 0, -0.66, 0.75],
     [t("İç avlu", "Courtyard"), 19.15, 28.7, 0, 0, -1],
     [t("Motosiklet", "Motorcycle"), 16.6, 21.7, 0, 0.8, 0.6, -0.16],
+    [t("Robot çim biçme makinesi", "Robot mower"), -2.6, 1.6, 0, 0.92, 0.39, -0.38],
     [t("Ateş çukuru", "Fire pit"), 17.9, 15.4, 0, -0.9, -0.44, -0.16],
     [t("Çardak", "Pergola"), 21.2, 16.8, 0, 0.6, -0.8],
     [t("Çocuk bahçesi", "Kids' garden"), 6.6, 20.0, 0, -0.65, -0.76, -0.1],
@@ -55,6 +56,7 @@ const GROUPS = [
     [t("Kitaplık köşesi", "Library corner"), 9.6, 6.6, 0, -0.75, 0.66],
     [t("Ana banyo", "Main bathroom"), 3.2, 8.9, 0, -0.67, -0.74],
     [t("Çamaşır odası", "Laundry room"), 2.9, 5.3, 0, -0.95, -0.3],
+    [t("Teknik oda", "Utility room"), 0.75, 1.75, 0, 0.92, 0.38, -0.12],
     [t("Çocuk oyun ve ders odası", "Kids' play and study room"), 4.6, 15.0, 0, 0.77, -0.64],
     [t("Çocuk banyosu", "Kids' bathroom"), 3.2, 14.2, 0, -0.92, 0.4],
     [t("Giyinme odası", "Dressing room"), 4.4, 22.3, 0, 0.7, 0.71],
@@ -621,6 +623,7 @@ function buildHouse(buffer) {
         glslVersion: T.GLSL3, side: T.DoubleSide, vertexShader: LIT_VERTEX, fragmentShader: LIT_FRAGMENT, defines: { ...defines, ...(set.name === "lm" ? { LIGHTMAP: 1 } : {}), ...(zone === DOOR.zone ? { SWING: 1 } : {}), ...(part ? { MOVE: 1 } : {}) },
         uniforms: { ...shared.common, ...e.uniforms, ...(set.name === "lm" ? lights : {}), uTex: shared.uTex, uStyles: shared.uStyles, uScale: shared.uScale, uOrigin: shared.uOrigin, uHinge: DOOR.hinge, uGlow: shared.uGlow, ...(part ? part.uniforms : {}) },
       }));
+      if (part && part.kind === "mower") { low[0] = -6; low[1] = 0; high[0] = 29; high[1] = 31; } // it drives round the house
       if (zone === DOOR.zone) high[1] += high[0] - low[0]; // leaves room for the swing
       mesh.frustumCulled = false;
       mesh.matrixAutoUpdate = false;
