@@ -141,10 +141,10 @@ export default async function build(stage) {
   const PLACES = [
     ["bahce", folder + "garden.webp", t("Çocuk bahçesi", "The kids' garden")],
     ["cardak", photos + "cardak.webp", t("Çardak", "The pergola")],
-    ["araba", photos + "salon-araba-odasi.webp", t("Araba ve motor için çekme kat", "A mezzanine for the car and the motorbike")],
+    ["araba", photos + "araba-odasi.webp", t("Araba ve motor için çekme kat", "A mezzanine for the car and the motorbike")],
     [null, photos + "acik-banyo.webp", t("Açık hava banyosu ve buz kovası", "The open-air bath and the ice bucket")],
-    ["calisma", photos + "calisma-masasi.webp", t("Çalışma odası", "The study")],
-    ["yasam", photos + "mutfaktan-salona.webp", t("Mutfak ve yaşam alanı", "The kitchen and living space")],
+    ["calisma", photos + "calisma-odasi.webp", t("Çalışma odası", "The study")],
+    ["yasam", photos + "mutfak.webp", t("Mutfak ve yaşam alanı", "The kitchen and living space")],
   ];
   const REVISIONS = [
     [6, "rev6", t("Beyaz duvarlar, çimli rampa, köşede küp saat.", "White walls, a grassy ramp, a cube clock on the corner.")],

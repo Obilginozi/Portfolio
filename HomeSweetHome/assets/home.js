@@ -7,9 +7,10 @@
  * z 0 is the entrance level. three.js wants y up, so (x, y, z) becomes (x, z, -y) when drawing.
  */
 import * as T from "./three.min.js";
+import makeLife, { makeParts, PART } from "./life.js?v=12";
 
-const BASE = "/HomeSweetHome/";
-const VERSION = "?v=10", DATA = "?v=7"; // DATA only changes with the files in data/ and photos/
+const BASE = new URL("../", import.meta.url).pathname;
+const VERSION = "?v=12", DATA = "?v=8"; // DATA only changes with the files in data/ and photos/
 const $ = (id) => document.getElementById(id);
 const body = document.body;
 
@@ -31,73 +32,80 @@ const GROUPS = [
   [t("Dışarısı", "Outside"), [
     [t("Bahçe kapısı", "Garden gate"), 15.9, -20.2, 0, 0.27, 0.96],
     [t("Giriş kapısı", "Front door"), 18.6, -8, 0, 0.12, 0.99],
+    [t("Otopark", "Parking"), 12.2, -10.2, 0, -0.85, 0.53],
     [t("Rampa", "Ramp"), 20.6, -11.8, 0, 0.7, 0.71],
     [t("Okuma cumbası, dışarıdan", "Reading bay from outside"), 11.4, -5.5, 0, -0.66, 0.75],
     [t("İç avlu", "Courtyard"), 19.15, 28.7, 0, 0, -1],
-    [t("Çardak", "Pergola"), 13.4, 19.4, 0, 0.58, -0.82],
-    [t("Çocuk bahçesi", "Kids' garden"), 8.7, 16.15, 0, -0.89, 0.46],
-    [t("Açık banyo", "Open-air bathroom"), -0.4, 21.3, 0, -0.25, 0.97],
+    [t("Motosiklet", "Motorcycle"), 16.6, 21.7, 0, 0.8, 0.6, -0.16],
+    [t("Ateş çukuru", "Fire pit"), 17.9, 15.4, 0, -0.9, -0.44, -0.16],
+    [t("Çardak", "Pergola"), 21.2, 16.8, 0, 0.6, -0.8],
+    [t("Çocuk bahçesi", "Kids' garden"), 6.6, 20.0, 0, -0.65, -0.76, -0.1],
+    [t("Açık banyo", "Open-air bathroom"), -0.4, 24.0, 0, -0.55, 0.83],
   ]],
   [t("Zemin kat", "Ground floor"), [
     [t("Giriş holü", "Entrance hall"), 19.15, -1.6, 0, 0.02, 1],
     [t("Salon", "Living hall"), 20.75, 2.55, 0, -0.55, 0.83],
-    [t("Oturma grubu", "Sitting area"), 15, 6.0, 0, -0.81, 0.58],
-    [t("Yemek masası", "Dining table"), 23.15, 6.15, 0, 0.71, 0.71],
+    [t("Gömme oturma alanı", "Sunken sitting area"), 17.1, 7.0, 0, -0.96, 0.28, -0.22],
+    [t("Yemek masası", "Dining table"), 22.6, 5.4, 0, 0.71, 0.71],
     [t("Mutfak", "Kitchen"), 27.3, 3.05, 0, 0.7, 0.71],
+    [t("Ada şöminesi", "Island fireplace"), 29.3, 9.4, 0, 0.82, -0.57, -0.2],
     [t("Kiler", "Pantry"), 33.6, 1.9, 0, -0.9, -0.44],
-    [t("TV salonu", "TV room"), 9.3, 5.1, 0, -0.75, -0.66],
-    [t("Okuma cumbası", "Reading bay"), 5.3, 3.05, 0, 0.5, -0.86],
-    [t("Kitaplık köşesi", "Library corner"), 9.3, 6.35, 0, -0.72, 0.69],
-    [t("Müzik ve anı köşesi", "Music and memories corner"), 14.2, 4.55, 0, -0.59, -0.81],
-    [t("Ana banyo", "Main bathroom"), 3.7, 9.0, 0, -0.57, -0.82],
-    [t("Çamaşır odası", "Laundry room"), 3.8, 4.75, 0, -0.94, 0.35],
-    [t("Çocuk oyun ve ders odası", "Kids' play and study room"), 4, 15.15, 0, 0.77, -0.64],
-    [t("Çocuk banyosu", "Kids' bathroom"), 3.2, 13.8, 0, -0.77, 0.63],
-    [t("Giyinme odası", "Dressing room"), 4, 21.55, 0, 0.57, 0.82],
-    [t("Döner merdiven", "Spiral stairs"), 4.35, 25.6, 0, -0.97, 0.23],
-    [t("Ebeveyn banyosu", "Parents' bathroom"), 2.4, 22.3, 0, -0.6, 0.8],
-    [t("Çalışma odası", "Study"), 30, 11.75, 0, 0.28, 0.96],
-    [t("Misafir odası", "Guest room"), 29.6, 26.2, 0, 0.73, -0.69],
-    [t("Misafir banyosu", "Guest bathroom"), 33.9, 20.3, 0, -0.4, 0.9],
+    [t("TV salonu", "TV room"), 9.2, 2.6, 0, -1, 0.02],
+    [t("Okuma cumbası", "Reading bay"), 5.3, 2.9, 0, 0.5, -0.86],
+    [t("Kitaplık köşesi", "Library corner"), 9.6, 6.6, 0, -0.75, 0.66],
+    [t("Ana banyo", "Main bathroom"), 3.2, 8.9, 0, -0.67, -0.74],
+    [t("Çamaşır odası", "Laundry room"), 2.9, 5.3, 0, -0.95, -0.3],
+    [t("Çocuk oyun ve ders odası", "Kids' play and study room"), 4.6, 15.0, 0, 0.77, -0.64],
+    [t("Çocuk banyosu", "Kids' bathroom"), 3.2, 14.2, 0, -0.92, 0.4],
+    [t("Giyinme odası", "Dressing room"), 4.4, 22.3, 0, 0.7, 0.71],
+    [t("Döner merdiven", "Spiral stairs"), 4.35, 25.4, 0, -0.97, 0.23],
+    [t("Tuvalet", "Powder room"), 2.4, 23.0, 0, -0.75, -0.66],
+    [t("Çalışma odası", "Study"), 30.4, 13.6, 0, 0.6, 0.8],
+    [t("Spor köşesi", "Exercise corner"), 31.4, 15.6, 0, 0.1, -0.99],
+    [t("Davul ve müzik köşesi", "Drums and music corner"), 32.6, 16.9, 0, -0.45, 0.89],
+    [t("Misafir odası", "Guest room"), 29.0, 25.4, 0, 0.93, -0.36],
+    [t("Misafir banyosu", "Guest bathroom"), 32.6, 22.6, 0, 0.9, 0.44],
   ]],
   [t("Üst kat", "Upper floor"), [
-    [t("Araba odası", "Car room"), 28.95, 4.7, 2.8, 0.4, 0.92],
+    [t("Araba odası", "Car room"), 28.95, 6.9, 2.8, 0.6, -0.8],
     [t("Araba odasından salon", "Living hall from the car room"), 28.8, 8.05, 2.8, -0.94, -0.34],
-    [t("Yatak odası", "Bedroom"), 5.3, 21.65, 2.8, -0.67, 0.74],
+    [t("Yatak odası", "Bedroom"), 5.35, 21.7, 2.8, -0.67, 0.74],
+    [t("Yatak odasındaki banyo", "Bath in the bedroom"), 2.1, 25.2, 2.8, -0.62, -0.78, -0.35],
     [t("Renkli cam", "Coloured glass"), 4.8, 24.75, 2.8, -0.91, 0.41],
     [t("Çocuk yatak odası", "Kids' bedroom"), 5.3, 12.4, 2.8, -0.89, 0.45],
-    [t("Ebeveyn terası", "Parents' terrace"), 11.2, 16.4, 2.8, -0.42, 0.91],
-    [t("Çocuk çatısı", "Kids' roof"), 8.7, 0.6, 2.8, -0.48, 0.87],
-    [t("Yeşil çatı", "Green roof"), 33.9, 27.0, 2.8, -0.72, -0.69],
+    [t("Büyük teras", "Big terrace"), 6.8, 12.6, 2.8, 0.25, 0.97],
+    [t("Terasın çocuk tarafı", "Kids' side of the terrace"), 8.6, 1.2, 2.8, -0.48, 0.87],
+    [t("Kum ve şezlonglar", "Sand and loungers"), 33.6, 21.2, 2.8, -0.5, 0.86],
+    [t("Tenis duvarı", "Tennis wall"), 31, 15.4, 2.8, 0, -1],
   ]],
 ];
 
 // x, y of the guided walk. The height follows the floor.
 const WALK = [
-  [16, -17.2], [16, -12], [16.2, -8.6], [18.2, -8.2], [19.15, -6.2], [19.15, -2.4], [19.15, 0.6], [19.15, 3.4], [16.6, 4.2],
-  [13.4, 4.4], [10.4, 4.6], [9.3, 5.5], [7, 5.6], [9.3, 6.6], [10.3, 6.4], [10.3, 5], [16.2, 4.7], [17.4, 7.6], [18.6, 10.3], [18.8, 12.6],
-  [20.4, 13.4], [20.6, 11], [20.9, 7.6], [22.4, 4.8], [26, 4.8], [29.4, 4.6], [29.4, 9.2], [28.2, 10.3], [28.15, 12], [28.15, 13.2], [29.9, 13.24], [31.6, 12.2],
-  [29.9, 13.24], [28.15, 13.6], [28.15, 20.5], [29.8, 20.54], [30.6, 22.6], [30.4, 25.4], [30.6, 22.6], [29.8, 20.54], [28.15, 20.2], [28.15, 11.6], [28, 10.2],
-  [27.4, 5.2], [23.2, 3], [22.6, 0.95], [23.8, 0.86], [28.6, 0.86], [29.3, 1.4], [29.3, 7.4], [30.4, 8.2],
+  [16, -17.2], [16, -12], [16.2, -8.6], [18.2, -8.2], [19.15, -6.2], [19.15, -2.4], [19.15, 0.6], [19.15, 3.4], [16.6, 4.4],
+  [13.4, 5], [10.4, 4.6], [9.3, 5.5], [7.4, 6.3], [9.3, 6.9], [10.3, 6.4], [10.3, 5], [16.2, 4.7], [17.9, 7.6], [18.6, 10.3], [18.8, 12.6],
+  [18.6, 16.8], [17, 19.5], [16.8, 21.6], [19, 20.6], [20.6, 17], [20.4, 13.4], [20.6, 10.3], [20.4, 7.6], [22.4, 4.8], [26, 4.8], [29.4, 4.6], [29.4, 9.1], [28.2, 10.2], [28.2, 12], [28.2, 15.15], [29.9, 15.15], [31.6, 14.4],
+  [31.8, 17.4], [31.8, 18.8], [31.8, 17.4], [31.2, 15.15], [28.2, 15.15], [28.2, 20.5], [28.3, 22], [30, 22.4], [30.4, 24.6], [30, 22.4], [28.3, 22], [28.2, 20.5], [28.2, 11.6], [28, 10.2],
+  [27.4, 5.2], [23.2, 3], [22.6, 0.95], [23.8, 0.86], [28.6, 0.86], [29.3, 1.4], [29.3, 7.4], [30, 8.3],
 ];
 
 const ROOMS = {
   salon: t("Salon", "Living hall"), tv: t("TV salonu ve kitaplık", "TV room and library"), mutfak: t("Mutfak", "Kitchen"), kiler: t("Kiler", "Pantry"),
   araba: t("Araba odası", "Car room"), teknik: t("Teknik oda ve depo", "Utility room"), camasir: t("Çamaşır odası", "Laundry room"), banyo: t("Ana banyo", "Main bathroom"),
   hol: t("Giriş holü", "Entrance hall"), cbanyo: t("Çocuk banyosu", "Kids' bathroom"), cocuk: t("Çocuk oyun ve ders odası", "Kids' play and study room"),
-  gbanyo: t("Ebeveyn banyosu", "Parents' bathroom"), giyinme: t("Giyinme odası", "Dressing room"), ebeveyn: t("Yatak odası", "Bedroom"), cyatak: t("Çocuk yatak odası", "Kids' bedroom"),
+  gbanyo: t("Tuvalet", "Powder room"), giyinme: t("Giyinme odası", "Dressing room"), ebeveyn: t("Yatak odası", "Bedroom"), cyatak: t("Çocuk yatak odası", "Kids' bedroom"),
   batikor: t("Batı koridoru", "West corridor"), dogukor: t("Doğu koridoru", "East corridor"), calisma: t("Çalışma odası", "Study"),
   mbanyo: t("Misafir banyosu", "Guest bathroom"), misafir: t("Misafir odası", "Guest room"),
 };
 
 // Brightness per room in stops by day, as in the original renders; the rest is outdoors
-const STOPS = { salon: 1.25, tv: 1.5, mutfak: 1.15, kiler: 1.5, araba: 1.2, teknik: 1.8, camasir: 1.7, banyo: 1.9, hol: 2.4, cbanyo: 1.6, cocuk: 1.6, gbanyo: 1.5, giyinme: 1.8, ebeveyn: 1.15, cyatak: 1.45, batikor: 0.95, dogukor: 0.95, calisma: 1.8, mbanyo: 1.9, misafir: 1.8 };
+const STOPS = { salon: 1.25, tv: 1.5, mutfak: 1.15, kiler: 1.5, araba: 1.2, teknik: 1.8, camasir: 1.7, banyo: 1.9, hol: 2.4, cbanyo: 1.6, cocuk: 1.6, gbanyo: 1.7, giyinme: 1.8, ebeveyn: 1.15, cyatak: 1.45, batikor: 0.95, dogukor: 0.95, calisma: 1.6, mbanyo: 1.9, misafir: 1.8 };
 
 // Outdoor areas by x0, x1, y0, y1, lowest and highest floor, and their brightness
 const AREAS = [
-  [10.95, 27.4, 11, 16, -1, 1, t("Çardak", "Pergola"), 0.7], [0, 9.4, 15.8, 21, -1, 1, t("Çocuk bahçesi", "Kids' garden"), 1], [-3.3, 0, 20.9, 27.7, -1, 1, t("Açık banyo", "Open-air bathroom"), 0.8],
-  [5.9, 11.8, 11, 27.6, 2, 4, t("Ebeveyn terası", "Parents' terrace"), 0.35], [0, 9.9, 0, 11, 2, 4, t("Çocuk çatısı", "Kids' roof"), 0.35], [27.4, 34.6, 11, 28.7, 2, 4, t("Yeşil çatı", "Green roof"), 0.35],
-  [19, 34, -18, 0, 0.1, 4, t("Rampa", "Ramp"), 0.35], [10.95, 27.4, 16, 31, -1, 1, t("İç avlu", "Courtyard"), 0.5], [-4.2, 38.5, -21.5, 0, -1, 4, t("Ön bahçe", "Front garden"), 0.35], [-4.2, 38.5, 0, 31, -1, 4, t("Bahçe", "Garden"), 0.4],
+  [10.95, 17, 11, 16.2, -1, 1, t("Ateş çukuru", "Fire pit"), 0.6], [17, 27.4, 11, 16, -1, 1, t("Çardak", "Pergola"), 0.7], [0, 9.4, 15.8, 21, -1, 1, t("Çocuk bahçesi", "Kids' garden"), 1], [-3.3, 0, 20.9, 27.7, -1, 1, t("Açık banyo", "Open-air bathroom"), 0.8],
+  [0, 11.8, 0, 27.6, 2, 4, t("Büyük teras", "Big terrace"), 0.35], [27.4, 34.6, 22, 28.7, 2, 4, t("Kum ve şezlonglar", "Sand and loungers"), 0.35], [27.4, 34.6, 11, 22, 2, 4, t("Tenis duvarı", "Tennis wall"), 0.35],
+  [19, 38, -18, 0, 0.1, 4, t("Rampa", "Ramp"), 0.35], [10.95, 27.4, 16, 31, -1, 1, t("İç avlu", "Courtyard"), 0.5], [-0.5, 9.6, -9, -2.6, -1, 1, t("Otopark", "Parking"), 0.35], [-4.2, 38.5, -21.5, 0, -1, 4, t("Ön bahçe", "Front garden"), 0.35], [-4.2, 38.5, 0, 31, -1, 4, t("Bahçe", "Garden"), 0.4],
 ];
 
 // Metres to pixels on the 3D plan pictures (960 px wide): both share one scale
@@ -110,8 +118,8 @@ $("go").textContent = t("Gez", "Walk");
 $("goTour").textContent = t("Turu izle", "Watch the tour");
 $("goPhotos").textContent = t("Fotoğraflar", "Photos");
 $("hint").textContent = phone
-  ? t("Soldaki yuvarlakla yürü, ekranı sürükleyerek bak, yere dokununca oraya git.", "Walk with the circle on the left, drag to look, tap the floor to go there.")
-  : t("W A S D ya da ok tuşlarıyla yürü, sürükleyerek bak, yere tıklayınca oraya git. Shift hızlandırır, Space zıplatır, Ctrl oturtur.", "Walk with W A S D or the arrow keys, drag to look, click the floor to go there. Shift is faster, Space jumps, Ctrl sits down.");
+  ? t("Soldaki yuvarlakla yürü, ekranı sürükleyerek bak, yere dokununca oraya git. Kapıda, yatakta, koltukta ne yapabileceğin bir tuşla çıkar.", "Walk with the circle on the left, drag to look, tap the floor to go there. A button shows what you can do at a door, a bed or a sofa.")
+  : t("W A S D ya da ok tuşlarıyla yürü, sürükleyerek bak, yere tıklayınca oraya git. Shift hızlandırır, Space zıplatır, Ctrl çömeltir. F kapı açar, uzandırır, oturtur ve filmi başlatır, R yatağı döndürür.", "Walk with W A S D or the arrow keys, drag to look, click the floor to go there. Shift is faster, Space jumps, Ctrl crouches. F opens doors, lies down, sits down and starts the film, R turns the bed.");
 $("places").textContent = t("Odalar", "Rooms");
 $("plan").textContent = t("Plan", "Plan");
 $("tour").textContent = t("Tur", "Tour");
@@ -176,6 +184,7 @@ const COMMON = /* glsl */ `
   uniform float uNight;
   uniform vec3 uEye;
   uniform float uRise; // height of everything: 1 is the house, 0 the sheet of paper it was drawn on
+  uniform vec2 uFrame; // the size of the picture in dots
   vec3 toLinear(vec3 c) { return pow(c, vec3(2.2)); }
 `;
 
@@ -201,13 +210,20 @@ const SKY = /* glsl */ `
   float fbm(vec2 p) { return value(p) * 0.5 + value(p * 2.1 + 7.0) * 0.27 + value(p * 4.3 + 3.0) * 0.15 + value(p * 9.1) * 0.08; }
   vec3 sky(vec3 d) {
     float h = max(d.z, 0.0);
-    vec3 day = mix(vec3(0.78, 0.83, 0.88), vec3(0.17, 0.33, 0.62), smoothstep(0.0, 0.75, h)) * 1.1;
+    vec3 day = mix(mix(vec3(0.74, 0.82, 0.9), vec3(0.36, 0.55, 0.84), smoothstep(0.0, 0.28, h)), vec3(0.12, 0.27, 0.6), smoothstep(0.15, 0.85, h)) * 1.1;
     vec3 dusk = mix(vec3(0.024, 0.032, 0.056), vec3(0.006, 0.0105, 0.024), pow(h, 0.5)) + vec3(0.05, 0.019, 0.006) * exp(-h * 9.0) * max(0.0, 0.3 - 0.7 * d.x);
     if (d.z > 0.02) {
       float c = smoothstep(0.52, 0.86, fbm(d.xy / (d.z + 0.18) * 1.3 + 4.0)) * smoothstep(0.02, 0.3, d.z);
-      day = mix(day, vec3(1.15), c * 0.6);
+      day = mix(day, vec3(1.2), c * 0.7);
       dusk = mix(dusk, dusk * 1.5, c);
+      // The lit edge of the clouds, and stars where the sky is clear
+      day += vec3(0.25, 0.2, 0.12) * c * pow(max(dot(d, vec3(-0.585, -0.682, 0.439)), 0.0), 6.0);
+      vec2 g = d.xy / (d.z + 0.35) * 70.0, i = floor(g); float s = hash(i + 3.0);
+      dusk += vec3(0.8, 0.88, 1.0) * 0.16 * step(0.965, s) * smoothstep(0.16, 0.0, length(fract(g) - 0.5 - 0.6 * (vec2(hash(i), hash(i + 9.0)) - 0.5))) * (1.0 - c) * smoothstep(0.08, 0.5, d.z);
     }
+    float sun = max(dot(d, vec3(-0.585, -0.682, 0.439)), 0.0), moon = dot(d, normalize(vec3(-0.539, 0.539, 0.647)));
+    day += vec3(1.0, 0.86, 0.62) * (0.16 * pow(sun, 14.0) + 0.5 * pow(sun, 220.0)) + vec3(9.0, 8.0, 6.0) * smoothstep(0.99985, 0.99992, sun);
+    dusk += vec3(0.75, 0.82, 1.0) * (0.02 * pow(max(moon, 0.0), 90.0) + 0.5 * smoothstep(0.99982, 0.9999, moon));
     return mix(day, dusk, uNight);
   }
 `;
@@ -225,7 +241,11 @@ const OUTPUT = /* glsl */ `
     vec3 k = pow(max(c / 0.42, 0.0), vec3(1.18)) * 0.42;
     c = mix(k, 1.0 - (1.0 - c) * (1.0 - 0.12 * c), smoothstep(0.3, 0.7, c));
     float g = dot(c, vec3(0.2126, 0.7152, 0.0722));
-    return clamp(mix(vec3(g), c, 1.08), 0.0, 1.0);
+    c = clamp(mix(vec3(g), c, 1.08), 0.0, 1.0);
+    // Colours of the evening: cool shadows, warm light, darker corners
+    c = mix(c, c * mix(vec3(0.9, 0.98, 1.12), vec3(1.05, 1.0, 0.9), smoothstep(0.05, 0.6, g)), uNight * 0.75);
+    vec2 v = gl_FragCoord.xy / uFrame - 0.5;
+    return clamp(c * (1.0 - dot(v, v) * mix(0.16, 0.6, uNight)), 0.0, 1.0);
   }
 `;
 
@@ -236,6 +256,9 @@ const LIT_VERTEX = /* glsl */ `
   in vec3 p; in vec4 n; in vec4 c;
   #ifdef SWING
     uniform vec4 uHinge; // where the front door turns, and the sine and cosine of how far it is open
+  #endif
+  #ifdef MOVE
+    uniform vec4 uHinge; uniform vec2 uShift, uStretch; // for doors, the curtain and the bed: life.js sets them
   #endif
   #ifdef LIGHTMAP
     in vec2 l; in vec4 m; out vec2 vL; out vec2 vK;
@@ -251,6 +274,13 @@ const LIT_VERTEX = /* glsl */ `
       vP.xy = uHinge.xy + turn * (vP.xy - uHinge.xy);
       vN.xy = turn * vN.xy;
       float shade = mix(1.0, 0.3, uHinge.z * (1.0 - uNight)); // its sunlit side ends up in the hall
+    #endif
+    #ifdef MOVE
+      vP.x = uStretch.x + (vP.x - uStretch.x) * uStretch.y;
+      vP.xy += uShift;
+      mat2 turn = mat2(uHinge.w, uHinge.z, -uHinge.z, uHinge.w);
+      vP.xy = uHinge.xy + turn * (vP.xy - uHinge.xy);
+      vN.xy = turn * vN.xy;
     #endif
     vColor = toLinear(c.rgb);
     vM = vec3(floor(m.x * 255.0 + 0.5), m.y, c.a);
@@ -282,8 +312,13 @@ const LIT_FRAGMENT = /* glsl */ `
   ${COMMON}
   ${PAPER}
   ${REFLECT}
+  ${SKY}
   uniform sampler2DArray uTex;
   uniform vec3 uStyles[STYLES]; // layer, size in metres, grain: 0 along x, 1 level, 2 upright
+  uniform vec4 uGlow[3]; // kitchen fire, fire pit, film: x, y, z and strength
+  #ifdef GHOST
+    uniform float uGhost;
+  #endif
   in vec3 vP, vN, vColor; in vec3 vM;
   // The picture is laid on from the side that faces the surface most
   vec3 pattern(int style) {
@@ -295,6 +330,18 @@ const LIT_FRAGMENT = /* glsl */ `
     if (s.z > 1.5 && a.z < max(a.x, a.y)) { uv = uv.yx; ux = ux.yx; uy = uy.yx; }
     return textureGrad(uTex, vec3(uv, s.x), ux, uy).rgb;
   }
+  // Tilts the surface by the relief of its picture; h is the height in metres
+  vec3 relief(vec3 N, float h) {
+    vec3 dx = dFdx(vP), dy = dFdy(vP), a = cross(dy, N), b = cross(N, dx);
+    float det = dot(dx, a);
+    vec3 g = sign(det) * (dFdx(h) * a + dFdy(h) * b);
+    float most = abs(det) * 0.7, l = length(g); // no steeper than 35 degrees
+    return normalize(abs(det) * N - g * min(1.0, most / max(l, 1e-12)));
+  }
+  vec3 shine(int i, vec3 color, vec3 N) {
+    vec3 d = uGlow[i].xyz - vP; float r = dot(d, d);
+    return color * uGlow[i].w * max(dot(N, d) / sqrt(r) * 0.85 + 0.15, 0.0) / (r + 0.25);
+  }
   #ifdef LIGHTMAP
     uniform sampler2D uDay, uDusk; in vec2 vL; in vec2 vK;
   #else
@@ -302,28 +349,56 @@ const LIT_FRAGMENT = /* glsl */ `
   #endif
   ${OUTPUT}
   void main() {
+    #ifdef GHOST
+      if (abs(floor(fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715)))) * 3.0) - uGhost) > 0.5) discard;
+    #endif
     vec3 V = normalize(uEye - vP), N = normalize(vN);
     if (dot(N, V) < 0.0) N = -N;
     vec3 base = vColor, color;
+    float tv = step(vP.x, 10.6) * step(vP.y, 10.9) * step(vP.z, 2.56) * step(0.0, vP.y) * step(4.3, vP.x);
     if (vM.x > 253.5 && vM.x < 254.5) {
-      color = base * vM.y * 25.5 * mix(1.0, 1.6, uNight); // lamps
+      color = base * vM.y * 25.5 * mix(1.0, 1.6, uNight) * (0.78 + 0.32 * abs(dot(N, V))); // lamps: light passes through more shade at the rim
+      color *= 1.0 - tv * min(uGlow[2].w * 1.6, 0.8);
     } else {
-      float rough = vM.y, gloss = vM.z;
+      float rough = vM.y, gloss = vM.z, away = distance(uEye, vP);
+      vec3 M = N;
       if (vM.x < 200.0) {
-        vec3 tex = toLinear(pattern(int(vM.x + 0.5))) * 2.0;
+        int style = int(vM.x + 0.5);
+        vec3 tex = toLinear(pattern(style)) * 2.0;
         base *= tex;
         rough *= 1.25 - 0.25 * tex.g;
+        if (away < 14.0 && uPlain < 0.5) M = normalize(mix(relief(N, tex.g * (style == 2 || style == 3 ? 0.012 : style == 10 ? 0.0035 : style == 8 ? 0.0022 : style == 9 ? 0.0009 : 0.0016)), N, smoothstep(5.0, 14.0, away)));
       }
+      // No surface is one even tone
+      #ifdef PHONE
+        float even = value(vP.xy * 2.4 + vP.z * 1.3) * 0.7 - 0.35;
+      #else
+        float even = fbm(vP.xy * 1.7 + vP.z * 1.3) - 0.5;
+      #endif
+      base *= 1.0 + 0.1 * even;
+      rough = clamp(rough * (1.0 + 0.5 * even), 0.03, 1.0);
       #ifdef LIGHTMAP
-        vec3 light = mix(toLinear(texture(uDay, vL).rgb) * vK.x, toLinear(texture(uDusk, vL).rgb) * vK.y, uNight);
+        vec3 light = mix(pow(texture(uDay, vL).rgb, vec3(3.6)) * vK.x, pow(texture(uDusk, vL).rgb, vec3(3.6)) * vK.y, uNight); // 3.6 keeps dim rooms smooth
       #else
         vec3 light = vLight;
       #endif
-      float metal = smoothstep(0.5, 0.8, gloss);
+      vec3 sun = vec3(-0.585, -0.682, 0.439), from = normalize(vec3(-0.45, -0.5, 0.74));
+      float lit = dot(light, vec3(0.3, 0.6, 0.1)), sunny = smoothstep(1.1, 2.4, lit) * (1.0 - uNight) * step(0.0, dot(N, sun));
+      light *= clamp(1.0 + 1.1 * (dot(M, from) - dot(N, from)), 0.55, 1.5);
+      light *= mix(vec3(1.0), vec3(0.3, 0.32, 0.38), tv * min(uGlow[2].w * 2.0, 1.0));
+      if (vP.x > 28.4 && vP.y < 10.9 && vP.z < 2.6) light += shine(0, vec3(1.0, 0.42, 0.13), M);
+      if (vP.x > 10.9 && vP.x < 27.5 && vP.y > 10.9) light += shine(1, vec3(1.0, 0.42, 0.13), M);
+      light += tv * shine(2, vec3(0.95, 0.55, 0.42), M);
+      float metal = smoothstep(0.5, 0.8, gloss), facing = max(dot(M, V), 0.0);
       color = base * light * (1.0 - 0.8 * metal);
+      if (vM.x > 7.5 && vM.x < 10.5) color += base * light * pow(1.0 - max(dot(N, V), 0.0), 3.0) * 0.4; // soft threads catch light at the edge
+      if (sunny > 0.0 && uPlain < 0.5) {
+        float k = 2.0 / max(rough * rough * rough, 0.0015); // the sun itself, mirrored in the surface
+        color += vec3(1.0, 0.93, 0.8) * sunny * pow(max(dot(M, normalize(V + sun)), 0.0), k) * min(k * 0.03, 6.0) * (0.04 + gloss * 0.5);
+      }
       if (gloss > 0.0 && uReflect > 0.0) {
-        float f = pow(1.0 - max(dot(N, V), 0.0), 5.0);
-        vec3 env = min(room(vP, reflect(-V, N), rough * 6.0), vec3(6.0));
+        float f = pow(1.0 - facing, 5.0) * (1.0 - 0.9 * rough); // a rough surface hardly mirrors at its edge
+        vec3 env = min(room(vP, reflect(-V, M), rough * 6.0), vec3(6.0)) * mix(1.0, 0.35, tv * min(uGlow[2].w * 2.0, 1.0));
         color += env * mix(vec3(gloss * (0.14 + 0.86 * f)), base * gloss, metal) * uReflect;
       }
     }
@@ -476,6 +551,8 @@ function readArray(bytes, at, type, n, size) {
 
 let renderer, scene, camera, house, env = [], groups = [], shared, dirty = 3, night = 0, nightGoal = 0, exposure = 1;
 // The front door stands closed and swings into the hall when someone comes near
+let life = null, parts = [];
+const drift = { x: 0, y: 0 }; // eases the way back to the floor after lying down
 const DOOR = { zone: 98, open: 0, hinge: { value: [18.6, -3.5, 0, 1] } };
 const STANDING = 1.62, SITTING = 1.02;
 const eye = { x: 16, y: -16.6, z: 0, yaw: 0, pitch: 0, height: STANDING };
@@ -512,7 +589,7 @@ function aligned(array, size, normalized) {
 function buildHouse(buffer) {
   const bytes = new Uint8Array(buffer);
   let at = 0;
-  const defines = { STYLES: house.styles.length }, lights = { uDay: shared.uDay, uDusk: shared.uDusk };
+  const defines = { STYLES: house.styles.length, ...(phone ? { PHONE: 1 } : {}) }, lights = { uDay: shared.uDay, uDusk: shared.uDusk };
   house.sets.forEach((set) => {
     const attributes = {};
     set.a.forEach(([name, type, size]) => {
@@ -537,19 +614,42 @@ function buildHouse(buffer) {
           if (v > high[k]) high[k] = v;
         }
       }
-      const e = envFor(zone);
+      const part = zone < DOOR.zone ? parts[zone - PART] : null, middle = low.map((v, k) => (v + high[k]) / 2);
+      const e = part ? env.find((o) => o.name && middle[0] > o.x0 && middle[0] < o.x1 && middle[1] > o.y0 && middle[1] < o.y1 && middle[2] > o.z0 && middle[2] < o.z1) || env[house.nz] : envFor(zone);
+      if (part) { for (const k of [0, 1]) { low[k] -= 1.9; high[k] += part.kind === "curtain" ? 6 : 1.9; } }
       const mesh = new T.Mesh(geometry, new T.ShaderMaterial({
-        glslVersion: T.GLSL3, side: T.DoubleSide, vertexShader: LIT_VERTEX, fragmentShader: LIT_FRAGMENT, defines: { ...defines, ...(set.name === "lm" ? { LIGHTMAP: 1 } : {}), ...(zone === DOOR.zone ? { SWING: 1 } : {}) },
-        uniforms: { ...shared.common, ...e.uniforms, ...(set.name === "lm" ? lights : {}), uTex: shared.uTex, uStyles: shared.uStyles, uScale: shared.uScale, uOrigin: shared.uOrigin, uHinge: DOOR.hinge },
+        glslVersion: T.GLSL3, side: T.DoubleSide, vertexShader: LIT_VERTEX, fragmentShader: LIT_FRAGMENT, defines: { ...defines, ...(set.name === "lm" ? { LIGHTMAP: 1 } : {}), ...(zone === DOOR.zone ? { SWING: 1 } : {}), ...(part ? { MOVE: 1 } : {}) },
+        uniforms: { ...shared.common, ...e.uniforms, ...(set.name === "lm" ? lights : {}), uTex: shared.uTex, uStyles: shared.uStyles, uScale: shared.uScale, uOrigin: shared.uOrigin, uHinge: DOOR.hinge, uGlow: shared.uGlow, ...(part ? part.uniforms : {}) },
       }));
       if (zone === DOOR.zone) high[1] += high[0] - low[0]; // leaves room for the swing
       mesh.frustumCulled = false;
       mesh.matrixAutoUpdate = false;
       groups.push({ mesh, box: new T.Box3(new T.Vector3(low[0], low[2], -high[1]), new T.Vector3(high[0], high[2], -low[1])), zone });
       scene.add(mesh);
+      if (part && part.kind === "bed") buildBlur(mesh, part, groups[groups.length - 1].box);
     });
   });
   cells = readArray(bytes, at, "u1", house.grid.w * house.grid.h, 2)[0];
+}
+
+// While the bed turns, three copies a moment apart share its dots: that is the blur
+const blur = { meshes: [], on: false };
+function buildBlur(mesh, part, box) {
+  for (const k of [0, 1, 2]) {
+    const material = mesh.material.clone(), hinge = { value: [...part.uniforms.uHinge.value] };
+    material.uniforms = { ...mesh.material.uniforms, uHinge: hinge, uGhost: { value: k } };
+    material.defines = { ...mesh.material.defines, GHOST: 1 };
+    const copy = new T.Mesh(mesh.geometry, material);
+    copy.frustumCulled = copy.matrixAutoUpdate = copy.visible = false;
+    scene.add(copy);
+    blur.meshes.push({ copy, k: k - 1, hinge });
+  }
+  blur.mesh = mesh;
+  blur.box = box;
+}
+function setBlur(amount, angle) {
+  blur.on = !!amount;
+  if (amount) blur.meshes.forEach(({ hinge, k }) => { hinge.value[2] = Math.sin(angle + k * amount); hinge.value[3] = Math.cos(angle + k * amount); });
 }
 
 let glass = [];
@@ -611,6 +711,8 @@ function capture(e) {
   // A picture can't be read while it is being drawn, so nothing mirrors anything here
   env.forEach((o) => { o.uniforms.uReflect.value = 0; o.uniforms.uEnv.value = blank; });
   glass.forEach((m) => { m.visible = false; });
+  if (life) life.hide(true);
+  blur.meshes.forEach(({ copy }) => { copy.visible = false; });
   shared.common.uPlain.value = shared.common.uRise.value = 1;
   shared.common.uSketch.value = 0;
   matrix.multiplyMatrices(lens.projectionMatrix, lens.matrixWorldInverse);
@@ -620,6 +722,7 @@ function capture(e) {
   renderer.render(scene, lens);
   renderer.setRenderTarget(null);
   glass.forEach((m) => { m.visible = true; });
+  if (life) life.hide(false);
   shared.common.uPlain.value = 0;
   shared.common.uRise.value = rise;
   shared.common.uSketch.value = sketch;
@@ -671,7 +774,7 @@ function move(p, dx, dy) {
   for (let i = 0; i < n; i++) {
     for (const [ax, ay] of [[dx / n, dy / n], [dx / n, 0], [0, dy / n]]) {
       const h = ax || ay ? stand(p.x + ax, p.y + ay, p.z) : null;
-      if (h === null) continue;
+      if (h === null || (life && life.blocked(p.x, p.y, p.z, p.x + ax, p.y + ay))) continue;
       p.x += ax; p.y += ay; p.z = h;
       break;
     }
@@ -690,6 +793,7 @@ function sit(down) {
 }
 
 function jump() {
+  if (life.pose()) { life.leave(); return; }
   if (eye.height === SITTING) { sit(false); return; }
   if (!hop) speed = 3.1;
   wake();
@@ -709,13 +813,15 @@ function lookAt(x, y, z) {
   eye.pitch = Math.atan2(z - eye.z - eye.height, Math.hypot(x - eye.x, y - eye.y));
 }
 
-function place([, x, y, z, dx, dy]) {
+function place([, x, y, z, dx, dy, tilt = -0.03]) {
   stopTour();
+  if (life) life.leave();
+  drift.x = drift.y = 0;
   target = null;
   Object.assign(eye, nearest(x, y, z) || { x, y, z });
   eyeZ = eye.z + eye.height;
   eye.yaw = Math.atan2(dx, dy);
-  eye.pitch = -0.03;
+  eye.pitch = tilt;
   exposure = exposureGoal();
   wake();
 }
@@ -759,6 +865,9 @@ function startTour() {
     z = spot.z;
     return [spot.x, spot.y];
   })));
+  life.leave();
+  life.openAll();
+  drift.x = drift.y = 0;
   sit(false);
   hop = speed = 0;
   z = 0;
@@ -801,6 +910,7 @@ function update(dt) {
     const r = (on("ArrowRight", "KeyE") ? 1 : 0) - (on("ArrowLeft", "KeyQ") ? 1 : 0);
     if (r) { eye.yaw += r * dt * 1.7; busy = true; }
     const l = Math.hypot(f, s);
+    if (l > 0.05 || target) life.leave();
     if (l > 0.05) {
       if (l > 1) { f /= l; s /= l; }
       target = null;
@@ -822,7 +932,14 @@ function update(dt) {
     busy = true;
   }
   if (swingDoor(dt)) busy = true;
-  const goal = eye.z + eye.height;
+  if (life.update(dt)) busy = true;
+  if (drift.x || drift.y) {
+    const k = calm ? 0 : Math.exp(-dt * 7);
+    drift.x *= k; drift.y *= k;
+    if (Math.hypot(drift.x, drift.y) < 0.002) drift.x = drift.y = 0;
+    busy = true;
+  }
+  const goal = life.pose() ? life.pose().z : eye.z + eye.height;
   if (Math.abs(goal - eyeZ) > 0.001) { eyeZ += (goal - eyeZ) * (1 - Math.exp(-dt * 9)); busy = true; }
   if (night !== nightGoal) {
     night = calm ? nightGoal : Math.max(0, Math.min(1, night + Math.sign(nightGoal - night) * dt * 0.9));
@@ -845,6 +962,7 @@ function resize() {
   camera.aspect = w / h;
   camera.fov = w > h ? 62 : 78;
   camera.updateProjectionMatrix();
+  shared.common.uFrame.value = [view.width, view.height];
   wake();
 }
 
@@ -867,10 +985,10 @@ const matrix = new T.Matrix4();
 let roomShown = null;
 
 function draw() {
-  camera.position.set(eye.x, eyeZ + hop, -eye.y);
+  camera.position.set(eye.x + drift.x, eyeZ + hop, -eye.y - drift.y);
   camera.rotation.set(eye.pitch, -eye.yaw, 0, "YXZ");
   camera.updateMatrixWorld();
-  shared.common.uEye.value.set(eye.x, eye.y, eyeZ + hop);
+  shared.common.uEye.value.set(eye.x + drift.x, eye.y + drift.y, eyeZ + hop);
   shared.common.uNight.value = night * night * (3 - 2 * night);
   const zone = zoneAt(eye.x, eye.y, eye.z + 1), here = zone >= 0 ? env[zone] : env[house.nz + (eye.y < 3 ? 1 : 0)];
   if (night === nightGoal) {
@@ -889,6 +1007,12 @@ function draw() {
     g.mesh.visible = shared.common.uRise.value < 1 || visible(g.box, matrix);
     g.mesh.renderOrder = g.box.distanceToPoint(p) / 1000;
   });
+  if (blur.mesh) {
+    const seen = blur.mesh.visible;
+    blur.meshes.forEach(({ copy }) => { copy.visible = seen && blur.on; });
+    if (blur.on) blur.mesh.visible = false;
+  }
+  life.draw(camera, shared.common.uNight.value);
   renderer.toneMappingExposure = exposure;
   renderer.render(scene, camera);
 
@@ -953,6 +1077,7 @@ const release = (e) => {
   pointer.id = null;
   if (e.type === "pointerup" && pointer.far < 6) {
     if (touring) { stopTour(); return; }
+    if (life.tap()) return;
     const at = pick(e.clientX, e.clientY);
     if (at) { target = { ...at, time: 0 }; wake(); }
   }
@@ -963,7 +1088,7 @@ view.addEventListener("pointercancel", release);
 // Ctrl sits down: a short press stays seated until the next one, a long press lasts as long as it is held
 let ctrl = null;
 function pressCtrl() {
-  if (ctrl) return;
+  if (ctrl || life.pose()) return;
   ctrl = { since: performance.now(), seated: eye.height === SITTING };
   sit(true);
 }
@@ -994,7 +1119,8 @@ addEventListener("keydown", (e) => {
     if (!e.repeat) jump();
     return;
   }
-  if (e.code === "Escape") closePanels();
+  if (e.code === "Escape") { closePanels(); life.leave(); }
+  if ((e.code === "KeyF" || e.code === "KeyR") && !e.repeat && !e.ctrlKey) life.press(e.code === "KeyF" ? "f" : "r");
   if (/^(Key[WASDQE]|Arrow\w+|Shift\w+)$/.test(e.code)) {
     if (touring && !e.code.startsWith("Shift")) stopTour();
     keys.add(e.code);
@@ -1032,6 +1158,19 @@ pad.addEventListener("pointermove", (e) => { if (e.pointerId === padId) tilt(e);
 }));
 
 /* ---------------------------------------------------------------- buttons and panels */
+
+// What the visitor can do right here: the two keys, which are also buttons to tap
+const act = { f: $("actF"), r: $("actR") };
+for (const k in act) act[k].onclick = () => life.press(k);
+const say = {
+  offer(o) {
+    for (const k in act) {
+      act[k].hidden = !o[k];
+      if (o[k]) act[k].querySelector("span").textContent = o[k].text;
+    }
+  },
+  score(text) { if ($("score").textContent !== text) $("score").textContent = text; },
+};
 
 function setLight(value) {
   nightGoal = value;
@@ -1105,6 +1244,8 @@ $("map").onclick = (e) => {
   const spot = nearest(x, y, feet);
   if (!spot) return;
   stopTour();
+  life.leave();
+  drift.x = drift.y = 0;
   target = null;
   Object.assign(eye, spot);
   eyeZ = eye.z + eye.height;
@@ -1153,7 +1294,7 @@ function comeBack() {
   if (typeof was.story === "number") { openStory(was.story); return; }
   if (!was.eye || !house) return;
   enter(false);
-  Object.assign(eye, was.eye);
+  Object.assign(eye, nearest(was.eye.x, was.eye.y, was.eye.z) || {}, { yaw: was.eye.yaw, pitch: was.eye.pitch });
   eyeZ = eye.z + eye.height;
   exposure = exposureGoal();
   setLight(was.night ? 1 : 0);
@@ -1167,6 +1308,8 @@ const stage = {
   ready: () => !!last && !body.classList.contains("is-lost"),
   open() {
     if (this.kept || !this.ready()) return;
+    life.leave();
+    drift.x = drift.y = 0;
     this.kept = { ...eye, eyeZ, exposure, night };
     stopTour();
     target = null;
@@ -1264,22 +1407,29 @@ async function start() {
   camera = new T.PerspectiveCamera(62, 1, 0.06, 700);
   const size = phone || renderer.capabilities.maxTextureSize < 4096 ? 2048 : 4096;
   house = await (await fetch(BASE + "data/house.json" + DATA)).json();
-  progress.total = house.bytes.bin + house.bytes["day" + size] + house.bytes["night" + size] + house.bytes.tex;
-  const [bin, day, dusk, ...tex] = await Promise.all([
-    load("data/house.bin").then(unpack), picture(`data/day-${size}.webp`), picture(`data/night-${size}.webp`),
+  progress.total = house.bytes.bin + house.bytes.grass + house.bytes["day" + size] + house.bytes["night" + size] + house.bytes.tex;
+  const [bin, grass, day, dusk, ...tex] = await Promise.all([
+    load("data/house.bin").then(unpack), load("data/grass.bin").then(unpack).then((b) => new Uint16Array(b.buffer || b)), picture(`data/day-${size}.webp`), picture(`data/night-${size}.webp`),
     ...house.layers.map((name) => picture(`data/tex/${name}.webp`)),
   ]);
   shared = {
     common: {
       uNight: { value: 0 }, uPlain: { value: 0 }, uEye: { value: new T.Vector3() }, uRise: { value: 1 },
-      uPaper: { value: new T.Texture() }, uSheet: { value: [0, 0, 1, 1] }, uCentre: { value: [0, 0] }, uSketch: { value: 0 }, uWave: { value: 0 },
+      uPaper: { value: new T.Texture() }, uSheet: { value: [0, 0, 1, 1] }, uCentre: { value: [0, 0] }, uSketch: { value: 0 }, uWave: { value: 0 }, uFrame: { value: [1, 1] },
     },
+    // Light that moves: the two fires and the film, each as x, y, z and strength
+    uGlow: { value: [house.fire[0].x, house.fire[0].y, house.fire[0].z + 0.2, 0, house.fire[1].x, house.fire[1].y, house.fire[1].z + 0.3, 0, house.screen[0] + 0.1, (house.screen[1] + house.screen[2]) / 2, (house.screen[3] + house.screen[4]) / 2, 0] },
     uScale: { value: new T.Vector3(...house.q) }, uOrigin: { value: new T.Vector3(...house.q0) }, uStyles: { value: house.styles.map((v) => new T.Vector3(...v)) },
     uDay: { value: texture(day) }, uDusk: { value: texture(dusk) }, uTex: { value: stack(tex, phone ? 512 : 1024) },
   };
   buildEnvironments();
+  parts = makeParts(house.dyn);
   buildHouse(bin);
   buildSurroundings();
+  life = makeLife({
+    t, phone, calm, scene, shared, house, grass, visible, eye, parts, glass, keys, wake, nearest, say, drift, stopTour, blur: setBlur, glow: shared.uGlow.value,
+    glsl: { common: COMMON, sky: SKY, output: OUTPUT }, touring: () => !!touring, hopping: () => hop > 0, stored: (key) => stored(localStorage, key), store: (key, value) => store(localStorage, key, value),
+  });
   pixels = Math.min(devicePixelRatio || 1, phone ? 1.6 : 2);
   resize();
   addEventListener("resize", resize);
