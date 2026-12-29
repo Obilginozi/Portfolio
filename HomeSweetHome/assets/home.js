@@ -10,7 +10,7 @@ import * as T from "./three.min.js";
 import makeLife, { makeParts, PART } from "./life.js?v=13";
 
 const BASE = new URL("../", import.meta.url).pathname;
-const VERSION = "?v=13", DATA = "?v=9"; // DATA only changes with the files in data/ and photos/
+const VERSION = "?v=14", DATA = "?v=10"; // DATA only changes with the files in data/ and photos/
 const $ = (id) => document.getElementById(id);
 const body = document.body;
 
