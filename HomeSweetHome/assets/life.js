@@ -10,7 +10,7 @@ const ease = (k) => k * k * (3 - 2 * k), clamp = (v, a, b) => Math.max(a, Math.m
 
 export function makeParts(list) {
   return list.map((d) => {
-    const part = { ...d, open: d.kind === "door" && !d.shut ? 1 : 0, uniforms: { uHinge: { value: [...(d.hinge || [0, 0]), 0, 1] }, uShift: { value: [0, 0] }, uStretch: { value: [d.x0 || 0, 1] } } };
+    const part = { angle: 0, ...d, open: d.kind === "door" && !d.shut ? 1 : 0, uniforms: { uHinge: { value: [...(d.hinge || [0, 0]), 0, 1] }, uShift: { value: [0, 0] }, uStretch: { value: [d.x0 || 0, 1] }, uPivot: { value: d.pivot || [0, 0, 0] }, uSway: { value: [...(d.way || [1, 0]), 0, 1] } } };
     part.goal = part.open;
     part.reach = d.kind === "curtain" ? 5 : d.kind === "slide" ? 2 : 1.1;
     return part;
@@ -22,6 +22,9 @@ function setPart(part) {
   if (part.kind === "slide") {
     u.uShift.value[part.ax] = part.by * k;
     part.glass.forEach((m) => m.material.uniforms.uOrigin.value.set(u.uShift.value[0], u.uShift.value[1], 0));
+  } else if (part.kind === "swing") {
+    u.uSway.value[2] = Math.sin(part.angle);
+    u.uSway.value[3] = Math.cos(part.angle);
   } else if (part.kind === "curtain") u.uStretch.value[1] = 1 + (part.s[1] - 1) * k;
   else {
     part.angle = part.kind === "bed" ? Math.PI * k : (-part.ang * Math.PI / 180) * (1 - k);
@@ -325,6 +328,27 @@ export default function life(ctx) {
     const c = Math.cos(a * Math.PI / 180), s = Math.sin(a * Math.PI / 180), l = Math.hypot(1.95 * c, 1.27 * s);
     rests.push({ text: SIT, x: pit.x + 1.95 * c, y: pit.y + 1.27 * s, z: 0.68, dir: [-1.95 * c / l, -1.27 * s / l], tilt: -0.16, near: [pit.x + 1.75 * c, pit.y + 1.1 * s] });
   }
+  // On a swing: the head is given as distances from the bar it hangs from, forwards, to the right and down
+  const swings = parts.filter((p) => p.kind === "swing"), SEATS = [[[-0.02, -0.4, -0.68], [-0.02, 0.4, -0.68]], [[0.06, 0, -0.7]], [[-0.1, 0, -1.56]]];
+  swings.forEach((p, i) => {
+    Object.assign(p, { angle: 0, size: 0, phase: 0, pace: Math.sqrt(9.81 / [1.5, 1.35, 2.3][i]) });
+    const [cx, sy] = p.way;
+    SEATS[i].forEach(([ahead, right, down]) => {
+      const x = p.pivot[0] + cx * ahead + sy * right, y = p.pivot[1] + sy * ahead - cx * right, z = p.pivot[2] + down;
+      rests.push({ text: t("Salıncağa otur", "Sit on the swing"), on: p, ahead, down, x0: x - cx * ahead, y0: y - sy * ahead, x, y, z, dir: p.way, tilt: -0.05, near: [x + cx * 0.75, y + sy * 0.75] });
+    });
+  });
+  // Sways by itself while someone sits on it, and comes to rest after they get up
+  function sway(p, dt) {
+    const goal = pose && pose.on === p && !calm ? 1 : 0;
+    if (!goal && !p.size) return false;
+    p.size += (goal - p.size) * (1 - Math.exp(-dt / (goal ? 1.6 : 2.2)));
+    if (!goal && p.size < 0.01) p.size = p.phase = 0;
+    p.phase += p.pace * dt;
+    p.angle = (p.amp * Math.PI / 180) * p.size * Math.sin(p.phase);
+    setPart(p);
+    return true;
+  }
   function rest(r) {
     ctx.stopTour();
     pose = { ...r, from: { x: eye.x, y: eye.y, z: eye.z }, yaw: null };
@@ -344,6 +368,12 @@ export default function life(ctx) {
       pose.x = BED.x - 0.7 * c - pose.side * 0.41 * s;
       pose.y = BED.y - 0.7 * s + pose.side * 0.41 * c;
       pose.dir = [c, s];
+    }
+    if (pose.on) {
+      const { way, pivot, angle } = pose.on, s = Math.sin(angle), c = Math.cos(angle), ahead = pose.ahead * c - pose.down * s;
+      pose.x = pose.x0 + way[0] * ahead;
+      pose.y = pose.y0 + way[1] * ahead;
+      pose.z = pivot[2] + pose.ahead * s + pose.down * c;
     }
     pose.to = Math.atan2(pose.dir[0], pose.dir[1]);
   }
@@ -580,6 +610,7 @@ export default function life(ctx) {
       if (d < 1.5 && d > 0.01) { const spot = nearest(BED.x + (dx / d) * 1.6, BED.y + (dy / d) * 1.6, 2.85, 1); if (spot) Object.assign(eye, spot); }
     }
     ctx.blur(bed.open !== bed.goal && !calm ? 0.021 * (bed.goal > bed.open ? 1 : -1) * 6 * bed.open * (1 - bed.open) : 0, bed.angle);
+    swings.forEach((p) => { if (sway(p, dt)) busy = true; });
     if (pose) {
       pose.k = Math.min(1, pose.k + dt * 1.5);
       aim();

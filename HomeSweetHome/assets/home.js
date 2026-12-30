@@ -7,10 +7,10 @@
  * z 0 is the entrance level. three.js wants y up, so (x, y, z) becomes (x, z, -y) when drawing.
  */
 import * as T from "./three.min.js";
-import makeLife, { makeParts, PART } from "./life.js?v=13";
+import makeLife, { makeParts, PART } from "./life.js?v=14";
 
 const BASE = new URL("../", import.meta.url).pathname;
-const VERSION = "?v=15", DATA = "?v=10"; // DATA only changes with the files in data/ and photos/
+const VERSION = "?v=16", DATA = "?v=11"; // DATA only changes with the files in data/ and photos/
 const $ = (id) => document.getElementById(id);
 const body = document.body;
 
@@ -260,7 +260,7 @@ const LIT_VERTEX = /* glsl */ `
     uniform vec4 uHinge; // where the front door turns, and the sine and cosine of how far it is open
   #endif
   #ifdef MOVE
-    uniform vec4 uHinge; uniform vec2 uShift, uStretch; // for doors, the curtain and the bed: life.js sets them
+    uniform vec4 uHinge, uSway; uniform vec3 uPivot; uniform vec2 uShift, uStretch; // for doors, the curtain, the bed and the swings: life.js sets them
   #endif
   #ifdef LIGHTMAP
     in vec2 l; in vec4 m; out vec2 vL; out vec2 vK;
@@ -278,6 +278,11 @@ const LIT_VERTEX = /* glsl */ `
       float shade = mix(1.0, 0.3, uHinge.z * (1.0 - uNight)); // its sunlit side ends up in the hall
     #endif
     #ifdef MOVE
+      vec2 hang = vec2(dot(vP.xy - uPivot.xy, uSway.xy), vP.z - uPivot.z), lean = vec2(dot(vN.xy, uSway.xy), vN.z); // a swing turns about the bar it hangs from
+      mat2 sway = mat2(uSway.w, uSway.z, -uSway.z, uSway.w);
+      vec2 hung = sway * hang, leant = sway * lean;
+      vP += vec3(uSway.xy * (hung.x - hang.x), hung.y - hang.y);
+      vN += vec3(uSway.xy * (leant.x - lean.x), leant.y - lean.y);
       vP.x = uStretch.x + (vP.x - uStretch.x) * uStretch.y;
       vP.xy += uShift;
       mat2 turn = mat2(uHinge.w, uHinge.z, -uHinge.z, uHinge.w);
