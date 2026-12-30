@@ -10,7 +10,7 @@ import * as T from "./three.min.js";
 import makeLife, { makeParts, PART } from "./life.js?v=13";
 
 const BASE = new URL("../", import.meta.url).pathname;
-const VERSION = "?v=14", DATA = "?v=10"; // DATA only changes with the files in data/ and photos/
+const VERSION = "?v=15", DATA = "?v=10"; // DATA only changes with the files in data/ and photos/
 const $ = (id) => document.getElementById(id);
 const body = document.body;
 
@@ -786,6 +786,7 @@ function move(p, dx, dy) {
 
 /* ---------------------------------------------------------------- moving about */
 
+const PACE = 4.6, RUN = 2 * PACE, CROUCH = 1.2; // metres a second: walking (keys, circle and tap), with Shift, and crouched
 const keys = new Set(), stick = { x: 0, y: 0 };
 let target = null, touring = null, eyeZ = STANDING;
 let hop = 0, speed = 0; // height above the floor during a jump, and how fast it changes
@@ -805,7 +806,7 @@ function jump() {
 function swingDoor(dt) {
   const near = eye.z < 1 && Math.abs(eye.x - 19.15) < 2 && eye.y > -6.9 && eye.y < -1.15 ? 1 : 0;
   if (near === DOOR.open) return false;
-  DOOR.open = calm ? near : Math.max(0, Math.min(1, DOOR.open + (near ? 1.4 : -0.9) * dt));
+  DOOR.open = calm ? near : Math.max(0, Math.min(1, DOOR.open + (near ? 2.4 : -0.9) * dt));
   const angle = DOOR.open * DOOR.open * (3 - 2 * DOOR.open) * 1.62;
   DOOR.hinge.value = [18.6, -3.5, Math.sin(angle), Math.cos(angle)];
   return true;
@@ -897,6 +898,7 @@ const turn = (from, to) => ((to - from + 3 * Math.PI) % (2 * Math.PI)) - Math.PI
 
 function update(dt) {
   let busy = false;
+  const running = keys.has("ShiftLeft") || keys.has("ShiftRight");
   if (touring) {
     const { path } = touring;
     touring.at += (dt * 1.35) / 0.1;
@@ -917,11 +919,11 @@ function update(dt) {
     if (l > 0.05) {
       if (l > 1) { f /= l; s /= l; }
       target = null;
-      const v = (eye.height === SITTING ? 1.2 : on("ShiftLeft", "ShiftRight") ? 4.6 : 2.3) * dt, sin = Math.sin(eye.yaw), cos = Math.cos(eye.yaw);
+      const v = (eye.height === SITTING ? CROUCH : running ? RUN : PACE) * dt, sin = Math.sin(eye.yaw), cos = Math.cos(eye.yaw);
       move(eye, (sin * f + cos * s) * v, (cos * f - sin * s) * v);
       busy = true;
     } else if (target) {
-      const dx = target.x - eye.x, dy = target.y - eye.y, d = Math.hypot(dx, dy), v = Math.min(d, 2.8 * dt), x = eye.x, y = eye.y;
+      const dx = target.x - eye.x, dy = target.y - eye.y, d = Math.hypot(dx, dy), v = Math.min(d, PACE * dt), x = eye.x, y = eye.y;
       target.time += dt;
       move(eye, (dx / d) * v, (dy / d) * v);
       if (d < 0.08 || target.time > 12 || Math.hypot(eye.x - x, eye.y - y) < v * 0.15) target = null;
@@ -943,7 +945,7 @@ function update(dt) {
     busy = true;
   }
   const goal = life.pose() ? life.pose().z : eye.z + eye.height;
-  if (Math.abs(goal - eyeZ) > 0.001) { eyeZ += (goal - eyeZ) * (1 - Math.exp(-dt * 9)); busy = true; }
+  if (Math.abs(goal - eyeZ) > 0.001) { eyeZ += (goal - eyeZ) * (1 - Math.exp(-dt * (running ? 18 : 9))); busy = true; }
   if (night !== nightGoal) {
     night = calm ? nightGoal : Math.max(0, Math.min(1, night + Math.sign(nightGoal - night) * dt * 0.9));
     busy = true;
