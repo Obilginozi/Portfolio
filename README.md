@@ -18,6 +18,7 @@ It is a plain static site: HTML, CSS and a little vanilla JavaScript. There is n
 | `/kindle/sudoku/`, `/kindle/farkle/`, `/kindle/hangman/` | copies of the game repositories, each playable offline from a bookmark |
 | `/DieterClock/` | `DieterClock/index.html` — Dieter Clock for the web: clock, focus timer, countdown, stopwatch, habits |
 | `/DieterClock/Privacy_Policy/` | `DieterClock/Privacy_Policy/index.html` |
+| `/Clubfania/Privacy_Policy/` | `Clubfania/Privacy_Policy/index.html` — privacy policy of the game at [clubfania.com](https://clubfania.com), in Turkish at `tr/`. The app links here, so keep the addresses |
 
 Holding the blank “O” key of the keyboard on `/` (or O on a real keyboard) for a moment opens a list of the pages (all but the privacy policy, which Dieter Clock links to). The list is in `assets/js/intro.js`, encoded so the addresses are not readable in the source; its first lines say how to change it. Add new pages there.
 
@@ -50,6 +51,7 @@ The games and Dieter Clock each have their own `sw.js`, which only covers their 
 ├── yoga/                      page + manifest + icon (logic in assets/js/yoga.js)
 ├── kindle/                    list of the games, their screenshots and one folder per game (made with scripts/sync_kindle.py)
 ├── DieterClock/               web app: page, manifest, sw.js, icons, texts in 14 languages (i18n/); privacy policy
+├── Clubfania/Privacy_Policy/  privacy policy of Clubfania, English and Turkish
 └── scripts/                   local tools (not used by the site)
 ```
 
@@ -63,7 +65,7 @@ The games and Dieter Clock each have their own `sw.js`, which only covers their 
 - **Kindle games:** change a game in its own repository (`kindle-sudoku`, `kindle-farkle`, `kindle-hangman`) and raise the cache number in its `sw.js`; in Farkle also `CACHE` in `index.html`. Then copy it here with `python3 scripts/sync_kindle.py <folder with the three checkouts>`. Don't edit `kindle/<game>/` by hand. The pages are opened by Kindle browsers, so keep their code simple.
 - **Dieter Clock texts:** the languages come from the iOS app's string catalog. `python3 scripts/dieter_i18n.py <path to dieterclock_ios>` rebuilds `DieterClock/i18n/`; texts that only the web version has are in `scripts/dieter_web_strings.json`. Backups use the same file format as the iOS and Android apps, so keep the field names in `dieter-logic.js`.
 - **Dieter Clock offline:** when a file is added or removed, update `FILES` in `DieterClock/sw.js` and raise the number of its cache.
-- **Artist pages and privacy policy:** edit the HTML directly.
+- **Artist pages and privacy policies:** edit the HTML directly. Change both languages of Clubfania's policy together, with a new date.
 
 Light/dark theme and the EN/TR choice on the portfolio are remembered in the browser.
 
